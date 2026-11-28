@@ -4,18 +4,18 @@
 > 本页只写**现在**；每轮的历史在 [HANDOFF.md](HANDOFF.md)，每天的过程在 [05-daily/](05-daily/)。
 
 <!-- AUTO:START -->
-> 自动生成 · 2026-11-28 22:54 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
+> 自动生成 · 2026-11-28 23:43 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
 
 | 项 | 值 |
 |---|---|
-| 分支 / HEAD（生成时） | `main` @ `5962369` · docs(astra): HANDOFF 补第十六轮发布核对（Pages built / 线上 386,504 B） |
-| 工作树 | 29 个改动（1-source/astra/build.mjs、01-source/astra/src/interiors-plan.js、01-source/astra/src/layout.js、01-source/astra/src/main.js、01-source/astra/src/room-shell.js、01-source/astra/src/world.js …） |
+| 分支 / HEAD（生成时） | `main` @ `c8754a0` · feat(astra): 星海长廊——环带另一侧四间可进入室内（R17） |
+| 工作树 | 干净 |
 | 成品 · 天空鲸城 | `04-output/CIELO.html` · 1061.4 KB |
 | 成品 · 天空之城 · 灯祭 | `04-output/CELESTIA.html` · 145.0 KB |
-| 成品 · 星鲸环（画中世界） | `04-output/ASTRA.html` · 377.4 KB |
+| 成品 · 星鲸环（画中世界） | `04-output/ASTRA.html` · 527.5 KB |
 | 几何体检 | CIELO 31 项 · ASTRA 14 项 |
-| 内容规模 | 观景点 天空鲸城 84 · 星鲸环 20 ；抄本 32 页 |
-| 最近日记 | `05-daily/2026-11-27.md` |
+| 内容规模 | 观景点 天空鲸城 84 · 星鲸环 31 ；抄本 32 页 |
+| 最近日记 | `05-daily/2026-11-28.md` |
 <!-- AUTO:END -->
 
 ## 0. 一句话
