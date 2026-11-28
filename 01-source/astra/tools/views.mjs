@@ -5,9 +5,11 @@
 import { spawnSync } from 'node:child_process';
 const args = process.argv.slice(2);
 const prefix = args[0] || '../../04-output/_r16/astra';
-// Round 16：0..9 环站/穹顶，10..11 悬灯画廊，12..19 四间房的入门/回望
+// Round 16：0..9 环站/穹顶，10..11 悬灯画廊，12..19 画廊四间房的入门/回望
+// Round 17：20..21 星海长廊外观/长桥，22..29 长廊四间房，30 双廊映月远景
 const list = args.slice(1).length ? args.slice(1)
-  : ['0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19'];
+  : ['0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19',
+     '20','21','22','23','24','25','26','27','28','29','30'];
 const q = process.env.VIEW_Q || '';
 const base = process.env.ASTRA_URL || 'http://127.0.0.1:8099/04-output/ASTRA.html';
 const W = process.env.VIEW_W || '1600';

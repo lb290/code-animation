@@ -2,7 +2,7 @@
 // 内容模块只从这里读尺寸，不各写一份；改尺寸必须同步体检脚本。
 //
 // 世界坐标：y 向上，环带平面 = XZ，环站中心 = (0,0,0)。
-import { ROOMS, GAL_VIEWS, galleryViewWorld, roomViewWorld } from './interiors-plan.js';
+import { ROOMS, ROOMS_PROM, GAL_VIEWS, PROM_VIEWS, galleryViewWorld, promViewWorld, roomViewWorld } from './interiors-plan.js';
 
 export const ST = {
   ringR: 600,          // 环带中心线半径
@@ -28,7 +28,8 @@ export function ringPoint(angDeg, r = ST.ringR, y = 0) {
 }
 
 // 观景点（只追加；索引被 URL / 截图计划引用）
-// 0..9 是第十五轮的远景/环站/穹顶机位，10..19 是第十六轮的悬灯画廊与四间房。
+// 0..9 是第十五轮的远景/环站/穹顶机位，10..19 是第十六轮的悬灯画廊与四间房，
+// 20..29 是第十七轮的星海长廊与四间房，30 是双长廊远景。
 const BASE_VIEWS = [
   { name: '画中初降', en: 'ARRIVAL', pos: [150, 235, 1720], look: [0, 55, 0], fov: 52 },
   { name: '环站全景', en: 'THE RING', pos: [0, 330, 1230], look: [0, 40, 0], fov: 56 },
@@ -48,7 +49,19 @@ for (const R of ROOMS) {
   ROOM_VIEWS.push(roomViewWorld(R, 'in'));
   ROOM_VIEWS.push(roomViewWorld(R, 'wide'));
 }
+// Round 17 · 星海长廊（观景点 20..29，只追加）
+// 30「双廊映月」：环站外侧下方远景，一眼同时看到环带下两条长廊（250° 与 205°）。
+const TWIN_VIEW = {
+  name: '双廊映月', en: 'THE TWIN PROMENADES',
+  pos: [-776.9, -230.0, -847.9], look: [-411.9, -70.0, -449.6], fov: 64,
+};
+const PROM_VIEWS_W = PROM_VIEWS.map((v) => promViewWorld(v));
+const PROM_ROOM_VIEWS = [];
+for (const R of ROOMS_PROM) {
+  PROM_ROOM_VIEWS.push(roomViewWorld(R, 'in'));
+  PROM_ROOM_VIEWS.push(roomViewWorld(R, 'wide'));
+}
 
 export const L = {
-  views: [...BASE_VIEWS, ...GALLERY_VIEWS, ...ROOM_VIEWS],
+  views: [...BASE_VIEWS, ...GALLERY_VIEWS, ...ROOM_VIEWS, ...PROM_VIEWS_W, ...PROM_ROOM_VIEWS, TWIN_VIEW],
 };

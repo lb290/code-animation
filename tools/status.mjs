@@ -8,14 +8,24 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
-import { execFileSync } from 'node:child_process';
+import os from 'node:os';
+import { spawnSync } from 'node:child_process';
 
 const here = path.dirname(url.fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const write = process.argv.includes('--write');
 
+// Round 17：子进程的 stdout 改成**写临时文件**而不是管道。DSH 的 workspace-write 沙箱里
+// node 用 pipe 捕获子进程输出会 EPERM（esbuild/git/checkall 都踩过），写文件则正常。
 const git = (args) => {
-  try { return execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim(); } catch { return ''; }
+  const tmp = path.join(os.tmpdir(), 'status-git-' + process.pid + '-' + Math.random().toString(36).slice(2) + '.txt');
+  try {
+    const fd = fs.openSync(tmp, 'w');
+    const r = spawnSync('git', args, { cwd: root, stdio: ['ignore', fd, 'ignore'] });
+    fs.closeSync(fd);
+    if (r.status !== 0) return '';
+    return fs.readFileSync(tmp, 'utf8').trim();
+  } catch { return ''; } finally { try { fs.rmSync(tmp, { force: true }); } catch {} }
 };
 const sizeKB = (rel) => {
   const p = path.join(root, rel);
@@ -55,15 +65,18 @@ const views = viewsBlock ? (viewsBlock[1].match(/\{ name:/g) || []).length : 0;
 const lore = readText('01-source/cielo/src/lore.js');
 const loreEntries = (lore.match(/^\s{4}id:\s*'/gm) || []).length;
 // ASTRA 的观景点：它是第二个世界，单独计数。
-// Round 16 起观景点 = layout.js 的 BASE_VIEWS（0..9）+ interiors-plan.js 的 GAL_VIEWS（画廊 2 个）
-// + 每间房 2 个机位（ROOMS × 2）。三项都在源码常量里，读出来加起来即可。
+// Round 17 起观景点 = layout.js 的 BASE_VIEWS（0..9）+ TWIN_VIEW（双廊远景 1 个）
+// + interiors-plan.js 的 GAL_VIEWS（悬灯画廊 2 个）+ PROM_VIEWS（星海长廊 2 个）
+// + 每间房 2 个机位（ROOMS + ROOMS_PROM，各 4 间 × 2）。全部读源码常量相加。
 const astraLayout = readText('01-source/astra/src/layout.js');
 const astraPlan = readText('01-source/astra/src/interiors-plan.js');
 const cnt = (src, re) => { const m = src.match(re); return m ? (m[1].match(/\{ name:/g) || []).length : 0; };
 let astraViews = cnt(astraLayout, /const BASE_VIEWS = \[([\s\S]*?)\n\];/);
+astraViews += /const TWIN_VIEW = \{/.test(astraLayout) ? 1 : 0;
 astraViews += cnt(astraPlan, /export const GAL_VIEWS = \[([\s\S]*?)\n\];/);
-{
-  const rooms = astraPlan.match(/export const ROOMS = \[([\s\S]*?)\n\];/);
+astraViews += cnt(astraPlan, /export const PROM_VIEWS = \[([\s\S]*?)\n\];/);
+for (const name of ['ROOMS', 'ROOMS_PROM']) {
+  const rooms = astraPlan.match(new RegExp('export const ' + name + ' = \\[([\\s\\S]*?)\\n\\];'));
   astraViews += 2 * (rooms ? (rooms[1].match(/key: '/g) || []).length : 0);
 }
 

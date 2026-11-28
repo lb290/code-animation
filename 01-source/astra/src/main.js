@@ -6,7 +6,7 @@ import { createGL, program, quad, makeRT, makeDepthRT, freeRT, drawMesh, setUnif
 import * as S from './shaders.js';
 import { m4, clamp, norm, add, scale as vs, TAU, len } from './engine.js';
 import { Camera, VIEWS } from './camera.js';
-import { ROOMS as ROOM_DEFS, roomToWorld, gpt } from './interiors-plan.js';
+import { ALL_ROOMS as ROOM_DEFS, roomToWorld, promToWorld, gpt, ppt } from './interiors-plan.js';
 import { buildWorld } from './world.js';
 import { LOOK, SKY, C } from './palette.js';
 import { rgb } from '../../cielo/src/geo.js';
@@ -31,6 +31,12 @@ const glCheck = (label) => {
   if (e !== gl.NO_ERROR) console.warn('[glcheck] ' + label + ' 0x' + e.toString(16));
 };
 const VIEW0 = params.has('view') ? Number(params.get('view')) : 0;
+// Round 17 亮度探针（沙箱里 Chrome 不能由 node 起 → 把"帧亮度统计"做进页面里，用 ?light=1 / ?flicker=N
+// 触发，结果同时打到 DOM 覆盖层（page_screenshot 能拍到）和 console）。
+//   ?light=1      静态机位：1.2 s 后统计平均亮度 / 过曝像素占比 / 死黑占比（= Round 16 室内质量口径）
+//   ?flicker=N    自动巡游 N 秒：每 2 帧采样最终画布平均亮度，统计帧间残差（= "一闪一闪"的量化）
+const LIGHT_PROBE = params.has('light');
+const FLICKER_SEC = params.has('flicker') ? Number(params.get('flicker')) : 0;
 const DBG_CAM = params.has('cam') ? params.get('cam').split(',').map(Number) : null;
 const DBG_LOOK = params.has('look') ? params.get('look').split(',').map(Number) : null;
 const DBG_FOV = params.has('fov') ? Number(params.get('fov')) : 55;
@@ -448,8 +454,13 @@ window.__astra = {
   isTouch: TOUCH,
   backUrl: () => 'CIELO.html?at=easel',
   // Round 16 调试：把房间 / 画廊局部坐标换成世界坐标（房间作者摆机位、查灯光时用）
-  roomWorld: (key, p) => { const r = ROOM_DEFS.find((x) => x.key === key); return r ? roomToWorld(r.cx, p) : null; },
+  roomWorld: (key, p) => {
+    const r = ROOM_DEFS.find((x) => x.key === key);
+    if (!r) return null;
+    return r.venue === 'prom' ? promToWorld(r.cx, p) : roomToWorld(r.cx, p);
+  },
   galleryWorld: (p) => gpt(p[0], p[1], p[2]),
+  promenadeWorld: (p) => ppt(p[0], p[1], p[2]),
   roomCx: Object.fromEntries(ROOM_DEFS.map((r) => [r.key, r.cx])),
   res: () => ({ outW: W.outW, outH: W.outH, srcW: W.srcW, srcH: W.srcH, outPx: W.outW * W.outH, scenePx: W.srcW * W.srcH, dpr: DPR, outMul }),
   ready: false,
@@ -465,6 +476,103 @@ window.__astra = {
 if (params.has('diag')) setTimeout(() => showDiag(), 800);
 if (params.has('view')) cam.setView(VIEW0, true);
 if (DBG_CAM) cam.setCam(DBG_CAM, DBG_LOOK || add(DBG_CAM, norm([0, 0, -1])), DBG_FOV);
+
+// ---------------------------------------------------------------- Round 17 亮度探针
+// 背景：沙箱里 node 起不了 Chrome（mojo 命名管道被拦），所以"帧序列亮度统计"做进页面里，
+// 用 page_screenshot 拍下覆盖层读数。注意宿主截图浏览器里 requestAnimationFrame 被严重节流
+// （一次截图只跑个位数帧），因此探针**不依赖时间累积**：
+//   ?light=1    第 3 帧测一张静态画面：平均亮度 / 过曝像素占比 / 死黑占比（= Round 16 室内质量口径）
+//   ?flicker=1  同步跑一圈 72 步的环站外圈镜头（= 自动巡游的轨迹）并逐步采样最终画布，
+//               统计帧间平均亮度残差（= "一闪一闪的光污染"的量化）
+let NO_SCHED = false;
+const LUM = { buf: null, busy: false, done: false, f: 0 };
+function lumSample() {
+  const GX = 24, GY = 14;
+  if (!LUM.buf) LUM.buf = new Uint8Array(4);
+  let s = 0, over = 0, dark = 0, n = 0;
+  for (let j = 0; j < GY; j++) {
+    for (let i = 0; i < GX; i++) {
+      const x = Math.min(W.outW - 1, Math.max(0, Math.round(((i + 0.5) / GX) * W.outW)));
+      const y = Math.min(W.outH - 1, Math.max(0, Math.round(((j + 0.5) / GY) * W.outH)));
+      gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, LUM.buf);
+      const l = (0.2126 * LUM.buf[0] + 0.7152 * LUM.buf[1] + 0.0722 * LUM.buf[2]) / 255;
+      s += l; n++;
+      if (l > 0.96) over++;
+      if (l < 0.02) dark++;
+    }
+  }
+  return { mean: s / n, over: over / n, dark: dark / n };
+}
+function lumOverlay(title, lines) {
+  const el = document.createElement('div');
+  el.id = 'lumprobe';
+  el.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#05070d;color:#8ef7d0;' +
+    'font:20px/1.6 ui-monospace,Consolas,monospace;padding:36px 44px;white-space:pre;letter-spacing:.02em';
+  el.textContent = title + '\n' + lines.join('\n');
+  document.body.appendChild(el);
+  console.log('[lum] ' + title + ' :: ' + lines.join(' | '));
+}
+function lumSweep() {
+  LUM.busy = true;
+  NO_SCHED = true;
+  const saved = { pos: [...cam.pos], look: [...cam.lookAt], fov: cam.fov };
+  const N = 180, S = [];
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * TAU + 0.35;
+    const r = 1080 + Math.sin(a * 3.0) * 260;
+    const y = 120 + Math.sin(a * 2.0 + 1.2) * 220;
+    cam.setCam([Math.cos(a) * r, y, Math.sin(a) * r], [0, 40 + Math.sin(i * 0.7) * 90, 0], 52 + Math.sin(i * 0.9) * 8);
+    drawFrame(performance.now());
+    S.push(lumSample().mean);
+  }
+  cam.setCam(saved.pos, saved.look, saved.fov);
+  NO_SCHED = false;
+  LUM.busy = false;
+  LUM.done = true;
+  let maxD = 0, big = 0, sum = 0, mn = 1, mx = 0;
+  for (let i = 0; i < S.length; i++) {
+    const v = S[i];
+    sum += v; if (v < mn) mn = v; if (v > mx) mx = v;
+    if (i) {
+      const d = Math.abs(v - S[i - 1]);
+      if (d > maxD) maxD = d;
+      if (d > 0.03) big++;
+    }
+  }
+  const top = [];
+  for (let i = 1; i < S.length; i++) top.push({ i, d: Math.abs(S[i] - S[i - 1]) });
+  top.sort((a, b) => b.d - a.d);
+  const topTxt = top.slice(0, 5).map((t) => '  step ' + t.i + ' (a=' + ((t.i / 180) * 360 + 20).toFixed(0) + '°)  ' + t.d.toFixed(4)).join('\n');
+  lumOverlay('FLICKER · ' + S.length + ' orbit samples (180 步绕站一圈)', [
+    'mean luminance   ' + (sum / S.length).toFixed(4),
+    'min / max        ' + mn.toFixed(4) + ' / ' + mx.toFixed(4),
+    'max |delta|      ' + maxD.toFixed(4) + '   (Round16 fixed build: 0.024 @30fps)',
+    'steps |d|>0.03   ' + big + '   (Round16 fixed build: 0)',
+    'top deltas:',
+    topTxt,
+    'verdict          ' + (maxD <= 0.06 && big <= 6 ? 'PASS' : 'CHECK'),
+    '  (180 步/圈 = 2° 一步，比 Round 16 的 30fps 粗很多；用 A/B 看新增内容是否抬高残差)',
+  ]);
+  requestAnimationFrame(drawFrame);
+}
+function lumStaticProbe() {
+  LUM.done = true;
+  const m = lumSample();
+  const tri = document.querySelector('.build');
+  lumOverlay('LIGHT PROBE · view ' + VIEW0 + ' · ' + (tri ? tri.textContent.trim() : ''), [
+    'mean luminance   ' + m.mean.toFixed(3) + '   (Round16 rooms: 0.354 / 0.432 / 0.510 / 0.496)',
+    'overexposed >.96 ' + (m.over * 100).toFixed(1) + '%   (Round16 rooms: 8.6 / 4.1 / 2.1 / 5.3 %)',
+    'dead black  <.02 ' + (m.dark * 100).toFixed(1) + '%',
+    'scene/out        ' + W.srcW + 'x' + W.srcH + ' / ' + W.outW + 'x' + W.outH,
+    'tris             ' + world.tris.toLocaleString(),
+  ]);
+}
+function lumProbeTick() {
+  if (LUM.done || LUM.busy) return;
+  LUM.f++;
+  if (LUM.f < 3) return;
+  if (FLICKER_SEC > 0) lumSweep(); else lumStaticProbe();
+}
 
 function drawFrame(now) {
   const dtRaw = (now - last) / 1000;
@@ -664,6 +772,15 @@ function drawFrame(now) {
   drawMesh(gl, quadMesh); draws++;
   gpuEnd();
 
+  if (!LUM.done && !LUM.busy && (LIGHT_PROBE || FLICKER_SEC > 0)) {
+    try {
+      lumProbeTick();
+    } catch (e) {
+      LUM.done = true;
+      lumOverlay('PROBE ERROR', [String((e && e.stack) || e).slice(0, 800)]);
+    }
+  }
+
   const c1 = performance.now();
   cpuMs = cpuMs * 0.9 + (c1 - c0) * 0.1;
   adaptStep(dtRaw);
@@ -701,7 +818,7 @@ function drawFrame(now) {
     }
   }
   window.__astra.ready = true;
-  requestAnimationFrame(drawFrame);
+  if (!NO_SCHED) requestAnimationFrame(drawFrame);
 }
 
 // ---------------------------------------------------------------- 接线

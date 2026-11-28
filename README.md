@@ -11,15 +11,16 @@
 > 走到露台那只画架前、点击画布，镜头会坠入画里，落进一片有星云、环带巨行星与恒星的太空，
 > 中央是直径 1.2 km 的巨型环站「鲸环站」。两个世界各自一个单文件成品，共用引擎、不共用一个 HTML。
 > 第十六轮（2026-11-27）给 ASTRA 修掉了巡游时"一闪一闪的光污染"（bloom 采样半径 bug），
-> 并在环带下沿挂了一条**悬灯画廊**：四间可飞入的落地大窗室内（彩窗画室 / 丝绒茶厅 / 玻璃工坊 / 青花书房），
-> 观景点 10 → **20**。
+> 并在环带下沿挂了一条**悬灯画廊**：四间可飞入的落地大窗室内（彩窗画室 / 丝绒茶厅 / 玻璃工坊 / 青花书房）。
+> 第十七轮（2026-11-28）在环带另一侧（205°）挂出第二条长廊「**星海长廊**」：白色水晶拱顶 + 四间新的
+> 落地大窗室内（星语阁 / 琉璃海阁 / 星花暖房 / 水月宫），观景点 20 → **31**（含「双廊映月」远景）。
 
 ## 在线体验（GitHub Pages）
 
 | 作品 | 直接打开 | 键盘 |
 |---|---|---|
 | **天空鲸城** CIELO | <https://lb290.github.io/code-animation/04-output/CIELO.html> | 空格 巡游 · 1–9 观景 · N 昼夜 · F 烟花 · R 回露台 · H 帮助 |
-| **星鲸环** ASTRA（画中世界） | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | WASD 飞行 · 1–9 观景（20 站，含四间房） · 空格 巡游 · R 回到画中 · H 帮助 |
+| **星鲸环** ASTRA（画中世界） | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | WASD 飞行 · 1–9 观景（31 站，含两条长廊八间房） · 空格 巡游 · R 回到画中 · H 帮助 |
 | **天空之城 · 灯祭** CELESTIA | <https://lb290.github.io/code-animation/04-output/CELESTIA.html> | 空格 巡游 · 1–7 观景 · T 时刻 · H 帮助 |
 | 首页（全部单场景入口） | <https://lb290.github.io/code-animation/> | — |
 
@@ -27,8 +28,9 @@
 靠近并看向画布会出现「走近画中世界 · 点击画布 / 回车」，点一下就**坠入画中**（2.4 s 过渡）进入星鲸环；
 在 ASTRA 里按 `R` 或点左下「回到画中」，会带着 `?at=easel` 回到画架前，站着就能再进一次。
 也可以直接点上面的 ASTRA 链接（跳过画，直接落进星海）。
-到环带下沿的**悬灯画廊**：数字键 10「悬灯画廊」看外观、11「画廊长桥」站在廊桥上，12–19 是四间房的
-「入门 / 回望」机位；也可以自己飞过去，从廊桥推开 13 m 拱门进去。
+到环带下沿的**悬灯画廊**（250°）：数字键 10「悬灯画廊」看外观、11「画廊长桥」站在廊桥上，12–19 是四间房的
+「入门 / 回望」机位；再到另一侧（205°）的**星海长廊**：20「星海长廊」、21「长廊漫步」，22–29 是四间新房，
+30「双廊映月」一眼看两条长廊。也可以自己飞过去，从任意廊桥推开 13 m 拱门进去。
 
 都是**单个 HTML 文件**（内联全部 JS 与着色器，0.1–1.1 MB），下载后断网也能双击打开。
 成片与图集在 **[Releases](https://github.com/lb290/code-animation/releases)**：天空鲸城《天空巡礼》、AETHER 1080p。
@@ -91,13 +93,21 @@ CIELO 支持触屏：左半屏按住拖动 = 摇杆飞行，右半屏拖动 = �
     src/engine.js      **引擎边界**：只读再导出 CIELO 的 geo/lib3d/math/gl/actor/fx/touch（两个世界共用）
     src/main.js        主循环（第十三轮管线移植：三档/自适应分辨率/FXAA/bloom/输出锐化 + 到达闪光/自动落位）
     src/glsl/space-sky.fs.glsl  太空天空：三瓣星云 + 银河带 + 三维格点星场 + 四芒亮星 + 环带巨行星 + 小卫星 + 恒星
-    src/layout.js      环站唯一锚点表（环半径 600 / 环带 92×74 / 穹顶 r132 / 10 个观景点）
+    src/layout.js      环站唯一锚点表（环半径 600 / 环带 92×74 / 穹顶 r132 / 31 个观景点）
     src/station-ring.js    环带外壳 129,388 tri：96 扇区 / 12 肋拱 / 4,512 舷窗 / 真开口对接港 / 6 组花瓣帆
     src/station-core.js    脊柱塔 + 6 辐条 + 24 肋玻璃穹顶 + 110×72 m 门洞 + 可飞行中庭（56 m 黄铜鲸骨）128,050 tri
     src/station-core-plan.js  冻结契约：门洞 / 飞入射线 / 中庭空腔 / 鲸骨机位（检查脚本共读）
     src/space-props.js     小行星/冰屑 69 块 · 3 头星座鲸（401 星点）· 3 艘货船 · 8 浮标 · 远景姊妹站 · 光尘 23,774 tri
-    tools/             checkall（4 项）· astra-check（世界体检）· station-ring/core / space-props-check（模块体检）·
-                       mobile-check（触屏+桌面回归）· views（10 观景点静帧）
+    src/interiors-plan.js  **两条长廊 / 八间房 / 31 观景点 / 体检探针的唯一尺寸真值**（Round 16–17）
+    src/room-shell.js      八间房共用外壳（厚墙 / 真门洞 / 30 m 真拱窗 / 地台 / 顶板 / 线脚）
+    src/room-gallery.js    悬灯画廊壳（10,292 tri 的那条在 promenade.js）：廊桥 / 吊索 / 灯笼顶 / 中央塔
+    src/promenade.js       星海长廊壳 10,292 tri：白铜水晶拱顶 / 7 组双索 / 三座水晶拱门 / 月针塔
+    src/room-{painter,tearoom,atelier,study}.js   悬灯画廊四间房 28.9k / 41.4k / 41.3k / 46.0k tri
+    src/room-{astral,prism,bloom,aqua}.js         星海长廊四间房 40.2k / 31.7k / 41.7k / 41.7k tri
+    tools/             checkall（14 项）· astra-check（世界体检）· station-ring/core / space-props-check（模块体检）·
+                       room-gallery-check / promenade-check（两条长廊的集成体检：门洞/窗洞射线+槽位+确定性）·
+                       room-{painter,tearoom,atelier,study,astral,prism,bloom,aqua}-check（每间房）·
+                       mobile-check（触屏+桌面回归）· views（31 观景点静帧）· ?light=1 / ?flicker=1 页面内亮度探针
    cielo/              天空鲸城（实时 WebGL2 场景，零依赖，同一套引擎思路、美术全重写）
     src/portal.js      **第十五轮：露台画架传送门**（近距+视线判定 / 提示 / 2.4 s 坠入过渡 / ?at=easel 归来落位）
     src/whale.js      780 m 浮空巨鲸（3× 放大）：喉褶/下颌/长胸鳍/带缺刻尾鳍/背鳍/喷气孔/藤壶
@@ -157,7 +167,7 @@ CIELO 支持触屏：左半屏按住拖动 = 摇杆飞行，右半屏拖动 = �
   stills/             调色与构图迭代过程中的静帧
   CELESTIA.html       天空之城 · 灯祭：单文件可游览场景（145.0 KB，离线可用，双击打开）
   CIELO.html          天空鲸城：单文件可游览场景（1,061.4 KB，离线可用，双击打开；露台画架可进画中世界）
-  ASTRA.html          星鲸环：单文件太空世界（190.6 KB，离线可用，双击打开；从 CIELO 画架或直接打开）
+  ASTRA.html          星鲸环：单文件太空世界（527.5 KB，离线可用，双击打开；从 CIELO 画架或直接打开）
   cielo/              天空鲸城成品图：73 张静帧（65 观景点 + 顶视日夜 / 夜景 / 黄昏）+ 拼贴
                       00-before-after-rail.png（铁路改线对照：第7轮穿宫前 vs 第8轮绕宫后，环线描边）
                       _r7/ 第七轮 57 张静帧归档

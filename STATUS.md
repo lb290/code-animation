@@ -4,16 +4,16 @@
 > 本页只写**现在**；每轮的历史在 [HANDOFF.md](HANDOFF.md)，每天的过程在 [05-daily/](05-daily/)。
 
 <!-- AUTO:START -->
-> 自动生成 · 2026-11-27 01:42 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
+> 自动生成 · 2026-11-28 22:54 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
 
 | 项 | 值 |
 |---|---|
-| 分支 / HEAD（生成时） | `main` @ `f99f05f` · feat(astra): 悬灯画廊——环带下四间可飞入的室内 + 修巡游「一闪一闪的光污染」 |
-| 工作树 | 干净 |
+| 分支 / HEAD（生成时） | `main` @ `5962369` · docs(astra): HANDOFF 补第十六轮发布核对（Pages built / 线上 386,504 B） |
+| 工作树 | 29 个改动（1-source/astra/build.mjs、01-source/astra/src/interiors-plan.js、01-source/astra/src/layout.js、01-source/astra/src/main.js、01-source/astra/src/room-shell.js、01-source/astra/src/world.js …） |
 | 成品 · 天空鲸城 | `04-output/CIELO.html` · 1061.4 KB |
 | 成品 · 天空之城 · 灯祭 | `04-output/CELESTIA.html` · 145.0 KB |
 | 成品 · 星鲸环（画中世界） | `04-output/ASTRA.html` · 377.4 KB |
-| 几何体检 | CIELO 31 项 · ASTRA 9 项 |
+| 几何体检 | CIELO 31 项 · ASTRA 14 项 |
 | 内容规模 | 观景点 天空鲸城 84 · 星鲸环 20 ；抄本 32 页 |
 | 最近日记 | `05-daily/2026-11-27.md` |
 <!-- AUTO:END -->
@@ -23,8 +23,9 @@
 手写 WebGL2、零依赖的**两个可游览世界**：云上的白城「天空鲸城 CIELO」（巨鲸驮着城堡游过塔尖、
 84 处观景点、32 页导览抄本、七处可飞入的地标），以及**画中的太空世界「星鲸环 ASTRA」**
 （露台画架那幅画就是门：走近点击、镜头坠入画布，落进一片有星云与环带巨行星的星海，中央是直径 1.2 km 的
-巨型环站「鲸环站」：环带 / 六条辐条 / 可飞入的玻璃穹顶中庭 / 56 m 黄铜鲸骨；环带下沿挂着一条
-**悬灯画廊**，四间朝向巨行星的落地大窗室内（彩窗画室 / 丝绒茶厅 / 玻璃工坊 / 青花书房），共 20 个观景点）。
+巨型环站「鲸环站」：环带 / 六条辐条 / 可飞入的玻璃穹顶中庭 / 56 m 黄铜鲸骨；环带下沿挂着**两条长廊**——
+朝巨行星的**悬灯画廊**（彩窗画室 / 丝绒茶厅 / 玻璃工坊 / 青花书房）与朝银河带的**星海长廊**
+（星语阁 / 琉璃海阁 / 星花暖房 / 水月宫），共 **31 个观景点**）。
 两个世界各自是**单个 HTML 文件**（内联全部 JS 与着色器），桌面与安卓平板/手机都能玩；
 另有夜景灯市「天空之城 · 灯祭 CELESTIA」。
 
@@ -33,7 +34,7 @@
 | 入口 | 地址 | 说明 |
 |---|---|---|
 | 天空鲸城 CIELO | <https://lb290.github.io/code-animation/04-output/CIELO.html> | 主成品（1,061.4 KB / 2,163,136 tri / 84 观景 / 32 页抄本） |
-| **星鲸环 ASTRA** | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | 画中太空世界（377.4 KB / 445,525 tri / **20 观景，含悬灯画廊四间房**） |
+| **星鲸环 ASTRA** | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | 画中太空世界（527.5 KB / 611,096 tri / **31 观景，含两条长廊八间房**） |
 | 天空之城 · 灯祭 CELESTIA | <https://lb290.github.io/code-animation/04-output/CELESTIA.html> | 夜景浮岛灯市 |
 | 首页（全部入口） | <https://lb290.github.io/code-animation/> | 三件作品索引 |
 | 成片与图集 | <https://github.com/lb290/code-animation/releases> | 《天空巡礼》、AETHER 1080p |
@@ -42,40 +43,45 @@
 > → 点击 → 2.4 s 坠入画中 → ASTRA；在 ASTRA 里按 `R` 或点左下「回到画中」→ 回到画架前（`?at=easel`）。
 > 也可以直接打开上面的 ASTRA 链接。
 
-## 2. 本轮（Round 16 · 2026-11-27）：修「一闪一闪的光污染」+ 悬灯画廊四间可进入室内
+## 2. 本轮（Round 17 · 2026-11-28）：星海长廊 —— 环带另一侧四间新的可进入室内
 
-**用户委托**：「读 HANDOFF.md 继续做 ASTRA。**游览的时候会有一闪一闪的光污染**，就像截图发给你的那样。
-**根据这几个图分别做可进入游览的精美室内**（素材/图片/幻想城市/室内 下的 111530188 / 68499618 / 68390607 / 46454797 四张）。」
+**用户委托**：「读 HANDOFF.md 继续做 ASTRA。**根据这几个图分别做可进入游览的精美室内**（素材/图片/幻想城市/室内 下的
+80481527_p0 / 91183501_p0 / 99749488_p0 / 65014027_p0_副本 四张）。」
 
-**施工合同**：[03-notes/astra-round16-interiors-brief.md](03-notes/astra-round16-interiors-brief.md)
+**施工合同**：[03-notes/astra-round17-promenade-brief.md](03-notes/astra-round17-promenade-brief.md)
 
 | # | 项目 | 状态 |
 |---|---|---|
-| 1 | **光污染根因**：bloom 的 `uTexel` 被当"屏宽比例"传（实际 ±3.2 整屏 UV）+ `CLAMP_TO_EDGE` → 屏幕边缘的高亮被抹满全屏，镜头一转就闪（实测 132 s 巡游里有 +0.154 的单帧亮度尖峰） | ✅ |
-| 2 | **修法**：bloom 两级、真实纹素（新增 `rtBloomC`）+ bright 单像素钳 8.0 + billboard 近场淡出。只改 ASTRA，CIELO 零改动 | ✅ |
-| 3 | **悬灯画廊**：方位 250°、环带下沿 y=-86、208 m 廊桥（7 根吊索+7 根斜拉索+中央塔）、4 间 40×26×18 m 房（13 m 真拱门 + 30 m 真拱窗） | ✅ |
-| 4 | **四间房**（各 1 个模块 + 独立体检）：彩窗画室 28,879 / 丝绒茶厅 41,386 / 玻璃工坊 41,273 / 青花书房 46,009 tri；每间 6 灯、77–106 组陈设 | ✅ |
-| 5 | 画廊壳 6,766 tri；ASTRA 静态 **281,212 → 445,525**；单文件 **190.6 → 377.4 KB**（gzip 123.8 KB） | ✅ |
-| 6 | 观景点 **10 → 20**（10 悬灯画廊 / 11 画廊长桥 / 12–19 四间房入门·回望；0–9 索引不变） | ✅ |
-| 7 | 体检：`checkall` **9/9 PASS**（gallery 61 / painter 42 / tearoom 12 / atelier 29 / study 12 / ring 40 / core / props / 世界）+ `mobile-check` **17/17** | ✅ |
-| 8 | 终版 60 s 巡游复测：最大亮度残差 **0.025**、>0.03 的帧 **0**（改前 +0.154） | ✅ |
-| 9 | 文档（合同 / HANDOFF / 日记 / README / 首页 / 本页）；20 张终版静帧 + 拼版在 `04-output/_r16/` | ✅ |
-| 10 | 提交推送 + Pages 核对 | ✅ `f99f05f` 已推送；Pages `built`；线上 ASTRA.html = **386,504 B**（= 本地成品），CIELO 未变 |
+| 1 | **星海长廊**（新地点）：环带下沿另一侧 **205°**（r=636、y=-86），与悬灯画廊相距 487 m；208 m 廊桥 + 7 组双索 + 月针塔 + 四座水晶拱顶 + 三座水晶拱门；壳 **10,292 tri** | ✅ |
+| 2 | **星语阁 40,207 tri**（深靛蓝 + 绯红绒毯 + 彩窗屏风 + 标本罩 + 余烬壁炉；6 灯 / 92 组陈设） | ✅ |
+| 3 | **琉璃海阁 31,714 tri**（冰白钴蓝 + 蓝白条纹地 + 月球迷光灯 + 全息方块 + 深蓝玻璃吧台；6 灯 / 70 组） | ✅ |
+| 4 | **星花暖房 41,676 tri**（白铁骨架 + 吊环花灯 + 星尘黑猫 + 菱形格星空窗 + 花海；6 灯 / 95 组） | ✅ |
+| 5 | **水月宫 41,682 tri**（金框锦鲤缸 ×2 + 月镜 + 发光水池 + 蓝瓦攒尖亭 + 樱花；6 灯 / 74 组） | ✅ |
+| 6 | 世界静态 **445,525 → 611,096（+165,571）**；单文件 **377.4 → 527.5 KB（540,133 B）/ gzip 175,930 B** | ✅ |
+| 7 | 观景点 **20 → 31**（20 星海长廊 / 21 长廊漫步 / 22–29 四间新房入门·望窗 / 30 双廊映月；0–19 不变） | ✅ |
+| 8 | 体检 `checkall` **14/14 PASS**（新增 promenade 71 / astral 298 / prism 249 / bloom 294 / aqua 49 项） | ✅ |
+| 9 | 亮度回灌两轮：星语阁 0.229→**0.384**、琉璃海阁 0.621→**0.490**、星花暖房 0.611→**0.506**、水月宫 **0.432**（画廊四间 0.420–0.535 未变） | ✅ |
+| 10 | 光污染 A/B：`?flicker=1` 带新内容 max Δ 亮度 **0.0961** vs 去掉新内容 **0.1007** —— 新增内容没有抬高残差 | ✅ |
+| 11 | 31 张终版静帧 + 拼版（`04-output/_r17/`）；合同 / HANDOFF / 日记 / README / 首页 / 本页 | ✅ |
+| 12 | 提交推送 + Pages 核对 | 🚧 本会话沙箱起不了 git 网络（SSH 信号管道被拦 / HTTPS 挂起），需有网络权限的会话补推 |
 
-> **线上（已发布）**：ASTRA **386,504 B（377.4 KB）/ gzip 123.8 KB**、静态 **445,525 tri**、观景点 **20**；
-> CIELO **1,086,892 B**（2,163,136 tri / 84 观景 / 32 页抄本）本轮未动。
+> **注意 · 本轮的沙箱工具链**：workspace-write 下 node **起不了 Chrome**（mojo 命名管道被拦）→ 截图改用宿主侧
+> `page_screenshot`；"闪"的量化改用页面内探针 `?light=1` / `?flicker=1`（在 `main.js` 里，结果打到 DOM 覆盖层）。
+> 子进程管道同样被拦 → `astra/build.mjs`、`astra/tools/checkall.mjs`、`tools/status.mjs` 已改成
+> `stdio:'ignore'/'inherit'` + 文件重定向的写法（见 HANDOFF 第十七轮遗留 1–3）。**`mobile-check` 本轮未跑**。
 
 ## 3. 下一步（≤5 条，按优先级）
 
-1. **推送 + Pages 核对（本轮收尾）**：`git push` 后查 `gh api repos/lb290/code-animation/pages` 的 `status` 必须 `built`
-   （第十四轮踩过"push 成功但 Pages errored"），再核对线上 `04-output/ASTRA.html` 字节数 = 386,504。
-2. **ASTRA 真机看一次**：平板打开 `?view=0/10/12/18`（初降 / 悬灯画廊 / 画室 / 书房），记录 HUD 的 gpu ms 与 FPS；
-   445k tri 仍是 CIELO 的 1/5，若掉帧先看 `scenePx` 是否被自适应压低（`astra/src/main.js` 的 `TIERS`）。
-3. **给 ASTRA 配音频**（下一轮最划算的观感升级）：一条低频太空 drone + 进入穹顶/画廊时的混响切换；
+1. **推送 + Pages 核对（本轮收尾）**：本会话沙箱拦了 git 网络（HANDOFF 第十七轮遗留 3）。在有网络/审批的会话里
+   `git push` → `gh api repos/lb290/code-animation/pages` 的 `status` 必须 `built`（第十四轮踩过"push 成功但 Pages errored"），
+   再核对线上 `04-output/ASTRA.html` 字节数 = **540,133**。
+2. **补跑 `mobile-check`**（本轮无 Chrome）：`cd 01-source/astra && node tools/mobile-check.mjs`，17 条触屏+桌面断言；
+   ASTRA 从 445k → 611k tri，若真机掉帧先看 `scenePx` 是否被自适应压低（`astra/src/main.js` 的 `TIERS`）。
+3. **两处"回望"过亮**（HANDOFF 第十七轮遗留 4）：星花暖房 view27 0.663 / 琉璃海阁 view25 0.583；只调
+   `room-bloom.js` 的柜面墙 albedo 与 `room-prism.js` 两三盏点光 int，**不要动 bloom 参数**。
+4. **给 ASTRA 配音频**（下一轮最划算的观感升级）：一条低频太空 drone + 进入穹顶/长廊时的混响切换；
    新增 `astra/src/audio.js`，不要复用 CIELO 的城市环境音。
-4. **画廊外立面再亮一档**（见 HANDOFF 第十六轮遗留 1）：只动 `room-gallery.js` 的灯笼顶檐线与
-   `galleryLights()`，**不要动 bloom**（本轮刚把 bloom 的光污染修掉）。
-5. **产品改进 C「游客护照」**：CIELO 32 页 + ASTRA 20 景，集齐出「通关证书」，复用明信片出片管线
+5. **产品改进 C「游客护照」**：CIELO 32 页 + ASTRA **31 景**，集齐出「通关证书」，复用明信片出片管线
    （见 [03-notes/cielo-product-ideas.md](03-notes/cielo-product-ideas.md)）。
 
 ## 4. 硬约束（违反会返工）
@@ -90,8 +96,11 @@
 - **内存预算**：世界几何必须走 `B({chunked:true})` + `world.meshes` 分批流式上传；动 `geo.js/gl.js` 必须跑
   `node tools/geo-acc-check.mjs`（两个世界共用这两个文件，改完两边都要复跑）。
 - **验收四件套**：CIELO `checkall`(31/31) + `mobile-check` + `mem-check` + 旧/新截图零回归；
-  ASTRA `checkall`(**9/9**：ring/core/gallery/painter/tearoom/atelier/study/props/世界) + `mobile-check`(17/17)。
-  **验收脚本必须串行跑**（并行抢 CDP 端口会出假失败/假读数，第十四轮踩过）。
+  ASTRA `checkall`(**14/14**：ring/core/gallery/painter/tearoom/atelier/study/**promenade/astral/prism/bloom/aqua**/props/世界)
+  + `mobile-check`(17/17)。**验收脚本必须串行跑**（并行抢 CDP 端口会出假失败/假读数，第十四轮踩过）。
+- **沙箱工具链（第十七轮实测）**：workspace-write 下 node **起不了 Chrome**（mojo 命名管道被拦），子进程**管道**也会 EPERM。
+  截图用宿主侧 `page_screenshot`；脚本里的子进程用 `stdio:'ignore'/'inherit'` 或把输出重定向到文件（照
+  `astra/build.mjs` / `astra/tools/checkall.mjs` / `tools/status.mjs` 的写法）。
 - **bloom 的 `uTexel` 语义**：ASTRA 的 `blur.fs` 现在只接受**真实纹素步长**（`1/纹理宽`）；改 bloom 前先跑
   `node tools/screencast.mjs` 录 60 s 巡游并用 Python 算每帧平均亮度残差，**>0.03 的帧必须是 0**
   （第十六轮的光污染就是这个数错了）。CIELO 的 bloom 仍是旧写法，别顺手去"修"。
@@ -114,13 +123,14 @@ git status --short; git log --oneline -5
 node tools/status.mjs
 # 4. CIELO 基线（构建 + 31 项体检）
 cd 01-source/cielo; node build.mjs; node tools/checkall.mjs
-# 5. ASTRA 基线（构建 + 9 项体检：含悬灯画廊与四间房）
+# 5. ASTRA 基线（构建 + 14 项体检：两条长廊、八间房、世界体检）
 cd ../astra; node build.mjs; node tools/checkall.mjs
-# 6. 浏览器验收（串行；需要 Chrome）
+# 6. 浏览器验收（串行；需要 Chrome —— 本机 sandbox 下起不了，改用宿主 page_screenshot）
 cd ../cielo; node tools/mobile-check.mjs      # 触屏/画质/抄本/明信片 + 桌面回归
 cd ../astra; node tools/mobile-check.mjs      # 星鲸环触屏 + 桌面回归
-# 7. 20 个观景点静帧（需要先起 serve；产物在 04-output/_r16/，不入库）
-cd ../astra; node tools/views.mjs ../../04-output/_r16/astra
+# 7. 31 个观景点静帧（需要 Chrome/或逐张 page_screenshot；产物在 04-output/_r17/，不入库）
+cd ../astra; node tools/views.mjs ../../04-output/_r17/astra
+# 7b. 亮度与"闪"的量化（不依赖 Chrome）：打开 ?light=1 / ?flicker=1，用 page_screenshot 拍覆盖层读数
 # 8. 浏览器里看（桌面 8099；平板联调加 --host=0.0.0.0）
 cd ../cielo; node tools/serve.mjs --host=0.0.0.0
 ```
@@ -128,7 +138,8 @@ cd ../cielo; node tools/serve.mjs --host=0.0.0.0
 CIELO 桌面快捷键：`空格` 巡游 · `1–9/0` 观景 · `Z/X` 切换 · `G` 抄本 · `N` 昼夜 · `F` 烟花 · `P` 摄影 · `C` 明信片 ·
 `H` 帮助 · `R` 回露台 · 画架前 `回车` 进画中世界。
 ASTRA 桌面快捷键：`WASD` 飞行 · `鼠标` 环视 · `Q/E` 升降 · `Shift` 加速 · `滚轮` 调速 · `空格` 巡游 ·
-`1–9/0` 观景（20 站：10 悬灯画廊 / 11 画廊长桥 / 12–19 四间房）· `Z/X` 切换 · `V` 画质 · `P` 摄影 · `G` 全屏 · `H` 帮助 · `R` 回到画中。
+`1–9/0` 观景（**31 站**：10 悬灯画廊 / 11 画廊长桥 / 12–19 画廊四间房 / 20 星海长廊 / 21 长廊漫步 /
+22–29 长廊四间房 / 30 双廊映月）· `Z/X` 切换 · `V` 画质 · `P` 摄影 · `G` 全屏 · `H` 帮助 · `R` 回到画中。
 触屏：左半屏摇杆 · 右半屏环视 · 右侧升降 · 右下 ☰ 动作条（两个世界一致）。
 URL：`?view=` `?cam=` `?tod=day|dusk|night`（CIELO）`?freeze=` `?noui` `?q=low|mid|high` `?touch=0|1` `?perf`
 `?nomod=` `?only=模块名,模块名`（ASTRA 只建指定模块，房间调试用）`?diag`
@@ -142,15 +153,17 @@ URL：`?view=` `?cam=` `?tod=day|dusk|night`（CIELO）`?freeze=` `?noui` `?q=lo
 | [HANDOFF.md](HANDOFF.md) | 每轮历史：现状 / 30 秒上手 / 已知遗留（只追加） |
 | [03-notes/worklog-format.md](03-notes/worklog-format.md) | **工作记录规范**（四层记录、模板、检查单、提交规范） |
 | [05-daily/](05-daily/) | 每日/每会话日记（六段，坑必写） |
-| [03-notes/astra-round16-interiors-brief.md](03-notes/astra-round16-interiors-brief.md) | **本轮合同**：悬灯画廊四间房的坐标系/壳 API/预算/体检/禁区（四名施工员并行用） |
+| [03-notes/astra-round17-promenade-brief.md](03-notes/astra-round17-promenade-brief.md) | **本轮合同**：星海长廊四间房的坐标系/壳 API/预算/体检/截图（四名施工员并行用） |
+| [03-notes/astra-round16-interiors-brief.md](03-notes/astra-round16-interiors-brief.md) | 第十六轮合同：悬灯画廊四间房（同一套壳 API，仍是最好的样板） |
 | [03-notes/cielo-round15-astra-brief.md](03-notes/cielo-round15-astra-brief.md) | 第十五轮合同：第二世界 + 传送门（含"文件是不是太大"实测与 ASTRA 引擎契约） |
 | [03-notes/cielo-production.md](03-notes/cielo-production.md) | CIELO 制作笔记（管线、几何、着色器、参数、每轮技术结论） |
 | [03-notes/cielo-spec.md](03-notes/cielo-spec.md) | CIELO 设计规格 |
 | [03-notes/lore-scene/](03-notes/lore-scene/) | 抄本「景」文案源文件（JSON，按区域分组） |
 | [01-source/cielo/src/lore.js](01-source/cielo/src/lore.js) | 抄本「故事」与抵达区域数据 |
 | [01-source/astra/src/engine.js](01-source/astra/src/engine.js) | **两个世界共享的引擎边界**（只读再导出） |
-| [01-source/astra/src/layout.js](01-source/astra/src/layout.js) | 星鲸环唯一锚点表（环站尺寸 / 穹顶 / 20 个观景点） |
-| [01-source/astra/src/interiors-plan.js](01-source/astra/src/interiors-plan.js) | **悬灯画廊与四间房的唯一尺寸真值**（方位/坐标/门洞/窗洞/观景点/探针） |
-| [01-source/astra/src/room-shell.js](01-source/astra/src/room-shell.js) | 四间房共用外壳（厚墙 / 真门洞 / 30 m 拱窗 / 地台顶板线脚） |
-| [01-source/astra/src/room-gallery.js](01-source/astra/src/room-gallery.js) | 画廊本体（廊桥 / 吊索 / 灯笼顶 / 中央塔 / 灯与光斑） |
+| [01-source/astra/src/layout.js](01-source/astra/src/layout.js) | 星鲸环唯一锚点表（环站尺寸 / 穹顶 / **31 个观景点**） |
+| [01-source/astra/src/interiors-plan.js](01-source/astra/src/interiors-plan.js) | **两条长廊与八间房的唯一尺寸真值**（两个 venue 的方位/坐标/门洞/窗洞/观景点/探针） |
+| [01-source/astra/src/room-shell.js](01-source/astra/src/room-shell.js) | 八间房共用外壳（厚墙 / 真门洞 / 30 m 拱窗 / 地台顶板线脚） |
+| [01-source/astra/src/room-gallery.js](01-source/astra/src/room-gallery.js) | 悬灯画廊本体（廊桥 / 吊索 / 灯笼顶 / 中央塔 / 灯与光斑） |
+| [01-source/astra/src/promenade.js](01-source/astra/src/promenade.js) | 星海长廊本体（白铜水晶拱顶 / 双索 / 水晶拱门 / 月针塔 / 灯与光斑） |
 | [README.md](README.md) | 仓库总览（含平板用法、两个世界怎么互相进入） |

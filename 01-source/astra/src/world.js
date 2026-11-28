@@ -6,11 +6,16 @@ import { meshChunked } from '../../cielo/src/gl.js';
 import { buildStationRing } from './station-ring.js';
 import { buildStationCore } from './station-core.js';
 import { buildGalleryShell, galleryLights, galleryLanterns } from './room-gallery.js';
-import { galleryFrame } from './interiors-plan.js';
+import { galleryFrame, promFrame } from './interiors-plan.js';
 import { buildPainterRoom } from './room-painter.js';
 import { buildTearoomRoom } from './room-tearoom.js';
 import { buildAtelierRoom } from './room-atelier.js';
 import { buildStudyRoom } from './room-study.js';
+import { buildPromenadeShell, promenadeLights, promenadeLanterns } from './promenade.js';
+import { buildAstralRoom } from './room-astral.js';
+import { buildPrismRoom } from './room-prism.js';
+import { buildBloomRoom } from './room-bloom.js';
+import { buildAquaRoom } from './room-aqua.js';
 import { buildSpaceProps } from './space-props.js';
 
 export function buildWorld(gl) {
@@ -66,6 +71,18 @@ export function buildWorld(gl) {
   tag('roomTearoom', () => buildTearoomRoom(b, ctx));
   tag('roomAtelier', () => buildAtelierRoom(b, ctx));
   tag('roomStudy', () => buildStudyRoom(b, ctx));
+  // Round 17 · 星海长廊（205° 一侧：白色水晶长廊 + 四间新室内）
+  tag('roomPromenade', () => {
+    b.push(promFrame(0));         // 长廊局部系 → 世界
+    buildPromenadeShell(b, ctx);
+    b.pop();
+    promenadeLights(ctx);
+    promenadeLanterns(ctx);
+  });
+  tag('roomAstral', () => buildAstralRoom(b, ctx));
+  tag('roomPrism', () => buildPrismRoom(b, ctx));
+  tag('roomBloom', () => buildBloomRoom(b, ctx));
+  tag('roomAqua', () => buildAquaRoom(b, ctx));
   tag('spaceProps', () => buildSpaceProps(b, ctx));
 
   flush();

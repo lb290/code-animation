@@ -221,9 +221,10 @@ export function buildRoomShell(b, ctx, R, S = {}) {
   at(b, 0, H + 0.35, D + T + 0.4);
   box(b, W + 3.2, 1.05, 1.7, S.corniceCol || trim, S.corniceMat || trimMat);
   b.pop();
-  // 窗楣外侧暖光带（从画廊外面看，四间房的窗是一片发亮的灯笼面）
+  // 窗楣外侧暖光带（从长廊外面看，四间房的窗是一片发亮的灯笼面）
+  // Round 17：允许房间用 S.winBandCol 换色（星海长廊四间房用冷白/青，画廊四间房不传=原暖金，零变化）
   at(b, 0, S.winSpring ?? 12.5 + 3.5 + 0.75, D + T + 1.15);
-  box(b, (S.winW ?? 30) - 1.8, 0.3, 0.3, mulc(C.warmGlow, 1.2), [0.88, 0.2]);
+  box(b, (S.winW ?? 30) - 1.8, 0.3, 0.3, S.winBandCol || mulc(C.warmGlow, 1.2), [0.88, 0.2]);
   b.pop();
   at(b, 0, -0.9, -T - 0.35);
   box(b, W + 3.2, 1.5, 1.4, S.plinthCol || mulc(wallOut, 0.92), S.plinthMat || wallOutMat);

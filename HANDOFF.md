@@ -1,3 +1,98 @@
+# 交接 · 星鲸环「ASTRA」（2026-11-28 深夜，第十七轮：星海长廊 —— 环带另一侧四条水晶长廊下的四间新室内）
+
+> **2026-11-28 · 第十七轮**：用户：「**读 HANDOFF.md 继续做 ASTRA。根据这几个图分别做可进入游览的精美室内**
+> （F:/AI/dsh/素材/图片/幻想城市/室内 下的 80481527_p0 / 91183501_p0 / 99749488_p0 / 65014027_p0_副本 四张）」。
+> 施工合同：[03-notes/astra-round17-promenade-brief.md](03-notes/astra-round17-promenade-brief.md)（新长廊的坐标系 + 四间房的美术方向 + 截图/体检流程）。
+
+## 第十七轮现状（先读这段）
+
+- **新地点「星海长廊 THE STARSEA PROMENADE」**（`src/promenade.js` + 4 个新房间模块）：环带下沿**另一侧**、
+  方位 **205°**（r=636、桥面 y=-86），与第十六轮的悬灯画廊（250°）相距 **487 m**，彼此不重叠。
+  208 m 廊桥 + **7 组双索**吊到环带底面 + 7 根外侧斜拉索 + 中央「月针塔」（4 根金柱 + 水晶芯柱 + 月盘灯室）；
+  四间房外侧各罩一座**白铜水晶拱顶**（6 榀拱肋 + 拱间玻璃瓦 + 两端发光玻璃山墙 + 屋脊灯亭），
+  房与房之间是三座**水晶拱门**立面；桥内沿 13 盏星灯。长廊壳 **10,292 tri**（黄铜画廊是 6,766）。
+  美术方向与画廊相反：画廊是「黄铜 + 纸灯笼 + 坡屋顶」的暖色灯阁，长廊是「白铜 + 水晶 + 玻璃拱」的冷色星廊。
+- **四间新室内**（各一个模块 + 独立体检，各由一名施工员完成）：
+  - `room-astral.js` **星语阁 40,207 tri**：深靛蓝黄铜框墙板 + 绯红绒毯 + 深木书桌（沙漏/水晶球/星图册）、
+    玻璃标本罩（发光蓝晶）、5.2 m 星辉水晶柱、11×9 m 彩绘玻璃屏风、绯红翼背椅、两面书架（~90 本 + 7 只标本罐）、
+    余烬壁炉、粉紫水晶球吊灯、浑天仪 / 星象地球仪 / 望远镜、6 灯 / 24 光斑 / **92 组陈设**。
+  - `room-prism.js` **琉璃海阁 31,714 tri**：冰白 + 钴蓝 + 虹彩，蓝白条纹地 + 钴蓝边带、12 m 深蓝玻璃吧台（12 只发光瓶）、
+    玻璃圆桌（月白发光月面球 + 青粉全息方块 + 蛋糕罩 + 马卡龙）、两座月球迷光灯、11 片棱镜玻璃立片、弧形躺椅、
+    窗外星海在窗内铺成一条蓝色海平线（发动机无透明材质，用薄雾 + 海平线代替玻璃）；6 灯 / 19 光斑 / 70 组陈设。
+  - `room-bloom.js` **星花暖房 41,676 tri**：白铁骨架暖房 + 3.2 m 吊环花灯 + 星尘黑猫（38 颗自发光星点趴长桌）、
+    两侧菱形格星空窗、14 m 长桌（玻璃瓶插花/浇水壶/鱼缸宇航员/花瓣罐）、13 m 白橱柜 + 园艺书架、9 组落地花器、
+    3 个鸟笼花、3 个吊篮、满地花瓣；6 灯 / 24 光斑 / 95 组陈设。
+  - `room-aqua.js` **水月宫 41,682 tri**：两座 4.2×11 m 金框圆柱锦鲤缸（鎏金莲花台 + 水幕 + 缸内锦鲤/水草/珊瑚/气泡）、
+    6 m 月镜、8×5 m 发光水池（涟漪/睡莲/兽首吐水）、蓝瓦金柱攒尖亭、青白瓷屏风 4 片、鎏金博古架（16 件青花瓷）、
+    樱花树、垂流水帘、8 盏蓝纱灯笼、青玉地面 + 织金地毯；6 灯 / 23 光斑 / 74 组陈设。
+- **数字**：世界静态三角 **445,525 → 611,096（+165,571；软上限 90 万）**；单文件 `04-output/ASTRA.html`
+  **377.4 → 527.5 KB（540,133 B）/ gzip 175,930 B**；观景点 **20 → 31**（20 星海长廊 / 21 长廊漫步 /
+  22–29 四间新房「入门·望窗」/ 30 双廊映月远景；0–19 索引全部不变）；长廊 7 盏点光 + 每间房 6 盏。
+- **四间新房亮度实测**（页面内探针 1280×720，口径同第十六轮；目标 0.35–0.52 / 过曝 <9%）：
+  星语阁 view22 **0.384 / 过曝 1.5% / 死黑 11.0%**（初版 0.229 / 41.1%，施工员按实测回灌修亮）、
+  琉璃海阁 view24 **0.490 / 0.0% / 2.7%**（初版 0.621）、星花暖房 view26 **0.506 / 0.3% / 10.4%**（初版 0.611）、
+  水月宫 view28 **0.432 / 2.1% / 7.1%**。画廊四间房同一工具复测 0.420 / 0.473 / 0.535 / 0.515（基线未变）。
+- **光污染 A/B 复测（本轮新增的页面内探针替代 screencast）**：`?flicker=1` 同步跑 180 步绕站一圈，
+  带新内容 max|Δ亮度| **0.0961** / 大跳帧 56；`?nomod=roomPromenade,roomAstral,roomPrism,roomBloom,roomAqua`
+  对照 **0.1007** / 57 —— **新增内容没有抬高帧间亮度残差**（0.096 与第十六轮 0.024 的差别是采样步长，
+  180 步/圈 = 2°/步，远粗于 30 fps 连续帧，见遗留 6）。
+- **验收（全部串行）**：`node build.mjs` → **527.5 KB**；`node tools/checkall.mjs` → **14/14 PASS**
+  （ring 40 / core 8 组 / gallery 61 / painter 42 / tearoom 12 / atelier 29 / study 12 / **promenade 71** /
+  **astral 298** / **prism 249** / **bloom 294** / **aqua 49** / props 46 / 世界体检：静态 611,096、观景点 31、
+  八间房逐 float 确定性、两条长廊门洞/窗洞射线 0 命中）；31 个观景点终版静帧在 `04-output/_r17/`（含拼版 contact-sheet.png）。
+
+## 第十七轮 30 秒上手
+
+~~~powershell
+cd F:/AI/dsh/code-animation/01-source/astra
+node build.mjs                     # → 04-output/ASTRA.html（527.5 KB，单文件）
+node tools/checkall.mjs            # 14 项：ring / core / gallery / painter / tearoom / atelier / study /
+                                   #        promenade / astral / prism / bloom / aqua / props / 世界
+node tools/promenade-check.mjs     # 只跑新长廊集成体检：71 PASS
+node tools/room-astral-check.mjs   # 单间体检（prism/bloom/aqua 同理）：298 / 249 / 294 / 49 PASS
+# 房间作者单独调试：?only=roomAstral / ?only=roomPromenade,roomAqua&view=28
+# 亮度/闪：?light=1（静态：平均亮度/过曝/死黑）  ?flicker=1（绕站 180 步的帧亮度残差）—— 用 page_screenshot 拍覆盖层读数
+~~~
+
+机位：`?view=0..30`；`?noui` `?freeze=2` `?cam=x,y,z&look=x,y,z&fov=` `?q=low|mid|high` `?only=模块名`
+`?nomod=stationRing,stationCore,spaceProps,roomGallery,roomPromenade,roomAstral,...` `?light=1` `?flicker=1` `?diag`。
+传送门不变：CIELO 画架 → `ASTRA.html?from=easel`；ASTRA 按 `R` → `CIELO.html?at=easel`。
+
+## 第十七轮已知遗留 / 注意
+
+1. **本轮的"沙箱工具链"变了，务必先读**：这台机器的 DSH 会话是 workspace-write 模式，**node 起不了 Chrome**
+   （mojo 命名管道被拦：`platform_channel.cc:112 Check failed: 拒绝访问`）→ `tools/shot.mjs / views.mjs /
+   screencast.mjs / mobile-check.mjs` 全部不能跑。截图改用**宿主侧 `page_screenshot` 工具**（URL 带 `?view=`/`?cam=`），
+   31 张静帧即由此而来；"闪"的量化用本轮**新加在 `main.js` 里的页面内探针**（`?light=1` / `?flicker=1`，结果打到
+   DOM 覆盖层，page_screenshot 直接拍下来）。**`mobile-check` 本轮没跑**（无 Chrome），下一轮在有浏览器权限的会话里补。
+2. **子进程的管道也被拦**：node 用 `spawn/execFileSync` + 管道捕获子进程输出会 EPERM。已改三处：
+   `astra/build.mjs`（改用 esbuild CLI + `stdio:'ignore'` + stderr 写文件，构建结果与旧版等价）、
+   `astra/tools/checkall.mjs`（`stdio:'inherit'`，按退出码判定）、`tools/status.mjs`（git 输出重定向到临时文件）。
+   **新写的工具脚本请照这个写法**，否则在本机会假失败。
+3. **git push 在本会话里没跑成**（SSH：`ssh.exe: couldn't create signal pipe`；HTTPS：子进程网络挂起），
+   需要 danger-full-access 的会话/审批才能推送。**本地已提交**，下一轮先 `git log` 看有没有推上去，
+   再核对 Pages（`gh api repos/lb290/code-animation/pages` 的 `status` 必须 `built`）。
+4. **两处过亮**：星花暖房「回望」view27 平均亮度 **0.663**、琉璃海阁「回望」view25 **0.583**（都超过 0.52 的上带）；
+   原因是"回望"正对白橱柜/白墙 + 门洞外亮桥。若嫌白，只调 `room-bloom.js` 的柜面/墙 albedo 与 `room-prism.js`
+   的两三盏点光 int（**别动 bloom 参数**）。四间的「入门」机位都已达标。
+5. **发动机无透明材质**（CIELO 同款限制）带来的三处取舍：水月宫两座缸是**开口正面**（全封闭玻璃会挡住锦鲤，
+   从两个主视点看进去可读，极端角度看得到开面）；琉璃海阁的窗户没有真玻璃，用"窗外星海辉光 + 海平线"近似；
+   星语阁的标本罩/水晶球用暗玻璃 + 高光近似。别再试图加真透明。
+6. **`?flicker=1` 的绝对值不能直接和第十六轮的 0.024 比**：那是 30 fps 连续帧，本轮是 180 步/圈（2°/步）的
+   同步扫描，单步位移大得多（同场景基线 = 0.10），所以只能做 A/B（带/不带新内容）。别再为了凑 0.024 去改 bloom。
+7. **长廊在环带阴影里**（与画廊同理）：外立面靠自发光灯带/水晶拱顶/室内窗光，从远处看是"星空下的玻璃廊"，
+   这是设计；要更亮只改 `promenade.js` 的 `M.glass / M.glow` 与 `promenadeLights()`（点光 7 盏，上限 8）。
+8. **每间房 6 盏点光**：`nearestLights` 按"离相机最近 12 盏"取；站在长廊桥上会混合 4 间门口与桥灯（already fine）。
+   全站 `ctx.points` 现在 5(画廊)+7(长廊)+24(画廊房)+24(新房)+station 的灯，`astra-check` 只卡"每模块 ≤8"。
+9. **`?only=roomAstral` 这类模块名是新加的**：`world.js` 里 tag 名是 `roomPromenade / roomAstral / roomPrism /
+   roomBloom / roomAqua`；`main.js` 的 `__astra.roomWorld(key, p)` 现在按 venue 自动选 `promToWorld`/`roomToWorld`，
+   `__astra.promenadeWorld(p)` 是新助手。`status.mjs` 的观景点计数已同步 31。
+10. **`04-output/ASTRA.*.html`（--as= 分施工员构建）、`04-output/_r17/`（静帧/参考图副本）都不入库**（.gitignore 已覆盖）；
+    入库的只有 `04-output/ASTRA.html` 与源码/文档。`04-output/_r17/refs/` 里是四张参考图的**工作区副本**
+    （原始图在 `F:/AI/dsh/素材/…`，沙箱外，子智能体读不到 → 本轮已复制进来）。
+
+---
+
 # 交接 · 星鲸环「ASTRA」（2026-11-27 凌晨，第十六轮：修"一闪一闪的光污染" + 悬灯画廊四间可进入室内）
 
 > **2026-11-27 · 第十六轮**：用户：「**读 HANDOFF.md 继续做 ASTRA。游览的时候会有一闪一闪的光污染，就像截图发给你的那样。
