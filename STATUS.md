@@ -4,15 +4,15 @@
 > 本页只写**现在**；每轮的历史在 [HANDOFF.md](HANDOFF.md)，每天的过程在 [05-daily/](05-daily/)。
 
 <!-- AUTO:START -->
-> 自动生成 · 2026-11-29 10:18 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
+> 自动生成 · 2026-11-29 13:42 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
 
 | 项 | 值 |
 |---|---|
-| 分支 / HEAD（生成时） | `main` @ `7b84ee1` · feat(astra): 让星鲸环有声音——程序化环境音 + 两处过曝回灌 + PWA（R18） |
+| 分支 / HEAD（生成时） | `main` @ `94a1c51` · feat(astra): 星鲸环背景音去「发动机」——低频全正弦 + 20–50 s 慢呼吸 + 声像漂移 + 低频配方断言（R19） |
 | 工作树 | 干净 |
 | 成品 · 天空鲸城 | `04-output/CIELO.html` · 1061.4 KB |
 | 成品 · 天空之城 · 灯祭 | `04-output/CELESTIA.html` · 145.0 KB |
-| 成品 · 星鲸环（画中世界） | `04-output/ASTRA.html` · 549.1 KB |
+| 成品 · 星鲸环（画中世界） | `04-output/ASTRA.html` · 549.7 KB |
 | 几何体检 | CIELO 31 项 · ASTRA 14 项 |
 | 内容规模 | 观景点 天空鲸城 84 · 星鲸环 31 ；抄本 32 页 |
 | 最近日记 | `05-daily/2026-11-29.md` |
@@ -61,18 +61,18 @@
 | 5 | 仪器对照：太空频谱质心 **105 → 75 Hz**（谐波没了更「空」）、穹顶 121 Hz / 水月宫 164 Hz；稳态电平 穹顶 ≈ **-28 dBFS** / 太空 ≈ **-30 dBFS**，与第十八轮同档（**没变轻**） | ✅ |
 | 6 | 验收（全部真跑）：`audio-check` **34/34**、`checkall` **14/14**、`room-lum-check` **4/4**、`pwa-check` **65/65**、`mobile-check` **20/20**、CIELO `checkall` **31/31**（零改动复跑） | ✅ |
 | 7 | HANDOFF / 日记 / README / 本页 | ✅ |
-| 8 | 提交推送 + Pages 核对 | 见下（推送后补） |
+| 8 | 提交推送 + Pages 核对 | ✅ 已推 `94a1c51`；Pages `built`；线上 `ASTRA.html` = **562,936 B** = 本地成品（旧次低频的 41.2 Hz 已不在页面里） |
 
 > **沙箱提醒**：本会话前半段还是 workspace-write（node 起不了 Chrome，「CDP did not come up」），只能跑
 > `audio-check --no-chrome` 的 9 条；用户把审批策略改成 danger-full-access 后 B 段才真跑通。下次先看档位再决定用哪套验收。
 
 ## 3. 下一步（≤5 条，按优先级）
 
-1. ~~发布核对~~（**本轮推送后补**）。下轮发布照旧：`git push` → `gh api repos/lb290/code-animation/pages`
-   的 `status` 必须是 `built`，再核对线上字节数（第十四轮踩过"push 成功但 Pages errored"）。
+1. ~~发布核对~~（**本轮已完成**：`94a1c51` 已推、Pages `built`、线上 = 562,936 B = 本地成品）。下轮发布照旧：
+   `git push` → `gh api repos/lb290/code-animation/pages` 的 `status` 必须是 `built`，再核对线上字节数（第十四轮踩过"push 成功但 Pages errored"）。
 2. **再听一轮**：这轮只拆了「发动机」；下次戴耳机复听三处 —— 太空 view1 / 穹顶中庭 view5 / 水月宫 view28，
    确认"太空够空、室内不吵、切区不突兀"。要调只动 `audio.js` 的 `LEVEL` / L 表 / 慢呼吸参数，**不要动 bloom/曝光**。
-3. **31 张终版静帧**：本轮只重拍了过曝两间的前后对比图，图集没重出；要出图集时用 `node tools/views.mjs`。
+3. **31 张终版静帧**：图集还没重出（第十八轮只重拍了过曝两间）；要出图集时用 `node tools/views.mjs`。
 4. **产品改进 C「游客护照」**：CIELO 32 页 + ASTRA **31 景**，集齐出「通关证书」，复用明信片出片管线
    （见 [03-notes/cielo-product-ideas.md](03-notes/cielo-product-ideas.md)）。
 5. **ASTRA 加机位/内容**：观景点 31 是"只追加"的；再要新室内就照第十七轮做法（两条长廊都还有空位），

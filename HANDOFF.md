@@ -38,6 +38,9 @@
   `pwa-check` **65/65** → `mobile-check` **20/20** → CIELO `checkall` **31/31**（零改动复跑）。
 - **本会话沙箱中途变了**：前半段是 workspace-write（node 起不了 Chrome，只能跑 `audio-check --no-chrome` 的 9 条），
   用户把审批策略改成 danger-full-access 之后 B 段才真跑通（34/34）。以后遇到「CDP did not come up」先看沙箱档位。
+- **已发布（2026-11-29 14:0x 核对）**：提交 `94a1c51` 推送后 Pages `status = built`；
+  线上 <https://lb290.github.io/code-animation/04-output/ASTRA.html> = **562,936 B = 本地成品**
+  （页面里已经找不到旧次低频的 `41.2`，`27.5` 仍在；构建戳 `2026-11-29 05:32 UTC · b4c1aae`）。
 
 ## 第十九轮 30 秒上手
 
