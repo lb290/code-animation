@@ -197,15 +197,17 @@
       朝巨行星的<b style="color:#ffe9c0">悬灯画廊</b>（彩窗画室 / 丝绒茶厅 / 玻璃工坊 / 青花书房），
       朝银河带的<b style="color:#bfe6ff">星海长廊</b>（星语阁 / 琉璃海阁 / 星花暖房 / 水月宫）——
       八间落地大窗的室内，推开哪一扇都可以进去坐一会儿。</span><br>
-      <span style="color:#bfe6ff">或者什么都不做，只是让巡游带着你绕它一圈。</span></p>
+      <span style="color:#bfe6ff">或者什么都不做，只是让巡游带着你绕它一圈。</span><br>
+      <span style="color:#9fb4e6">建议戴上耳机：星海是<b style="color:#ffe9c0">有声的</b>——太空的低鸣、穹顶的风铃、
+      水月宫的水声，走到哪儿就换到哪儿（<b>M</b> 可静音）。</span></p>
     <button id="start" disabled>正在点亮星海…</button>
     <div class="keys desk-only">
       <b>WASD</b> 飞行 &nbsp;·&nbsp; <b>鼠标</b> 环视 &nbsp;·&nbsp; <b>Q / E</b> 升降 &nbsp;·&nbsp; <b>Shift</b> 加速 &nbsp;·&nbsp; <b>滚轮</b> 调速<br>
-      <b>空格</b> 自动巡游 &nbsp;·&nbsp; <b>1–9 / 0</b> 观景点 &nbsp;·&nbsp; <b>Z / X</b> 切换（共 31 站，含八间房与双廊远景） &nbsp;·&nbsp; <b>V</b> 画质 &nbsp;·&nbsp; <b>P</b> 摄影 &nbsp;·&nbsp; <b>R</b> 回到画中
+      <b>空格</b> 自动巡游 &nbsp;·&nbsp; <b>1–9 / 0</b> 观景点 &nbsp;·&nbsp; <b>Z / X</b> 切换（共 31 站，含八间房与双廊远景） &nbsp;·&nbsp; <b>V</b> 画质 &nbsp;·&nbsp; <b>M</b> 声音 &nbsp;·&nbsp; <b>P</b> 摄影 &nbsp;·&nbsp; <b>R</b> 回到画中
     </div>
     <div class="keys touch-only">
       <b>左半屏</b> 按住 = 摇杆飞行 &nbsp;·&nbsp; <b>右半屏</b> 拖动 = 转视角（两手可同时）<br>
-      <b>升 / 降</b> 在右侧 &nbsp;·&nbsp; 右下 <b>☰</b> 展开动作条：观景 / 巡游 / 画质 / 回画中
+      <b>升 / 降</b> 在右侧 &nbsp;·&nbsp; 右下 <b>☰</b> 展开动作条：观景 / 巡游 / 画质 / 声音 / 回画中
     </div>
     <div class="build">构建 __BUILD_STAMP__</div>
   </div>
@@ -217,11 +219,12 @@
   <div class="chrome" id="viewname"></div>
   <div class="chrome hint" id="hint">
     <span><kbd>W A S D</kbd>飞行</span><span><kbd>鼠标</kbd>环视</span><span><kbd>Q E</kbd>升降</span>
-    <span><kbd>空格</kbd>巡游</span><span><kbd>1-9</kbd>观景</span><span><kbd>Z X</kbd>切换</span><span><kbd>V</kbd>画质</span><span><kbd>R</kbd>回画中</span><span><kbd>H</kbd>帮助</span>
+    <span><kbd>空格</kbd>巡游</span><span><kbd>1-9</kbd>观景</span><span><kbd>Z X</kbd>切换</span><span><kbd>V</kbd>画质</span><span><kbd>M</kbd>声音</span><span><kbd>R</kbd>回画中</span><span><kbd>H</kbd>帮助</span>
   </div>
   <div id="toast"></div>
   <button class="chrome hudbtn" id="btn-back" title="回到天空鲸城露台的画前">回到画中</button>
-  <button class="chrome hudbtn" id="btn-quality">画质</button>
+  <button class="chrome hudbtn desk-only" id="btn-quality">画质</button>
+  <button class="chrome hudbtn desk-only" id="btn-audio" title="环境音（M）" style="right:212px;bottom:26px">声音</button>
   <button class="chrome hudbtn" id="btn-help">帮助</button>
   <div class="chrome" id="help">
     <h3>操 作</h3>
@@ -233,6 +236,7 @@
     <div class="desk-only"><span>1 – 9 / 0</span><span class="v">跳转观景点</span></div>
     <div class="desk-only"><span>Z / X</span><span class="v">上一个 / 下一个观景点</span></div>
     <div class="desk-only"><span>V</span><span class="v">画质：流畅 / 均衡 / 精细（会记住）</span></div>
+    <div class="desk-only"><span>M</span><span class="v">环境音 开 / 关（会记住）</span></div>
     <div class="desk-only"><span>P</span><span class="v">摄影模式（隐藏界面）</span></div>
     <div class="desk-only"><span>G</span><span class="v">全屏</span></div>
     <div class="desk-only"><span>H</span><span class="v">收起此面板</span></div>
@@ -240,7 +244,7 @@
     <div class="touch-only"><span>左半屏拖动</span><span class="v">摇杆飞行</span></div>
     <div class="touch-only"><span>右半屏拖动</span><span class="v">转视角（可边飞边转）</span></div>
     <div class="touch-only"><span>右缘 升 / 降</span><span class="v">上下高度</span></div>
-    <div class="touch-only"><span>右下 ☰</span><span class="v">动作条：观景 / 巡游 / 画质 / 回画中</span></div>
+    <div class="touch-only"><span>右下 ☰</span><span class="v">动作条：观景 / 巡游 / 画质 / 声音 / 回画中</span></div>
     <div class="build">构建 __BUILD_STAMP__</div>
   </div>
 </div>
@@ -258,6 +262,7 @@
     <button data-act="next">景 ›</button>
     <button data-act="tour">巡游</button>
     <button data-act="quality">画质</button>
+    <button data-act="audio">声音</button>
     <button data-act="photo">摄影</button>
     <button data-act="back">回画中</button>
     <button data-act="help">帮助</button>

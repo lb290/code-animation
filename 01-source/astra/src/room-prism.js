@@ -125,7 +125,7 @@ function buildFloor(b) {
   item(); // 01 蓝白条纹地面（宽 1.6 m 交替条带）
   for (let i = 0; i < 24; i++) {
     const x0 = -19.2 + i * 1.6;
-    const c = i % 2 ? K.floorB : K.floorW;
+    const c = i % 2 ? mulc(K.floorB, 0.90) : mulc(K.floorW, 0.80);   // Round 18：蓝白条一起略压，地面占画幅 4 成
     QXZ(b, x0, x0 + 1.6, 0.02, 25.96, y0, c, M.floorTile);
     // 条带内细分缝（细线，让条纹更"材料"）
     QXZ(b, x0 + 0.03, x0 + 0.06, 0.05, 25.92, y0 + 0.002, mulc(c, 0.9), M.floorTile);
@@ -459,8 +459,8 @@ function moonLamp(b, x, z, rad, seed) {
     }
     TUB(b, pts, 0.075, 5, K.chrome, M.chrome);
   }
-  // 半透明白球
-  EL(b, x, yc, z, rad, rad, rad, 20, 13, mixc(K.ice, K.blueLt, 0.24), M.moon, { colFn: null });
+  // 半透明白球（Round 18：月光球在 view25 近景里很大，自发光 0.27 → 0.15）
+  EL(b, x, yc, z, rad, rad, rad, 20, 13, mulc(mixc(K.ice, K.blueLt, 0.24), 0.88), [0.15, 0.26], { colFn: null });
   // 月面斑块（朝向室内的半面，确定性摆位）
   const craters = [[-0.5, 0.25, -0.82, 0.34], [0.42, 0.5, -0.75, 0.26], [0.12, -0.42, -0.9, 0.3],
     [-0.72, -0.16, -0.66, 0.22], [0.62, -0.2, -0.75, 0.2], [-0.2, 0.72, -0.66, 0.18], [0.35, 0.05, -0.94, 0.24]];
@@ -485,7 +485,7 @@ function buildMoonLamps(b) {
     DS(b, 0, 0.05, 0, 0.95, 22, K.chrome, M.chrome);
     CY(b, 0, 0.08, 0, 12, 0.11, 0.1, 1.5, K.chrome, M.chrome, { y0: 0 });
     TR(b, 0, 1.56, 0, 0.7, 0.1, 20, 4, K.chrome, M.chrome, 'y');
-    EL(b, 0, 1.56 + 0.66, 0, 0.66, 0.66, 0.66, 16, 10, mixc(K.ice, K.blueLt, 0.24), M.moon);
+    EL(b, 0, 1.56 + 0.66, 0, 0.66, 0.66, 0.66, 16, 10, mulc(mixc(K.ice, K.blueLt, 0.24), 0.88), [0.15, 0.26]);
     TR(b, 0, 1.56 + 0.66, 0, 0.65, 0.04, 20, 3, mixc(K.pink, K.cyanGlow, 0.5), M.glowEdge, 'y');
   });
   item(); // 30 躺椅旁读月光小灯（落地铬灯）
@@ -495,7 +495,7 @@ function buildMoonLamps(b) {
     BAR(b, [0, 4.4, 0], [1.0, 4.3, 0.2], 0.14, 0.14, K.chrome, M.chrome);
     atY(b, 1.0, 4.1, 0.2, 0.4, () => {
       LT(b, 0, 0, 0, [[0.02, 0], [0.55, 0.05], [0.6, 0.5], [0.3, 0.9], [0.12, 1.0]], 14, K.white, M.porcelain);
-      EL(b, 0, 0.35, 0, 0.34, 0.4, 0.34, 12, 8, mulc(K.ice, 1.05), M.moonSoft);
+      EL(b, 0, 0.35, 0, 0.34, 0.4, 0.34, 12, 8, mulc(K.ice, 0.94), [0.18, 0.26]);
     });
   });
 }
@@ -544,6 +544,8 @@ function buildFins(b) {
 
 // ============================================================ 42-43 白弧形躺椅
 function lounger(b, x, z, ry) {
+  // Round 18：两张白躺椅在 view25 的近景里占很大画幅，只压这两把的白色（view24 里它们远且小）
+  const LW = mulc(K.white, 0.76), LI = mulc(K.ice, 0.76), LP = mulc(K.pale, 0.80);
   atY(b, x, 0, z, ry, () => {
     for (const s of [-1, 1]) {
       BAR(b, [-2.1, 0.2, s * 0.82], [2.1, 0.2, s * 0.82], 0.13, 0.1, K.chrome, M.chrome);
@@ -557,15 +559,15 @@ function lounger(b, x, z, ry) {
       const yy = 1.02 + 1.95 * Math.pow(rise, 1.7);
       const slope = rise > 0 ? Math.atan2(1.95 * 1.7 * Math.pow(rise, 0.7) / 0.48, 4.3) : 0;
       atZ(b, lx, yy, 0, slope, () => {
-        BX(b, 0, 0, 0, 0.42, 0.3, 1.9, K.ice, M.plush, { topCol: K.white });
+        BX(b, 0, 0, 0, 0.42, 0.3, 1.9, LI, M.plush, { topCol: LW });
       });
     }
     // 座面下的白色壳体
-    BX(b, -0.2, 0.72, 0, 4.0, 0.3, 1.78, K.white, M.satin);
+    BX(b, -0.2, 0.72, 0, 4.0, 0.3, 1.78, LW, M.satin);
     // 头端靠枕 2 只
     atZ(b, 1.5, 2.2, 0, 0.75, () => {
-      atY(b, 0, 0, 0, 0.1, () => BX(b, 0, 0, 0, 1.1, 0.42, 1.5, K.white, M.plush, { topCol: K.ice }));
-      atY(b, -0.1, 0.42, 0.1, -0.12, () => BX(b, 0, 0, 0, 0.85, 0.3, 1.1, mixc(K.pale, K.ice, 0.5), M.plush));
+      atY(b, 0, 0, 0, 0.1, () => BX(b, 0, 0, 0, 1.1, 0.42, 1.5, LW, M.plush, { topCol: LI }));
+      atY(b, -0.1, 0.42, 0.1, -0.12, () => BX(b, 0, 0, 0, 0.85, 0.3, 1.1, LP, M.plush));
     });
     // 侧面一条青色发光嵌条
     BX(b, -0.2, 0.9, 0.9, 3.8, 0.05, 0.05, K.cyanGlow, M.glowEdge);
@@ -622,9 +624,14 @@ function buildWindowSide(b) {
 
 // ============================================================ 50-56 门墙：发光玻璃艺术板 / 门厅 / 发光门柱
 function buildDoorWall(b, ctx) { void ctx;
+  // Round 18：门墙两块发光玻璃艺术板是 view25（回望）正对的大亮面，
+  // 只压这两块的 albedo/emissive（背板冰白 → 灰蓝，渐变面 0.28 自发光 → 0.10），
+  // view24 背对门墙，实测基本不动。
+  const artBack = mulc(K.ice, 0.30);
+  const artGlow = [0.03, 0.45];
   item(); // 50 门左发光玻璃艺术板（青→虹彩渐变，铬框）
-  QXY(b, -16.8, -9.6, 2.6, 11.2, 0.12, K.ice, M.matte, 1);
-  gradPanelZ(b, -16.4, -10.0, 3.0, 10.8, 0.15, K.tealGlass, K.pinkLt, M.glowPanel);
+  QXY(b, -16.8, -9.6, 2.6, 11.2, 0.12, artBack, M.matte, 1);
+  gradPanelZ(b, -16.4, -10.0, 3.0, 10.8, 0.15, mulc(K.tealGlass, 0.72), mulc(K.pinkLt, 0.72), artGlow);
   BX(b, -13.2, 11.35, 0.16, 7.4, 0.22, 0.24, K.chrome, M.chrome);
   BX(b, -13.2, 2.45, 0.16, 7.4, 0.22, 0.24, K.chrome, M.chrome);
   for (const xx of [-16.6, -9.8]) BX(b, xx, 6.9, 0.16, 0.22, 8.9, 0.24, K.chrome, M.chrome);
@@ -632,8 +639,8 @@ function buildDoorWall(b, ctx) { void ctx;
     BX(b, -13.2, 4.6 + i * 2.4, 0.2, 6.3, 0.08, 0.1, K.chromeHi, M.chrome);
   }
   item(); // 51 门右发光玻璃艺术板（粉→青渐变）
-  QXY(b, 9.6, 16.8, 2.6, 11.2, 0.12, K.ice, M.matte, 1);
-  gradPanelZ(b, 10.0, 16.4, 3.0, 10.8, 0.15, K.pinkLt, K.tealGlass, M.glowPanel);
+  QXY(b, 9.6, 16.8, 2.6, 11.2, 0.12, artBack, M.matte, 1);
+  gradPanelZ(b, 10.0, 16.4, 3.0, 10.8, 0.15, mulc(K.pinkLt, 0.72), mulc(K.tealGlass, 0.72), artGlow);
   BX(b, 13.2, 11.35, 0.16, 7.4, 0.22, 0.24, K.chrome, M.chrome);
   BX(b, 13.2, 2.45, 0.16, 7.4, 0.22, 0.24, K.chrome, M.chrome);
   for (const xx of [9.8, 16.6]) BX(b, xx, 6.9, 0.16, 0.22, 8.9, 0.24, K.chrome, M.chrome);
@@ -661,29 +668,31 @@ function buildDoorWall(b, ctx) { void ctx;
 
   item(); // 55 入口两侧发光门柱 ×2
   for (const s of [-1, 1]) {
-    BX(b, s * 7.55, 3.6, 1.55, 0.62, 7.2, 0.62, K.ice, M.matte);
-    BX(b, s * 7.55, 3.6, 1.25, 0.24, 6.6, 0.1, mixc(K.cyanGlow, K.white, 0.25), M.glowEdge);
+    BX(b, s * 7.55, 3.6, 1.55, 0.62, 7.2, 0.62, mulc(K.ice, 0.70), M.matte);
+    BX(b, s * 7.55, 3.6, 1.25, 0.24, 6.6, 0.1, mixc(K.cyanGlow, K.white, 0.25), [0.10, 0.40]);
     BX(b, s * 7.55, 7.25, 1.55, 0.8, 0.18, 0.8, K.chrome, M.chrome);
     BX(b, s * 7.55, 0.16, 1.55, 0.8, 0.32, 0.8, K.chrome, M.chrome);
     // 柱顶小光球
     SP(b, s * 7.55, 7.55, 1.55, 0.22, mulc(K.ice, 1.12), M.moonSoft, { rings: 4, seg: 7, jitter: 0.02 });
   }
-  item(); // 56 门上拱形灯带 + 两侧竖光条
+  item(); // 56 门上拱形灯带 + 两侧竖光条（Round 18：view25 正对的门口亮环，自发光 0.40 → 0.16）
+  const arcGlow = [0.09, 0.40];
   const arc = [];
   for (let i = 0; i <= 20; i++) {
     const a = Math.PI - (Math.PI * i) / 20;
     arc.push([Math.cos(a) * 7.05, 8.5 + Math.sin(a) * 7.05, 0.18]);
   }
-  TUB(b, arc, 0.14, 5, mulc(K.cyanGlow, 1.05), M.glowEdge);
+  TUB(b, arc, 0.14, 5, mulc(K.cyanGlow, 0.92), arcGlow);
   for (const s of [-1, 1]) {
-    BX(b, s * 7.05, 4.4, 0.18, 0.16, 8.2, 0.2, mulc(K.cyanGlow, 1.05), M.glowEdge);
+    BX(b, s * 7.05, 4.4, 0.18, 0.16, 8.2, 0.2, mulc(K.cyanGlow, 0.92), arcGlow);
   }
 }
 
 // ============================================================ 57-62 侧墙白烤漆嵌板 + 镜面
 function buildWallPanels(b) {
+  const panelIce = mulc(K.ice, 0.86);   // Round 18：侧墙烤漆嵌板略压（view24/25 共面，只压 14%）
   const side = (x, nx) => (z0, z1, y0, y1, glow) => {
-    QYZ(b, y0, y1, z0, z1, x, K.ice, M.matte, nx);
+    QYZ(b, y0, y1, z0, z1, x, panelIce, M.matte, nx);
     BX(b, x + nx * 0.07, (y0 + y1) / 2, z0, 0.13, y1 - y0, 0.13, K.chrome, M.chrome);
     BX(b, x + nx * 0.07, (y0 + y1) / 2, z1, 0.13, y1 - y0, 0.13, K.chrome, M.chrome);
     BX(b, x + nx * 0.07, y0, (z0 + z1) / 2, 0.13, 0.13, z1 - z0, K.chrome, M.chrome);
@@ -709,7 +718,7 @@ function buildWallPanels(b) {
   left(1.6, 5.6, 3.2, 13.8, true);
   left(19.2, 23.6, 3.2, 13.8, true);
   item(); // 60 左墙吧台上方发光横带
-  QYZ(b, 9.0, 9.7, 6.9, 18.3, -18.9, mixc(K.tealGlass, K.cyan, 0.4), M.glowPanel, 1);
+  QYZ(b, 9.0, 9.7, 6.9, 18.3, -18.9, mixc(K.tealGlass, K.cyan, 0.4), [0.16, 0.45], 1);
   BX(b, -18.85, 8.85, 12.6, 0.14, 0.16, 11.6, K.chrome, M.chrome);
   BX(b, -18.85, 9.85, 12.6, 0.14, 0.16, 11.6, K.chrome, M.chrome);
   item(); // 61 左墙壁灯 ×3（铬罩 + 冷光）
@@ -965,9 +974,9 @@ export function buildPrismAssets(b, ctx) {
     }
     // 星海地平线：窗台以上一条发光海平线（y ≤ 3.4，不碰 y=8 探针）
     b.quad([-14.85, 1.62, hz], [14.85, 1.62, hz], [14.85, 3.4, hz], [-14.85, 3.4, hz],
-      mixc(K.tealGlass, K.cyan, 0.4), [0.15, 0.3], [0, 0, 1]);
+      mixc(K.tealGlass, K.cyan, 0.4), [0.235, 0.3], [0, 0, 1]);   // Round 18：入门机位看得到的海平线补回一点（view25 看不到这面）
     b.quad([-14.85, 3.4, hz], [14.85, 3.4, hz], [14.85, 4.6, hz], [-14.85, 4.6, hz],
-      mixc(K.tealGlass, K.cyan, 0.2), [0.10, 0.3], [0, 0, 1]);
+      mixc(K.tealGlass, K.cyan, 0.2), [0.15, 0.3], [0, 0, 1]);
     // 星海上的几颗亮星点
     for (let i = 0; i < 14; i++) {
       const sx = -14.2 + ((i * 7.3) % 28.4);
@@ -1003,9 +1012,9 @@ export function buildPrismAssets(b, ctx) {
   ctx.points.push({ p: P(0.0, 12.4, 12.6), col: mulc(rgb('#e8f6ff'), 1.0), range: 42, int: 0.80 });
   ctx.points.push({ p: P(0.0, 9.4, 22.2), col: mulc(rgb('#9fe4ff'), 1.0), range: 30, int: 0.63 });
   ctx.points.push({ p: P(-1.6, 2.6, 21.3), col: mulc(rgb('#eaf6ff'), 1.0), range: 22, int: 0.66 });
-  ctx.points.push({ p: P(5.2, 3.6, 16.9), col: mulc(mixc(rgb('#7ff4ff'), rgb('#ff9ae0'), 0.42), 1.0), range: 13, int: 0.47 });
+  ctx.points.push({ p: P(5.2, 3.6, 16.9), col: mulc(mixc(rgb('#7ff4ff'), rgb('#ff9ae0'), 0.42), 1.0), range: 13, int: 0.10 });  // Round 18: 0.47→0.10（只进 view25 的灯集）
   ctx.points.push({ p: P(-17.0, 6.2, 12.6), col: mulc(rgb('#dcefff'), 1.0), range: 25, int: 0.69 });
-  ctx.points.push({ p: P(0.0, 8.6, 2.8), col: mulc(rgb('#e6f3ff'), 1.0), range: 26, int: 0.55 });
+  ctx.points.push({ p: P(0.0, 8.6, 2.8), col: mulc(rgb('#e6f3ff'), 1.0), range: 26, int: 0.28 });  // Round 18: 0.55→0.28（门侧灯，view25 正对）
 
   // ---------------------------------------------------------------- 静态光斑 billboard
   const L = (p, size, alpha, shape, col, rot) => ctx.lanterns.push({ p, size, rot: rot || 0, alpha, shape, col });

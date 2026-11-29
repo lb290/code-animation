@@ -14,13 +14,16 @@
 > 并在环带下沿挂了一条**悬灯画廊**：四间可飞入的落地大窗室内（彩窗画室 / 丝绒茶厅 / 玻璃工坊 / 青花书房）。
 > 第十七轮（2026-11-28）在环带另一侧（205°）挂出第二条长廊「**星海长廊**」：白色水晶拱顶 + 四间新的
 > 落地大窗室内（星语阁 / 琉璃海阁 / 星花暖房 / 水月宫），观景点 20 → **31**（含「双廊映月」远景）。
+> 第十八轮（2026-11-29）给 ASTRA **加上了声音**：一套全程序化的 WebAudio 环境音（太空低鸣 / 星鲸呼唤 / 穹顶风铃 /
+> 八间房各自的房间声），按机位分区平滑过渡，**没有一个音频文件**；同时修掉两处「回望」机位过曝，
+> 并给 ASTRA 补上 **PWA**（manifest + service worker + 自己生成的主屏图标，可装到主屏幕离线玩）。
 
 ## 在线体验（GitHub Pages）
 
 | 作品 | 直接打开 | 键盘 |
 |---|---|---|
 | **天空鲸城** CIELO | <https://lb290.github.io/code-animation/04-output/CIELO.html> | 空格 巡游 · 1–9 观景 · N 昼夜 · F 烟花 · R 回露台 · H 帮助 |
-| **星鲸环** ASTRA（画中世界） | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | WASD 飞行 · 1–9 观景（31 站，含两条长廊八间房） · 空格 巡游 · R 回到画中 · H 帮助 |
+| **星鲸环** ASTRA（画中世界） | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | WASD 飞行 · 1–9 观景（31 站，含两条长廊八间房） · 空格 巡游 · **M 声音** · R 回到画中 · H 帮助 |
 | **天空之城 · 灯祭** CELESTIA | <https://lb290.github.io/code-animation/04-output/CELESTIA.html> | 空格 巡游 · 1–7 观景 · T 时刻 · H 帮助 |
 | 首页（全部单场景入口） | <https://lb290.github.io/code-animation/> | — |
 
@@ -31,6 +34,11 @@
 到环带下沿的**悬灯画廊**（250°）：数字键 10「悬灯画廊」看外观、11「画廊长桥」站在廊桥上，12–19 是四间房的
 「入门 / 回望」机位；再到另一侧（205°）的**星海长廊**：20「星海长廊」、21「长廊漫步」，22–29 是四间新房，
 30「双廊映月」一眼看两条长廊。也可以自己飞过去，从任意廊桥推开 13 m 拱门进去。
+
+**ASTRA 是有声的**（第十八轮）：戴上耳机，太空里是极低频 drone 与偶尔从很远游过的「星座鲸」呼唤，
+飞进穹顶变成大教堂式长混响 + 风铃，走到水月宫是水声和水滴、星花暖房是鸟鸣、星语阁是壁炉余烬——
+全部由 WebAudio 现场合成（振荡器 / 噪声 / 卷积混响），成品里**没有任何音频文件**。
+**M** 键或 HUD「声音」开关，会记住你的选择。也可以把 ASTRA 装到主屏幕离线玩（它现在有自己的 PWA 壳）。
 
 都是**单个 HTML 文件**（内联全部 JS 与着色器，0.1–1.1 MB），下载后断网也能双击打开。
 成片与图集在 **[Releases](https://github.com/lb290/code-animation/releases)**：天空鲸城《天空巡礼》、AETHER 1080p。
@@ -104,10 +112,14 @@ CIELO 支持触屏：左半屏按住拖动 = 摇杆飞行，右半屏拖动 = �
     src/promenade.js       星海长廊壳 10,292 tri：白铜水晶拱顶 / 7 组双索 / 三座水晶拱门 / 月针塔
     src/room-{painter,tearoom,atelier,study}.js   悬灯画廊四间房 28.9k / 41.4k / 41.3k / 46.0k tri
     src/room-{astral,prism,bloom,aqua}.js         星海长廊四间房 40.2k / 31.7k / 41.7k / 41.7k tri
+    src/audio.js          **第十八轮：程序化环境音**（10 个分区 / 5 层合成器 / 2 条卷积混响 / 每区偶发点声；零音频文件）
+    src/pwa.js            **第十八轮：PWA 装配**（只在 http(s) 注入 manifest + 注册 service worker）
     tools/             checkall（14 项）· astra-check（世界体检）· station-ring/core / space-props-check（模块体检）·
                        room-gallery-check / promenade-check（两条长廊的集成体检：门洞/窗洞射线+槽位+确定性）·
                        room-{painter,tearoom,atelier,study,astral,prism,bloom,aqua}-check（每间房）·
-                       mobile-check（触屏+桌面回归）· views（31 观景点静帧）· ?light=1 / ?flicker=1 页面内亮度探针
+                       **audio-check（30 条声音体检）· pwa-check（65 条 PWA 体检）· room-lum-check（四机位亮度回归）**·
+                       gen-astra-icons（主屏图标生成，可复现）· mobile-check（触屏+桌面回归）· views（31 观景点静帧）·
+                       ?light=1 / ?flicker=1 / ?audio=0 页面内探针与开关
    cielo/              天空鲸城（实时 WebGL2 场景，零依赖，同一套引擎思路、美术全重写）
     src/portal.js      **第十五轮：露台画架传送门**（近距+视线判定 / 提示 / 2.4 s 坠入过渡 / ?at=easel 归来落位）
     src/whale.js      780 m 浮空巨鲸（3× 放大）：喉褶/下颌/长胸鳍/带缺刻尾鳍/背鳍/喷气孔/藤壶
@@ -167,7 +179,8 @@ CIELO 支持触屏：左半屏按住拖动 = 摇杆飞行，右半屏拖动 = �
   stills/             调色与构图迭代过程中的静帧
   CELESTIA.html       天空之城 · 灯祭：单文件可游览场景（145.0 KB，离线可用，双击打开）
   CIELO.html          天空鲸城：单文件可游览场景（1,061.4 KB，离线可用，双击打开；露台画架可进画中世界）
-  ASTRA.html          星鲸环：单文件太空世界（527.5 KB，离线可用，双击打开；从 CIELO 画架或直接打开）
+  ASTRA.html          星鲸环：单文件太空世界（549.1 KB，离线可用、有声、可装主屏；从 CIELO 画架或直接打开）
+  astra.webmanifest / astra-sw.js   ASTRA 的 PWA 壳（manifest + 离线 service worker；图标在 assets/pwa/astra-*.png）
   cielo/              天空鲸城成品图：73 张静帧（65 观景点 + 顶视日夜 / 夜景 / 黄昏）+ 拼贴
                       00-before-after-rail.png（铁路改线对照：第7轮穿宫前 vs 第8轮绕宫后，环线描边）
                       _r7/ 第七轮 57 张静帧归档

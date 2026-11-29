@@ -13,6 +13,8 @@ import { rgb } from '../../cielo/src/geo.js';
 import { Billboards, staticBillboards } from '../../cielo/src/fx.js';
 import { InstActor } from '../../cielo/src/actor.js';
 import { detectTouch, createTouch } from '../../cielo/src/touch.js';
+import { SoundDirector } from './audio.js';   // Round 18 · 程序化环境音
+import { installPWA } from './pwa.js';         // Round 18 · PWA（manifest + service worker，只在 http(s) 生效）
 
 const canvas = document.getElementById('c');
 const gl = createGL(canvas);
@@ -43,6 +45,9 @@ const DBG_FOV = params.has('fov') ? Number(params.get('fov')) : 55;
 const FROM = params.get('from') || '';
 const FORCED_TOUCH = params.has('touch') ? params.get('touch') !== '0' : null;
 const TOUCH = FORCED_TOUCH !== null ? FORCED_TOUCH : detectTouch();
+// Round 18 · 环境音：?audio=0 / ?audio=off 强制静音（自动化截图用，不写 localStorage）
+const AUDIO_QUIET = params.get('audio') === '0' || params.get('audio') === 'off';
+const ambience = new SoundDirector({ quiet: AUDIO_QUIET });
 
 // ---- 质量三档：太空世界几何比 CIELO 少一个数量级，像素预算给得更高 -------------
 const TIERS = {
@@ -344,6 +349,21 @@ function toggleTour() {
 }
 function goPaiting() { location.href = 'CIELO.html?at=easel'; }
 
+// Round 18 · 声音开关（M 键 / HUD「声音」/ 触屏动作条三处同一个状态）
+function syncAudioUi() {
+  const on = !ambience.muted;
+  const btn = document.getElementById('btn-audio');
+  if (btn) { btn.textContent = on ? '声音' : '静音'; btn.classList.toggle('off', !on); }
+  const tb = document.querySelector('#tu-actions [data-act="audio"]');
+  if (tb) tb.textContent = on ? '声音' : '静音';
+}
+function toggleAudio() {
+  const on = ambience.toggle();
+  syncAudioUi();
+  toast(on ? '声音 · 开' : '声音 · 关', 1600);
+  return on;
+}
+
 // ---- 输入（桌面）--------------------------------------------------------
 let locked = false;
 canvas.addEventListener('click', () => {
@@ -381,6 +401,7 @@ window.addEventListener('keydown', (e) => {
   if (k === 'KeyP') { setPhoto(!photoMode); return; }
   if (k === 'KeyR') { goPaiting(); return; }
   if (k === 'KeyG') { requestFullscreen(); return; }
+  if (k === 'KeyM') { toggleAudio(); return; }   // Round 18 · 声音
   if (k === 'Escape' && locked) document.exitPointerLock?.();
   const dm = k.match(/^Digit([0-9])$/);
   if (dm) { const n = Number(dm[1]); setView(n === 0 ? 9 : n - 1); return; }
@@ -396,6 +417,7 @@ const touch = TOUCH ? createTouch({
     next: () => cycleView(1),
     view: () => { toast('观景点 ' + (cam.viewIndex + 1) + ' / ' + VIEWS.length + ' · ' + VIEWS[cam.viewIndex].name, 1800); },
     quality: () => cycleQuality(1),
+    audio: () => toggleAudio(),   // Round 18 · 声音
     photo: () => setPhoto(!photoMode),
     help: () => toggleHelp(),
     home: () => setView(0),
@@ -407,6 +429,7 @@ const touch = TOUCH ? createTouch({
 document.getElementById('btn-back')?.addEventListener('click', (e) => { e.preventDefault(); goPaiting(); });
 document.getElementById('btn-help')?.addEventListener('click', (e) => { e.preventDefault(); toggleHelp(); });
 document.getElementById('btn-quality')?.addEventListener('click', (e) => { e.preventDefault(); cycleQuality(1); });
+document.getElementById('btn-audio')?.addEventListener('click', (e) => { e.preventDefault(); toggleAudio(); });
 
 // ---------------------------------------------------------------- boot
 let time = START_T;
@@ -431,6 +454,8 @@ function showDiag(extra) {
     '质量 ' + st.quality + ' · gpu ' + st.gpuMs.toFixed(1) + ' ms · cpu ' + st.cpuMs.toFixed(1) + ' ms',
     '点光 ' + ctx.points.length + ' · 静 billboard ' + (ctx.lanterns || []).length + ' · 批 ' + world.meshes.length,
     'JS 堆 ' + (st.heapMB >= 0 ? st.heapMB + ' MB' : '—') + ' · 观景点 ' + VIEWS.length,
+    // Round 18：声音分区 / 静音 / PWA 装配状态（音频出问题时第一眼看这里）
+    (() => { try { const p = window.__astra.pwa ? window.__astra.pwa() : null; return '声音 ' + (ambience.muted ? '关' : '开') + ' · 分区 ' + ambience.zone + ' · ' + (ambience.ready ? '引擎就绪' : '引擎未启动') + ' · PWA ' + (p ? (p.manifest ? 'manifest✓' : 'manifest✗') + (p.sw ? ' sw✓' : ' sw✗') : '—'); } catch (e) { return '声音 ' + (ambience.muted ? '关' : '开'); } })(),
     ctx.failures && ctx.failures.length ? '失败: ' + JSON.stringify(ctx.failures) : '失败: 无',
     extra || '',
   ].join('\n');
@@ -453,6 +478,14 @@ window.__astra = {
   reset: () => { cam.setView(0, true); },
   isTouch: TOUCH,
   backUrl: () => 'CIELO.html?at=easel',
+  // Round 18 · 声音（体检：分区 / 静音 / 电平）
+  audio: () => ambience.stats(),
+  audioStart: () => { const r = ambience.start(); syncAudioUi(); return r; },
+  audioToggle: () => toggleAudio(),
+  audioZone: (p) => ambience.classify(p || cam.pos),
+  audioDoctor: ambience,
+  // Round 18 · PWA 状态（体检用：manifest 是否注入 / SW 是否注册）
+  pwa: () => installPWA(),
   // Round 16 调试：把房间 / 画廊局部坐标换成世界坐标（房间作者摆机位、查灯光时用）
   roomWorld: (key, p) => {
     const r = ROOM_DEFS.find((x) => x.key === key);
@@ -584,6 +617,8 @@ function drawFrame(now) {
 
   const c0 = performance.now();
   cam.update(FREEZE >= 0 ? 0 : dt);
+  // Round 18 · 按机位驱动的环境音。声音出任何问题都不许拖垮渲染：捕获一次并关掉音频引擎。
+  if (ambience.ready) { try { ambience.update(FREEZE >= 0 ? 0 : dt, cam.pos); } catch (e) { console.warn('audio halted', e); ambience.ready = false; } }
   const aspect = W.srcW / W.srcH;
   proj.set(m4.perspective((cam.fov * Math.PI) / 180, aspect, 1.0, 9000));
   view.set(m4.lookAt(cam.pos, add(cam.pos, cam.forward), [0, 1, 0]));
@@ -847,6 +882,7 @@ function arriveFlash() {
 function startExperience() {
   started = true;
   arriveFlash();
+  try { ambience.start(); syncAudioUi(); } catch (e) { console.warn('audio', e); }
   // 从画里坠入：先站得远、高一点，再过渡到主构图
   cam.setCam([470, 430, 2180], [0, 70, 0], 58);
   setView(0);
@@ -870,6 +906,8 @@ if (NOUI) {
   hud?.classList.add('show');
   started = true;
 }
+// Round 18 · PWA：只在 http(s) 页面注入 manifest 并注册 service worker（file:// 静默返回）
+try { installPWA(); } catch (e) { console.warn('pwa', e); }
 ready();
 requestAnimationFrame(drawFrame);
 console.log('[astra] built ' + world.tris + ' tris in ' + buildMs.toFixed(0) + ' ms · ' + world.meshes.length + ' batches · views ' + VIEWS.length);

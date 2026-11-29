@@ -654,25 +654,26 @@ function buildLongTable(b) {
 function buildCabinet(b) {
   const x0 = -18.18, z0 = 9.2, z1 = 21.6, len = z1 - z0, cz = (z0 + z1) / 2;
   item(); // 27 13 m 白色橱柜
-  BX(b, x0, 2.35, cz, 1.55, 4.5, len, K.white, M.pot);
-  BX(b, x0 - 0.42, 2.35, cz, 0.55, 4.5, len, mulc(K.white, 0.94), M.pot);
+  const CAB = mulc(K.white, 0.62);              // 「回望」专用压暗（柜体正对 view27 的左半画幅）
+  BX(b, x0, 2.35, cz, 1.55, 4.5, len, CAB, M.pot);
+  BX(b, x0 - 0.42, 2.35, cz, 0.55, 4.5, len, mulc(CAB, 0.94), M.pot);
   // 踢脚
-  BX(b, x0 + 0.1, 0.32, cz, 1.45, 0.64, len - 0.1, mulc(K.white, 0.88), M.pot);
+  BX(b, x0 + 0.1, 0.32, cz, 1.45, 0.64, len - 0.1, mulc(CAB, 0.88), M.pot);
   // 台面（浅粉白水磨石）
   BX(b, x0 + 0.08, 4.72, cz, 2.05, 0.26, len + 0.5, mixc(K.white, K.pinkLt, 0.35), M.porcelain);
   BX(b, x0 + 0.08, 4.55, cz, 1.85, 0.1, len + 0.3, K.silver, M.silver);
   // 上层抽屉 6 个
   for (let i = 0; i < 6; i++) {
     const dz = z0 + 0.35 + (i + 0.5) * ((len - 0.7) / 6);
-    BX(b, x0 + 0.8, 3.72, dz, 0.12, 1.1, (len - 0.7) / 6 - 0.16, mixc(K.white, K.pinkLt, 0.18), M.porcelain);
-    BX(b, x0 + 0.86, 3.72, dz, 0.05, 0.9, (len - 0.7) / 6 - 0.4, mixc(K.white, K.pinkLt, 0.42), M.porcelain);
+    BX(b, x0 + 0.8, 3.72, dz, 0.12, 1.1, (len - 0.7) / 6 - 0.16, mulc(mixc(K.white, K.pinkLt, 0.18), 0.66), M.porcelain);
+    BX(b, x0 + 0.86, 3.72, dz, 0.05, 0.9, (len - 0.7) / 6 - 0.4, mulc(mixc(K.white, K.pinkLt, 0.42), 0.72), M.porcelain);
     SP(b, x0 + 0.92, 3.72, dz, 0.09, K.silver, M.silver, { rings: 2, seg: 4 });
   }
   // 下层双开柜门 8 扇
   for (let i = 0; i < 8; i++) {
     const dz = z0 + 0.35 + (i + 0.5) * ((len - 0.7) / 8);
-    BX(b, x0 + 0.8, 1.92, dz, 0.12, 2.5, (len - 0.7) / 8 - 0.16, mixc(K.white, K.pinkLt, 0.16), M.porcelain);
-    BX(b, x0 + 0.86, 1.92, dz, 0.05, 2.24, (len - 0.7) / 8 - 0.42, mixc(K.white, K.pinkLt, 0.4), M.porcelain);
+    BX(b, x0 + 0.8, 1.92, dz, 0.12, 2.5, (len - 0.7) / 8 - 0.16, mulc(mixc(K.white, K.pinkLt, 0.16), 0.66), M.porcelain);
+    BX(b, x0 + 0.86, 1.92, dz, 0.05, 2.24, (len - 0.7) / 8 - 0.42, mulc(mixc(K.white, K.pinkLt, 0.4), 0.72), M.porcelain);
     SP(b, x0 + 0.92, 2.42, dz, 0.1, K.silver, M.silver, { rings: 2, seg: 4 });
   }
   // 台面陈设：立盘 4 个 / 玻璃罩 1 / 蜡烛 2 / 玻璃罐 2 / 小盆栽
@@ -917,17 +918,36 @@ function buildCenterBed(b) {
 
 // ============================================================ 门墙：白铁花架 + 攀援玫瑰 + 门楣花彩 + 壁灯 + 两株球状玫瑰
 function buildDoorWall(b) {
+  // ---- Round 18 · 门墙背板（「回望」view27 正对的最大白面）
+  // view27 的过曝主因不是陈设，而是整片门墙内表面被 6 盏点光照成 ~0.8 的浅薄荷白。
+  // 这里在门墙内表面贴三层灰绿烤漆背板（不新增体块、不挡门洞/门套/花架），
+  // 只降这面墙的 albedo：view26 背对门墙，实测几乎不受影响。
+  const DW = 0.035;                                  // 贴墙深度，避开 0.22 m 突起的拱门套
+  const backCol = mixc(mulc(K.wall, 0.05), K.mintMetal, 0.10);   // 灰绿背板：比门墙白低约 6 档
+  const dIron = mulc(K.iron, 0.60);                  // 门墙上的白铁花架比侧墙铁件压暗（只此一面）
+  const backMat = [0.02, 0.16];
+  for (const s of [-1, 1]) {
+    const xa = s * 7.15, xb = s * 18.95;
+    QXY(b, Math.min(xa, xb), Math.max(xa, xb), 0.3, 17.2, DW, backCol, backMat, 1);
+  }
+  // 拱门套外沿 = 半轴 (7.0, 7.0) 的椭圆；背板从它再往外 0.05 m 起，避免盖住门套
+  const archOuterY = (x) => 8.5 + 7.0 * Math.sqrt(Math.max(0, 1 - (x / 7.0) * (x / 7.0)));
+  for (let i = 0; i < 16; i++) {
+    const x0 = -7.0 + (14.0 / 16) * i, x1 = x0 + 14.0 / 16;
+    const yy = Math.max(archOuterY(x0), archOuterY(x1)) + 0.05;
+    if (17.2 - yy > 0.05) QXY(b, x0, x1, yy, 17.2, DW, backCol, backMat, 1);
+  }
   // ---- 两侧白铁花架（攀援玫瑰）
   for (const s of [-1, 1]) {
     item(); // 42 门墙白铁花架 + 攀援玫瑰
     const xa = 7.3, xb = 17.9, zf = 0.34;
     for (let i = 0; i <= 5; i++) {
       const px = s * (xa + (i / 5) * (xb - xa));
-      BAR(b, [px, 0.8, zf], [px, 10.6, zf], 0.14, 0.16, K.iron, M.iron);
+      BAR(b, [px, 0.8, zf], [px, 10.6, zf], 0.14, 0.16, dIron, M.iron);
     }
     for (let j = 0; j <= 4; j++) {
       const py = 1.6 + j * 2.2;
-      BAR(b, [s * xa, py, zf + 0.06], [s * xb, py, zf + 0.06], 0.12, 0.14, K.iron, M.iron);
+      BAR(b, [s * xa, py, zf + 0.06], [s * xb, py, zf + 0.06], 0.12, 0.14, dIron, M.iron);
     }
     // 攀援的藤（锯齿上行）
     for (let k = 0; k < 2; k++) {
@@ -998,14 +1018,14 @@ function buildWallFrame(b) {
     BX(b, s * 18.95, 8.85, 13, 0.3, 0.2, 24.6, K.iron, M.iron);
     BX(b, s * 18.95, 12.4, 13, 0.24, 0.16, 24.6, mulc(K.iron, 0.96), M.iron);
   }
-  // 门墙上部的白铁竖肋（花架以上）
+  // 门墙上部的白铁竖肋（花架以上；Round 18 一并压暗，正对 view27）
   for (const s of [-1, 1]) {
     for (let i = 0; i < 6; i++) {
       const px = s * (8.0 + i * 2.0);
-      BX(b, px, 13.9, 0.16, 0.16, 6.2, 0.2, K.iron, M.iron);
+      BX(b, px, 13.9, 0.16, 0.16, 6.2, 0.2, mulc(K.iron, 0.60), M.iron);
     }
-    BX(b, s * 13, 16.9, 0.18, 11.2, 0.2, 0.26, K.iron, M.iron);
-    BX(b, s * 13, 11.1, 0.18, 11.2, 0.18, 0.24, K.iron, M.iron);
+    BX(b, s * 13, 16.9, 0.18, 11.2, 0.2, 0.26, mulc(K.iron, 0.60), M.iron);
+    BX(b, s * 13, 11.1, 0.18, 11.2, 0.18, 0.24, mulc(K.iron, 0.60), M.iron);
   }
   // 窗边的两盏白铁壁灯
   item(); // 47 窗边壁灯 2 盏
@@ -1015,6 +1035,19 @@ function buildWallFrame(b) {
     SP(b, s * 17.6, 7.98, 23.9, 0.2, K.butter, M.glowHi, { rings: 2, seg: 4 });
     TR(b, s * 17.6, 8.3, 23.9, 0.36, 0.05, 10, 3, K.iron, M.iron, 'y');
   }
+}
+
+// ============================================================ 窗墙内表面补光（view26 专属面）
+// 门墙 / 侧墙压暗后，窗墙内表面（正对 view26 入门机位、view27 看不到）保持原亮度，
+// 让"入门"机位的平均亮度不被连带拉低。
+function buildWindowSurround(b) {
+  const ZW = 25.99;
+  for (const s of [-1, 1]) {
+    const xa = s * 15.75, xb = s * 19.1;
+    QXY(b, Math.min(xa, xb), Math.max(xa, xb), 0.25, 17.3, ZW, K.wall, [0.095, 0.20], -1);
+  }
+  QXY(b, -19.1, -15.75, 16.6, 17.3, ZW, K.wall, [0.095, 0.20], -1);
+  QXY(b, 15.75, 19.1, 16.6, 17.3, ZW, K.wall, [0.095, 0.20], -1);
 }
 
 // ============================================================ 窗外星空（透过大窗看到的银河带，压住死黑）
@@ -1062,7 +1095,7 @@ export function buildBloomAssets(b, ctx) {
   ITEMS = 0;
   rnd = mulberry32(R.seed);
   const S = {
-    wallIn: K.wall,
+    wallIn: mulc(K.wall, 0.55),
     wallInMat: M.wall,
     wallOut: rgb('#eef0e8'),
     wallOutMat: [0.06, 0.3],
@@ -1105,6 +1138,7 @@ export function buildBloomAssets(b, ctx) {
   buildDoorWall(b);
   buildWallFrame(b);
   buildWindowSky(b);
+  buildWindowSurround(b);
   buildMotes(b);
 
   // ---------------------------------------------------------------- 灯光（世界坐标！）

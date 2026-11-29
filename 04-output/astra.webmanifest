@@ -1,0 +1,36 @@
+{
+  "name": "星鲸环 · ASTRA",
+  "short_name": "星鲸环",
+  "description": "手写 WebGL2 的太空幻想环站：环带、对接港、巨鲸、八间主题房与三十一个观景点。",
+  "lang": "zh-CN",
+  "start_url": "./ASTRA.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#05060f",
+  "theme_color": "#0b1030",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "../assets/pwa/astra-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/pwa/astra-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/pwa/astra-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

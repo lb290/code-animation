@@ -1,5 +1,5 @@
 // ASTRA 触屏 / 桌面验收（CDP + shot.mjs 的移动视口与触摸模拟）。
-//   node tools/mobile-check.mjs [--gpu=default|swiftshader] [--port=8133] [--keep]
+//   node tools/mobile-check.mjs [--gpu=default|swiftshader] [--port=8133] [--file=ASTRA.html] [--keep]
 // 断言：
 //   触屏：触屏层出现 / 菜单默认收起 / 摇杆能让相机移动 / 菜单能展开并切观景点 / 画质能切 /
 //          左下「回到画中」存在且目标是 CIELO.html?at=easel / ?from=easel 有坠入提示 / 无页面异常
@@ -17,6 +17,8 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => {
 }));
 const GPU = args.gpu || 'default';
 const PORT = Number(args.port || 8133);
+// Round 18：--file=ASTRA.lead.dev.html 可以直接验 dev 构建（默认验正式成品 ASTRA.html）
+const FILE = args.file || 'ASTRA.html';
 const OUT = path.resolve(here, '../../../04-output/_mobile');
 fs.mkdirSync(OUT, { recursive: true });
 const ROOT = path.resolve(here, '../../..');                    // 仓库根 code-animation
@@ -57,7 +59,7 @@ function runShot(label, extra, steps) {
   return { logs, text };
 }
 const png = (n) => path.join(OUT, n);
-const PAGEBASE = 'http://127.0.0.1:' + PORT + '/04-output/ASTRA.html';
+const PAGEBASE = 'http://127.0.0.1:' + PORT + '/04-output/' + FILE;
 
 console.log('\n== ASTRA 触屏 / 桌面验收 ==\n');
 const server = await startServer();
@@ -79,6 +81,10 @@ try {
     // 画质循环
     'eval:__astra.cycleQuality(1)', 'wait:900',
     'log:JSON.stringify({q:__astra.quality(),res:__astra.res()})',
+    // Round 18 · 声音：动作条里的「声音」按钮必须存在，点一下要真的切到静音
+    'log:JSON.stringify({hasAudioBtn:!!document.querySelector(\'#tu-actions [data-act="audio"]\'),muted0:__astra.audio().muted})',
+    'eval:document.querySelector(\'#tu-actions [data-act="audio"]\').click()', 'wait:500',
+    'log:JSON.stringify({muted1:__astra.audio().muted,label:(document.querySelector(\'#tu-actions [data-act="audio"]\')||{}).textContent})',
     'shot:' + png('astra-tablet.png'),
   ]);
   const t0 = t.logs[0] || {};
@@ -86,6 +92,8 @@ try {
   const t2 = t.logs[2] || {};
   const t3 = t.logs[3] || {};
   const t4 = t.logs[4] || {};
+  const t5 = t.logs[5] || {};
+  const t6 = t.logs[6] || {};
   ok(t0.isTouch === true, '触屏层启用（isTouch=true）');
   ok(t0.ui === 'block', '触屏 DOM（#touchui）可见（display=' + t0.ui + '）');
   ok(t0.bar === 'none', '动作条默认收起');
@@ -96,6 +104,8 @@ try {
   ok(t2.barOpen === true && t2.expanded === 'true', '☰ 能展开动作条');
   ok(t3.view !== undefined && t3.view !== t0.view, '动作条「景 ›」能切观景点（' + t0.view + ' → ' + t3.view + '）');
   ok(t4.q && t4.q !== t0.q, '画质按钮能切档（' + t0.q + ' → ' + t4.q + '）');
+  ok(t5.hasAudioBtn === true, '动作条有「声音」按钮');
+  ok(t5.muted0 === false && t6.muted1 === true, '触屏点「声音」能静音（' + t5.muted0 + ' → ' + t6.muted1 + '，按钮文字「' + t6.label + '」）');
   ok(t.text.includes('[astra] built'), '控制台有构建日志（世界真的建起来了）');
 
   // ================================================================ 坠入提示
@@ -118,17 +128,20 @@ try {
     'log:JSON.stringify({view:__astra.cam.viewIndex,pos:__astra.cam.pos.map(v=>+v.toFixed(1))})',
     'key:Space', 'wait:1200',
     'log:JSON.stringify({tour:!!__astra.cam.tour})',
+    'log:JSON.stringify({hasAudioBtn:!!document.getElementById("btn-audio"),label:(document.getElementById("btn-audio")||{}).textContent})',
     'shot:' + png('astra-desktop.png'),
   ]);
   const d0 = d.logs[0] || {};
   const d1 = d.logs[1] || {};
   const d2 = d.logs[2] || {};
+  const d3 = d.logs[3] || {};
   ok(d0.isTouch === false, '桌面不启用触屏层（isTouch=false）');
   ok(d0.ui === 'none', '桌面 #touchui 不可见（display=' + d0.ui + '）');
   ok(d0.q === 'high', '桌面默认画质「精细」（实际 ' + d0.q + '）');
   ok(d0.tris > 100000, '世界三角 ' + (d0.tris || 0).toLocaleString() + ' > 100,000（内容已装入）');
   ok(d1.view === 4, '键盘 5 切到观景点 5（view=' + d1.view + '）');
   ok(d2.tour === true, '空格开始自动巡游');
+  ok(d3.hasAudioBtn === true && d3.label === '声音', 'HUD 有「声音」按钮（文字「' + d3.label + '」）');
 } finally {
   server.kill();
 }

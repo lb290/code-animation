@@ -1,3 +1,90 @@
+# 交接 · 星鲸环「ASTRA」（2026-11-29 上午，第十八轮：让它有声音 —— 程序化环境音 + 两处过曝回灌 + ASTRA PWA）
+
+> **2026-11-29 · 第十八轮**：用户：「**读 HANDOFF.md，你看项目还有什么带改进的，继续改进。**」
+> 没有指定方向，按 [STATUS.md](STATUS.md) §3「下一步」挑了三条：**ASTRA 加声音**（第十五轮起就一直写着"要加就新写一个太空 drone"）、
+> **两处「回望」过曝回灌**（第十七轮遗留 4）、**ASTRA 的 PWA**（manifest/SW 只覆盖 CIELO，遗留自第十五轮）。
+> 施工合同：[03-notes/astra-round18-sound-brief.md](03-notes/astra-round18-sound-brief.md)（声音分区表 / 过曝目标 / PWA 契约 / 工具链现状 / 文件所有权）。
+
+## 第十八轮现状（先读这段）
+
+- **ASTRA 现在是有声的**（`src/audio.js`，628 行，**全程序化 WebAudio，没有一个音频文件**）。
+  一个"声音导演"每帧把相机位置翻译成 **10 个分区**的权重 → 驱动固定几层合成器 + 两条卷积混响 + 偶发点声：
+  `space`（次低频 drone 27.5/41.2/55 Hz + 星际风 + 最近的**星座鲸呼唤**）、`ring`（结构 hum）、`dock`（港口低鸣 + 闷响）、
+  `hub`、`dome`（大教堂长混响 + 五度和声 pad + **风铃**）、两条廊桥（冷风 + 金属共鸣）、**八间房各自的房间声**
+  （每间一个 pad 和弦 + 一条材质噪声 + 1–2 个偶发点声：画室鸟鸣 / 茶厅瓷响 / 工坊玻璃 / 书房翻页 /
+  星语阁余烬与滴答 / 琉璃海阁浪涌水滴 / 星花暖房鸟鸣 / 水月宫水声水花）。
+- **分区判定是"地理"不是"房间号"**：房间用**房间盒子 SDF**（x±21 / y 0..19 / z 0..27，盒外 12 m 衰减）——
+  用球判会把门外 13 m 的廊桥判成"在房间里"；对接港用"轴线横向半径 + 是否飞出环带平面"（用球会把整条悬灯画廊吞进去）。
+  分区切换有 **0.35 s 时间防抖**（站在门口来回飘时和弦不会一直滑）。
+- **电平**：`LEVEL = 4` 统一缩放，实测穹顶 **-30 dBFS RMS / -19 dBFS 峰值**（第一版 -43 dBFS 太轻），
+  进 L1 限幅；`M` 键 / HUD「声音」/ 触屏动作条三处同一个开关，状态存 `localStorage['astra.audio.v1']`；
+  `?audio=0` 强制静音且**不写**用户设置（自动化截图用）。
+- **两处过曝回灌**（`?light=1` 1280×720 口径，只动 bloom/prism 两间的相关面与本地灯，**没动 main.js 的 bloom/曝光**）：
+  | 机位 | 改前 | 改后 |
+  |---|---|---|
+  | view27 星花暖房·回望 | 0.671 | **0.547**（≤0.55） |
+  | view25 琉璃海阁·回望 | 0.576 | **0.529**（≤0.53） |
+  | view26 星花暖房·入门 | 0.507 | 0.478（漂移 -0.029） |
+  | view24 琉璃海阁·入门 | 0.487 | 0.459（漂移 -0.028） |
+  bloom 门墙内表面加了"灰绿烤漆背板"（压掉 view27 正对的最大白面）、白橱柜 ×0.62；prism 门墙发光玻璃板/门柱/灯带压暗、
+  白躺椅 ×0.76、全息灯 0.47→0.10。世界静态 611,096 → **611,132 tri**（+36：bloom 背板 18 个 quad）。
+- **ASTRA 的 PWA**：`src/pwa.js`（只在 http(s) 注入 manifest link + 注册 SW，file:// 静默返回）、
+  `04-output/astra.webmanifest`、`04-output/astra-sw.js`（`astra-v18.0-2026-11-29`，导航网络优先 / 离线回落 / 只清 `astra-` 旧缓存）、
+  `assets/pwa/astra-{192,512,maskable-512}.png`（**node+`zlib` 手写 PNG 生成**，固定种子 → 逐字节可复现，`--check` 自检）。
+- **数字**：单文件 `04-output/ASTRA.html` **527.5 → 549.1 KB（540,133 → 562,287 B）/ gzip 182,595 B**（+22.2 KB 就是声音与 PWA 两个模块 + UI）。
+  观景点仍是 **31**（本轮没加机位）。
+- **验收（全部串行，日志在 `04-output/_r18/accept.log`）**：`build` OK → `checkall` **14/14 PASS**（ring 40 / core 8 / gallery 61 / painter 42 /
+  tearoom 12 / atelier 29 / study 12 / promenade 71 / astral 298 / prism 249 / **bloom 294** / aqua 49 / props 46 / 世界体检：静态 611,132、
+  31 观景点、八间房逐 float 确定性、两条长廊门洞/窗洞射线 0 命中）→ `room-lum-check --file=ASTRA.html` **4/4** →
+  **`audio-check` 30/30**（新）→ **`pwa-check` 65/65**（新）→ **`mobile-check` 20/20**（原 17 + 3 条声音断言）；
+  CIELO `checkall` **31/31**（零改动，复跑确认）。
+- **"闪"没有回归**：终版 `?flicker=1`（`--gpu=default`）max|Δ 亮度| **0.0964** / 大跳帧 57，与第十七轮同口径基线 0.0961 / 56 一致。
+
+## 第十八轮 30 秒上手
+
+~~~powershell
+cd F:/AI/dsh/code-animation/01-source/astra
+node build.mjs                      # → 04-output/ASTRA.html（549.1 KB，单文件，含音频与 PWA 装配）
+node tools/checkall.mjs             # 14 项几何/世界体检（不变）
+node tools/audio-check.mjs          # 新：30 条声音体检（分区表 + 真实 AudioContext + RMS + 频谱 + 静音记忆）
+node tools/pwa-check.mjs            # 新：65 条 PWA 体检（manifest/图标/SW/离线缓存）
+node tools/room-lum-check.mjs --file=ASTRA.html   # 新：四机位亮度回归（v24/25/26/27）
+node tools/mobile-check.mjs         # 触屏 + 桌面回归（20 条，含声音按钮；--file= 可验 dev 构建）
+node tools/gen-astra-icons.mjs --check            # 图标可复现自检
+~~~
+
+机位与 URL 参数：`?view=0..30`；`?noui` `?freeze=2` `?cam=&look=&fov=` `?q=low|mid|high` `?only=模块名` `?nomod=…`
+`?light=1`（静态亮度探针）`?flicker=1`（绕站 180 步残差）`?diag`（诊断面板现在会显示"声音 开/关 · 分区 · PWA manifest/sw"一行）。
+**新**：`?audio=0`（强制静音，不写 localStorage）。`M` 键切声音。
+
+## 第十八轮已知遗留 / 注意
+
+1. **声音只做了"仪器验收"，没做"人耳验收"**：headless 里量了真实 RMS、频谱质心（太空 ~105 Hz < 穹顶 ~120 Hz ≪ 水月宫 ~165 Hz）、
+   分区映射、静音记忆，但没有真人戴耳机听过。要调音**只动 `src/audio.js` 顶部 `LEVEL` 与各层系数**
+   （`_applyGains` 里的 L 表），**不要动 bloom/曝光**。三处建议试听：view1 太空 / view5 穹顶 / view28 水月宫。
+2. **分区锚点是"地理真值"**：`audio.js` 从 `layout.js / interiors-plan.js` 读尺寸（房间盒子、两条廊桥中线、穹顶球心、环半径），
+   但 `tools/audio-check.mjs` 里有一张 `EXPECT`（31 个观景点 → 分区）**必须与世界同步**。改房间位置/加长廊要同时改这两处。
+3. **音频不许拖垮渲染**：`main.js` 里 `ambience.update` 包了 try/catch，第一次抛异常就 `ready=false` 关掉音频引擎。
+   本轮就是被 `AudioParam vs GainNode` 那个 bug 抓到过一次（异常从 drawFrame 抛出去会直接停渲染）。
+4. **`?from=easel` 自动开场没有用户手势**：AudioContext 起始是 `suspended`，靠"第一次 pointerdown/keydown 时 resume"救回来；
+   headless 里因 `--autoplay-policy=no-user-gesture-required` 复现不了这个问题，真机要留意（从画里进来后点一下就该有声音）。
+5. **PWA 只在 http(s) 生效**：`file://` 双击单文件照样能玩，但装不了主屏（manifest/SW 都会被浏览器拒）。
+   换版本要改 `04-output/astra-sw.js` 的 `VERSION`（当前 `astra-v18.0-2026-11-29`），activate 会清 `astra-` 前缀旧缓存。
+6. **图标是生成的，不要手改 PNG**：`assets/pwa/astra-*.png` 由 `tools/gen-astra-icons.mjs` 用 node+`zlib` 画（固定种子、可复现），
+   改设计就改脚本再重跑，`--check` 保证别人重建逐字节一致。
+7. **亮度回归脚本 `room-lum-check.mjs`**：默认验 `ASTRA.html`，`--file=` 可验 dev 构建；改 bloom/prism 两间之后必须跑。
+   其余六间房的探针数字（0.420 / 0.473 / 0.535 / 0.515 / 0.384 / 0.490 这一档）本轮没动。
+8. **`?flicker=1` 在 swiftshader 下跑不完**（180 步 >70 s），要用 `--gpu=default`；它的绝对值仍不能和第十六轮的 0.024 比
+   （第十六轮是 30 fps 连续帧，这里是 2°/步的同步扫描），只能同口径 A/B。
+9. **第十七轮遗留 1–3 已结清**：`git push` 在 2026-11-29 00:5x 核对过（Pages `built`、线上 ASTRA.html = 540,133 B），
+   本轮的 562,287 B 发布后再核对一次；`mobile-check` 本轮补跑（且加了声音断言，20/20）。
+10. **`04-output/_r18/` 不入库**（`.gitignore` 的 `04-output/_*/` 已覆盖）：里面有 accept.log、四机位前后对比 8 张、
+    PWA/音频/UI 截图。入库的只有 `04-output/astra.webmanifest`、`04-output/astra-sw.js`、`assets/pwa/astra-*.png` 与源码/文档。
+11. **CIELO 一个文件都没动**（复跑 checkall 31/31）；它本来就有 PWA 与环境音。ASTRA 的 `pwa.js` 是照 CIELO 的做法写的，
+    两边不共享。
+
+---
+
 # 交接 · 星鲸环「ASTRA」（2026-11-28 深夜，第十七轮：星海长廊 —— 环带另一侧四条水晶长廊下的四间新室内）
 
 > **2026-11-28 · 第十七轮**：用户：「**读 HANDOFF.md 继续做 ASTRA。根据这几个图分别做可进入游览的精美室内**
