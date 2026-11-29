@@ -1,8 +1,11 @@
 // audio-check.mjs — ASTRA 环境音体检（Round 18）
 //
-// 两段：
+// 三段：
 //   A. 纯 node（不需要浏览器）：把 31 个观景点的机位喂给 SoundDirector.classify()，
 //      断言"哪个机位该听到哪一区"、权重合法、分区配置齐全。跑这部分只要几百毫秒。
+//   A2. 纯 node（mock AudioContext）：只查低频的"配方"——低频段只许 sine（不许 triangle/square 的
+//      奇次谐波）、低频段不许窄带机械噪声、五层都要挂慢速声像。第十九轮用户反馈"背景音像发动机"，
+//      这三条就是把那次返工钉死的回归断言（不需要浏览器，任何沙箱都能跑）。
 //   B. headless Chrome（真实 AudioContext）：启动 → 断言 ctx 起来、采样率合理、无页面异常；
 //      在页面里逐个机位切过去断言"实时分区"跟着变；静音开关 + localStorage 记忆；?audio=0 静默模式不写记忆；
 //      HUD / 触屏动作条上的「声音」按钮存在。
@@ -98,6 +101,48 @@ for (let t = 0; t <= 200; t++) {
   if (!r.zone || !Number.isFinite(r.weights.space)) sweepBad++;
 }
 ok(sweepBad === 0, '从画中初降飞到环站中心，200 步采样全程有有效分区', sweepBad);
+
+// ---- A2 低频"去机械味"体检（mock AudioContext，纯 node）--------------------
+// 第一版低频用了 triangle（55/110 Hz 的奇次谐波 165/275/330 Hz）和 140 Hz Q3.2 的窄带噪声，
+// 戴耳机一听就是"发动机在转"。这节不量听感，只量配方：低频只许 sine、低频不许窄带机械噪声、
+// 每层都要有慢速声像。下轮谁把 triangle 改回来，这三条会红。
+function mockGraph() {
+  const P = (v = 0) => ({
+    value: v,
+    setValueAtTime(x) { this.value = x; },
+    linearRampToValueAtTime(x) { this.value = x; },
+    exponentialRampToValueAtTime(x) { this.value = x; },
+    setTargetAtTime(x) { this.value = x; },
+    cancelScheduledValues() {},
+  });
+  const oscs = [], filters = [], panners = [];
+  const node = (extra) => Object.assign({ connect() { return this; } }, extra);
+  const ctx = {
+    sampleRate: 48000, currentTime: 0, state: 'running', destination: node({}),
+    createGain: () => node({ gain: P(1) }),
+    createOscillator: () => { const o = node({ type: 'sine', frequency: P(440), detune: P(0), start() {}, stop() {} }); oscs.push(o); return o; },
+    createBiquadFilter: () => { const f = node({ type: 'lowpass', frequency: P(350), Q: P(1), gain: P(0) }); filters.push(f); return f; },
+    createBufferSource: () => node({ buffer: null, loop: false, start() {}, stop() {} }),
+    createConvolver: () => node({ buffer: null }),
+    createDynamicsCompressor: () => node({ threshold: P(-24), knee: P(30), ratio: P(12), attack: P(0.003), release: P(0.25) }),
+    createStereoPanner: () => { const p = node({ pan: P(0) }); panners.push(p); return p; },
+    createBuffer: (ch, len) => ({ duration: len / 48000, length: len, numberOfChannels: ch, getChannelData: () => new Float32Array(len) }),
+  };
+  return { ctx, oscs, filters, panners };
+}
+const mock = mockGraph();
+const hadWindow = typeof window !== 'undefined';
+globalThis.window = { AudioContext: function () { return mock.ctx; }, addEventListener() {}, removeEventListener() {} };
+const mockDir = new SoundDirector({ quiet: true });
+const mockStarted = mockDir.start();
+if (!hadWindow) delete globalThis.window;
+
+ok(mockStarted === true && mock.oscs.length > 0, 'mock AudioContext：start() 把合成器层全建起来了', { osc: mock.oscs.length, filters: mock.filters.length });
+const lowBad = mock.oscs.filter((o) => o.frequency.value >= 0.5 && o.frequency.value < 500 && o.type !== 'sine');
+ok(lowBad.length === 0, '低频层（0.5–500 Hz）只用 sine —— 没有 triangle/square 的奇次谐波（发动机味的来源）', lowBad.map((o) => [o.type, o.frequency.value]).slice(0, 8));
+const narrowBad = mock.filters.filter((f) => f.type === 'bandpass' && f.frequency.value < 300 && f.Q.value > 1.5);
+ok(narrowBad.length === 0, '低频段没有窄带机械噪声（<300 Hz 的 bandpass 一律 Q ≤ 1.5）', narrowBad.map((f) => [f.frequency.value, f.Q.value]).slice(0, 8));
+ok(mock.panners.length >= 5, '各层都挂了慢速声像漂移（不是钉在正中一台恒速机器）', mock.panners.length);
 
 // ================================================================ B. 浏览器实测
 if (NO_CHROME) {

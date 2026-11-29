@@ -1,4 +1,5 @@
 // audio.js — ASTRA 第十八轮：程序化环境音（No audio files · everything synthesised）
+//            第十九轮：低频"去发动机味"（用户戴耳机听过后反馈背景音像发动机在转）
 //
 // 为什么是"声音导演"而不是"一张循环底噪"：
 //   这个世界有太空（虚空 / 星云 / 星座鲸）、环站结构（环带 / 脊柱 / 对接港）、以及十处可进入的
@@ -14,6 +15,16 @@
 //   · 可测：__astra.audio() 暴露 zone / weights / levels，供 tools/audio-check.mjs 断言。
 //
 // 音量纪律：单层增益 0.01–0.09，master 0.5，进 L1 限幅；任何时刻都不会"炸"。
+//
+// 2026-11-29 第十九轮 · 去"发动机声"：第一版只做了仪器验收，用户戴耳机一听就指出背景有发动机味。
+// 根因不在音量，在低频层的**波形与音程**：
+//   ① 次低频是 27.5 / 41.2 / 55 三个正弦，41.2 与另外两个差 13.8 Hz，拍频落在"粗糙度"区间，
+//      听感就是发动机怠速的突突；② drone 在 55/110 上用 triangle、hum 在 65.4/98 上用 triangle 且叠了
+//      140 Hz Q3.2 的窄带噪声 —— 奇次谐波（165/275/330 Hz）+ 一条窄机械噪声带，正是发电机 / 空调外机的
+//      频谱配方；③ 所有层都硬接在正中、幅度恒定，像一台恒速机器。
+// 修法：低频段一律 sine（没有奇次谐波）；去掉会打拍的三音程；去掉 140 Hz 窄带，换成 Q0.45 的宽噪声带；
+// 每个音挂一条 20–50 s 的独立慢呼吸 + 极慢失谐漂移 + 每层慢速声像漂移 —— 低音自己涨落、从中间散开。
+// 层名（sub / drone / air / hum / pad / tex）与 L 表的量级都不变：audio-check 的契约不动。
 
 import { ALL_ROOMS, roomEntry, gpt, ppt, GAL, PROM } from './interiors-plan.js';
 import { ST } from './layout.js';
@@ -347,10 +358,10 @@ export class SoundDirector {
     const texGain = (cfg.tex && cfg.tex[2] != null ? cfg.tex[2] : 0.8) * 0.028;
 
     const L = (this.levels = {
-      sub: 0.042 * (0.22 + 0.78 * w.space) + 0.02 * (w.ring + w.dock + w.hub),
+      sub: 0.046 * (0.22 + 0.78 * w.space) + 0.018 * (w.ring + w.dock + w.hub),
       drone: 0.055 * w.space + 0.03 * w.ring + 0.018 * w.dock,
-      air: 0.026 * w.space + 0.05 * w.bridge + 0.022 * w.ring,
-      hum: 0.022 * w.ring + 0.038 * w.dock + 0.03 * w.hub + 0.012 * w.interior,
+      air: 0.032 * w.space + 0.05 * w.bridge + 0.022 * w.ring,
+      hum: 0.024 * w.ring + 0.04 * w.dock + 0.03 * w.hub + 0.012 * w.interior,
       pad: padGain * w.interior + 0.012 * w.bridge + (cfg.isRoom ? 0 : padGain * 0.4 * w.ring),
       tex: texGain * w.interior + 0.016 * w.bridge,
     });
@@ -399,67 +410,97 @@ export class SoundDirector {
   // ---------------------------------------------------------------- 合成器层
   _buildLayers() {
     const ctx = this.ctx;
-    const mk = (gainVal) => { const g = ctx.createGain(); g.gain.value = gainVal; g.connect(this.dry); g.connect(this.spaceSend); return g; };
 
-    // ① 次低频：太空的"重量"（27.5 Hz 很多笔记本听不到，所以叠 55 Hz 让它仍有体感）
+    // 每层怎么接出去：干声 / 太空混响 / 室内混响；可选一条极慢的声像漂移（立体声"呼吸"）。
+    // 旧版所有层都硬接在正中 → 低频永远钉在脑门中间、一动不动，那也像机器；现在每层自己慢慢左右游。
+    const route = (node, { space = 1, room = 0, panHz = 0.017, panDepth = 0 } = {}) => {
+      let tail = node;
+      if (panDepth > 0.001 && ctx.createStereoPanner) {
+        const p = ctx.createStereoPanner();
+        this._lfo(p.pan, panHz, panDepth);
+        node.connect(p); tail = p;
+      }
+      tail.connect(this.dry);
+      if (space > 0) { const s = ctx.createGain(); s.gain.value = space; tail.connect(s); s.connect(this.spaceSend); }
+      if (room > 0) { const r = ctx.createGain(); r.gain.value = room; tail.connect(r); r.connect(this.roomSend); }
+      return node;
+    };
+    // 单个振荡器的慢呼吸：0.02–0.05 Hz（20–50 s 一个周期，比"发动机转速"慢两个数量级）
+    const breathe = (g, depth, hz) => { this._lfo(g.gain, hz, depth); return g; };
+
+    // ① 次低频：太空的"重量"。只用 sine —— 27.5 太深很多人听不到，所以留 55 Hz 八度让它在小音箱上也有体感。
+    //    旧版是 27.5 / 41.2 / 55 三个正弦：41.2 与另外两个差 13.8 Hz，拍频落在"粗糙度"区间，
+    //    听感就是发动机怠速的突突。八度不会打拍（融合成一个音），再各挂一条不同周期的慢呼吸。
     this.subGain = ctx.createGain();
     this.subGain.gain.value = 0;
-    this.subGain.connect(this.dry);
-    this.subGain.connect(this.spaceSend);
-    for (const [f, a] of [[27.5, 0.34], [41.2, 0.30], [55, 0.22]]) {
+    route(this.subGain, { panHz: 0.011, panDepth: 0.14 });
+    for (const [f, a, hz, dep] of [[27.5, 0.4, 0.031, 0.11], [55, 0.26, 0.043, 0.07]]) {
       const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
       const g = ctx.createGain(); g.gain.value = a;
-      o.connect(g); g.connect(this.subGain); o.start();
+      o.connect(g); g.connect(this.subGain);
+      breathe(g, dep, hz);
+      o.start();
     }
 
-    // ② 星际 drone：三音叠加 + 慢速低通（不要锯齿感，用 triangle/sine）
-    this.droneGain = mk(0);
+    // ② 星际 drone：A–E 纯正弦长音（55 / 82.41 / 110 / 164.81）。
+    //    旧版在 55 与 110 上用了 triangle —— 三角波的奇次谐波（165 / 275 / 330 Hz）叠起来正是一台
+    //    远处的发电机。正弦没有谐波，靠"每个音一条独立慢呼吸 + ±2 音分的极慢失谐漂移 +
+    //    整层 0.007 Hz 的声像漂移"出气感：它是会呼吸的空间，不是恒速机器。
+    this.droneGain = ctx.createGain();
+    this.droneGain.gain.value = 0;
+    route(this.droneGain, { panHz: 0.007, panDepth: 0.3 });
     this.droneFilter = ctx.createBiquadFilter();
-    this.droneFilter.type = 'lowpass'; this.droneFilter.frequency.value = 240; this.droneFilter.Q.value = 0.7;
+    this.droneFilter.type = 'lowpass'; this.droneFilter.frequency.value = 520; this.droneFilter.Q.value = 0.55;
     this.droneFilter.connect(this.droneGain);
-    const droneNotes = [55, 82.41, 110, 164.81];
-    droneNotes.forEach((f, i) => {
-      const o = ctx.createOscillator();
-      o.type = i % 2 ? 'sine' : 'triangle';
-      o.frequency.value = f;
-      o.detune.value = (i - 1.5) * 6;
-      const g = ctx.createGain(); g.gain.value = 0.22 / droneNotes.length * 4;
+    for (const [f, a, hz] of [[55, 0.22, 0.021], [82.41, 0.16, 0.027], [110, 0.13, 0.034], [164.81, 0.075, 0.046]]) {
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+      o.detune.value = (Math.random() * 2 - 1) * 3;         // 每个音的随机微小失谐：不叠成一个"纯"机器音
+      const g = ctx.createGain(); g.gain.value = a;
+      breathe(g, a * 0.55, hz);
+      this._lfo(o.detune, hz * 0.37, 2.2);                  // 极慢的失谐漂移（±2.2 音分）
       o.connect(g); g.connect(this.droneFilter); o.start();
-    });
-    this._lfo(this.droneFilter.frequency, 0.043, 70);
+    }
+    this._lfo(this.droneFilter.frequency, 0.043, 60);
 
-    // ③ 星际风：粉噪 + 带通 + 极慢飘移
-    this.airGain = mk(0);
+    // ③ 星际风：粉噪 + 宽一点的带通 + 极慢飘移（气声，不是机械噪声）
+    this.airGain = ctx.createGain();
+    this.airGain.gain.value = 0;
+    route(this.airGain, { panHz: 0.023, panDepth: 0.35 });
     this.airFilter = ctx.createBiquadFilter();
-    this.airFilter.type = 'bandpass'; this.airFilter.frequency.value = 820; this.airFilter.Q.value = 0.7;
+    this.airFilter.type = 'bandpass'; this.airFilter.frequency.value = 700; this.airFilter.Q.value = 0.55;
     this.airFilter.connect(this.airGain);
     const air = ctx.createBufferSource();
     air.buffer = this._noise; air.loop = true;
     air.connect(this.airFilter); air.start();
-    this._lfo(this.airFilter.frequency, 0.037, 300);
+    this._lfo(this.airFilter.frequency, 0.037, 210);
 
-    // ④ 结构 hum：环带/脊柱/港口的机械低鸣（两个纯音 + 一层窄带噪声）
-    this.humGain = mk(0);
+    // ④ 结构 hum：环带 / 脊柱 / 港口的"结构呼吸"。
+    //    旧版是 65.4 三角 + 98 三角 + 140 Hz Q3.2 的窄带噪声 —— 奇次谐波 + 一条窄的机械噪声带，
+    //    这是发动机最典型的频谱配方。改成 49 / 98 两条正弦（八度，融合成一个音）+
+    //    一条 Q0.45 的宽噪声带（听成风穿过桁架，而不是轴承在转）+ 更慢的呼吸。
+    this.humGain = ctx.createGain();
+    this.humGain.gain.value = 0;
+    route(this.humGain, { panHz: 0.009, panDepth: 0.22 });
     this.humFilter = ctx.createBiquadFilter();
-    this.humFilter.type = 'lowpass'; this.humFilter.frequency.value = 340; this.humFilter.Q.value = 0.9;
+    this.humFilter.type = 'lowpass'; this.humFilter.frequency.value = 300; this.humFilter.Q.value = 0.5;
     this.humFilter.connect(this.humGain);
-    for (const [f, a] of [[65.4, 0.22], [98, 0.14]]) {
-      const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+    for (const [f, a, hz] of [[49, 0.2, 0.026], [98, 0.1, 0.038]]) {
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
       const g = ctx.createGain(); g.gain.value = a;
+      breathe(g, a * 0.6, hz);
       o.connect(g); g.connect(this.humFilter); o.start();
     }
     const humNoise = ctx.createBufferSource();
     humNoise.buffer = this._noise; humNoise.loop = true;
-    const humBp = ctx.createBiquadFilter(); humBp.type = 'bandpass'; humBp.frequency.value = 140; humBp.Q.value = 3.2;
-    const humNg = ctx.createGain(); humNg.gain.value = 0.5;
+    const humBp = ctx.createBiquadFilter(); humBp.type = 'bandpass'; humBp.frequency.value = 210; humBp.Q.value = 0.45;
+    const humNg = ctx.createGain(); humNg.gain.value = 0.26;
+    breathe(humNg, 0.12, 0.019);
     humNoise.connect(humBp); humBp.connect(humNg); humNg.connect(this.humFilter); humNoise.start();
 
-    // ⑤ 室内 pad：四音和弦（换房间时滑到新和弦）
+    // ⑤ 室内 pad：四音和弦（换房间时滑到新和弦）。也用 sine：三角波垫在房间里像暖气的低频嗡鸣。
     this.padGain = ctx.createGain();
     this.padGain.gain.value = 0;
-    this.padGain.connect(this.dry);
-    this.padGain.connect(this.roomSend);
-    this.padGain.connect(this.spaceSend);
+    route(this.padGain, { space: 1, room: 1, panHz: 0.013, panDepth: 0.18 });
     this.padFilter = ctx.createBiquadFilter();
     this.padFilter.type = 'lowpass'; this.padFilter.frequency.value = 1100; this.padFilter.Q.value = 0.5;
     this.padFilter.connect(this.padGain);
@@ -467,10 +508,11 @@ export class SoundDirector {
     const startChord = ZONE_SOUND.space.chord;
     for (let i = 0; i < 4; i++) {
       const o = ctx.createOscillator();
-      o.type = i % 2 ? 'sine' : 'triangle';
+      o.type = 'sine';
       o.frequency.value = midiToHz(startChord[i]);
-      o.detune.value = (i - 1.5) * 4;
+      o.detune.value = (i - 1.5) * 4 + (Math.random() * 2 - 1) * 2;
       const g = ctx.createGain(); g.gain.value = 0.26;
+      breathe(g, 0.1, 0.018 + i * 0.006);   // 四个音不同周期地呼吸：和弦不会一直平平地顶在那里
       o.connect(g); g.connect(this.padFilter); o.start();
       this.padOscs.push(o);
     }
@@ -680,7 +722,7 @@ export class SoundDirector {
     n.connect(bp); bp.connect(g); g.connect(out);
   }
 
-  // 对接港的闷响：低频方波 + 噪声，短促有重量
+  // 对接港的闷响：低频正弦 + 噪声，短促有重量（旧版用方波，短促的奇次谐波像柴油机闷响）
   _clank(t, pan = 0) {
     const ctx = this.ctx;
     const out = this._panned(pan, { space: 0.9, room: 0, dry: 0.8 });
@@ -690,9 +732,10 @@ export class SoundDirector {
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = 1.4;
     g.connect(lp); lp.connect(out);
-    for (const f of [72 + Math.random() * 12, 118]) {
-      const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f;
-      o.connect(g); o.start(t); o.stop(t + 1);
+    for (const [f, a] of [[72 + Math.random() * 12, 1.0], [118, 0.42]]) {
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+      const og = ctx.createGain(); og.gain.value = a;
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + 1);
     }
     this._burst(t, { freq: 520, q: 0.8, dur: 0.16, gain: 0.03, pan });
   }

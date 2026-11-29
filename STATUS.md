@@ -27,7 +27,8 @@
 朝巨行星的**悬灯画廊**（彩窗画室 / 丝绒茶厅 / 玻璃工坊 / 青花书房）与朝银河带的**星海长廊**
 （星语阁 / 琉璃海阁 / 星花暖房 / 水月宫），共 **31 个观景点**）。
 **ASTRA 现在是有声的**（2026-11-29 第十八轮）：一套全程序化的 WebAudio 环境音按机位分 10 个区（太空 / 环带 / 港口 / 穹顶 /
-两条廊桥 / 八间房各自的房间声），**没有一个音频文件**；两个世界都能装到主屏幕离线玩（各有自己的 PWA 壳）。
+两条廊桥 / 八间房各自的房间声），**没有一个音频文件**；第十九轮又按用户听感把低频的「发动机味」拆掉
+（低频全 sine + 20–50 s 慢呼吸 + 慢速声像漂移，体检加了 4 条防复发断言）。两个世界都能装到主屏幕离线玩（各有自己的 PWA 壳）。
 两个世界各自是**单个 HTML 文件**（内联全部 JS 与着色器），桌面与安卓平板/手机都能玩；
 另有夜景灯市「天空之城 · 灯祭 CELESTIA」。
 
@@ -36,7 +37,7 @@
 | 入口 | 地址 | 说明 |
 |---|---|---|
 | 天空鲸城 CIELO | <https://lb290.github.io/code-animation/04-output/CIELO.html> | 主成品（1,061.4 KB / 2,163,136 tri / 84 观景 / 32 页抄本） |
-| **星鲸环 ASTRA** | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | 画中太空世界（549.1 KB / 611,132 tri / **31 观景，含两条长廊八间房** / **有声** / 可装主屏离线玩） |
+| **星鲸环 ASTRA** | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | 画中太空世界（549.7 KB / 611,140 tri / **31 观景，含两条长廊八间房** / **有声**（第十九轮低频调过） / 可装主屏离线玩） |
 | 天空之城 · 灯祭 CELESTIA | <https://lb290.github.io/code-animation/04-output/CELESTIA.html> | 夜景浮岛灯市 |
 | 首页（全部入口） | <https://lb290.github.io/code-animation/> | 三件作品索引 |
 | 成片与图集 | <https://github.com/lb290/code-animation/releases> | 《天空巡礼》、AETHER 1080p |
@@ -45,35 +46,32 @@
 > → 点击 → 2.4 s 坠入画中 → ASTRA；在 ASTRA 里按 `R` 或点左下「回到画中」→ 回到画架前（`?at=easel`）。
 > 也可以直接打开上面的 ASTRA 链接。
 
-## 2. 本轮（Round 18 · 2026-11-29）：让 ASTRA 有声音 —— 程序化环境音 + 两处过曝回灌 + ASTRA PWA
+## 2. 本轮（Round 19 · 2026-11-29 下午）：把星鲸环背景音里的「发动机」拆掉
 
-**用户委托**：「**读 HANDOFF.md，你看项目还有什么带改进的，继续改进。**」（没指定方向，按上一版本页 §3 的「下一步」挑）
+**用户委托**：「**星鲸环的背景音有种发动机的声音，不好听，你改改，然后提交推送代码。**」
 
-**施工合同**：[03-notes/astra-round18-sound-brief.md](03-notes/astra-round18-sound-brief.md)
+**没有新施工合同**：只动 `01-source/astra/src/audio.js` 与 `tools/audio-check.mjs`，几何 / 光照 / UI / PWA 零改动。
 
 | # | 项目 | 状态 |
 |---|---|---|
-| 1 | **ASTRA 环境音**（新 `src/audio.js`，628 行，全程序化 WebAudio、**零音频文件**）：10 个分区（space / ring / dock / hub / dome / 两条廊桥 / 八间房），相机位置 → 分区权重 → 5 层合成器 + 2 条卷积混响 + 每条区自己的偶发点声；0.35 s 时间防抖 | ✅ |
-| 2 | **电平与 UI**：`LEVEL=4` → 实测 -30 dBFS RMS / -19 dBFS 峰值（第一版 -43 太轻）；`M` 键 + HUD「声音」+ 触屏动作条 + 帮助文案；状态存 localStorage；`?audio=0` 静默且不写设置 | ✅ |
-| 3 | **两处「回望」过曝回灌**：view27 星花暖房 **0.671 → 0.547**、view25 琉璃海阁 **0.576 → 0.529**；入门机位漂移 -0.029 / -0.028（只动这两间的面与本地灯，没动 bloom） | ✅ |
-| 4 | **ASTRA PWA**：`src/pwa.js`（http(s) 下注入 manifest + 注册 SW）+ `astra.webmanifest` + `astra-sw.js`（v18.0，离线壳）+ 三枚**自生成 PNG 图标**（node+zlib，可复现） | ✅ |
-| 5 | 世界静态 **611,096 → 611,132**（+36：bloom 背板 18 个 quad）；单文件 **527.5 → 549.1 KB（540,133 → 562,270 B）/ gzip 182,585 B**；观景点仍 31 | ✅ |
-| 6 | 体检：`checkall` **14/14**、**`audio-check` 30/30**（新）、**`pwa-check` 65/65**（新）、**`room-lum-check` 4/4**（新）、**`mobile-check` 20/20**（原 17 + 3 条声音断言）；CIELO `checkall` **31/31**（零改动） | ✅ |
-| 7 | "闪"没回归：终版 `?flicker=1`（`--gpu=default`）max|Δ 亮度| **0.0964** / 大跳帧 57 = 第十七轮同口径基线（0.0961 / 56） | ✅ |
-| 8 | 合同 / HANDOFF / 日记 / README / 首页 / 本页 | ✅ |
-| 9 | 提交推送 + Pages 核对 | ✅ 已推 `544bc01`；Pages `built`；线上 `ASTRA.html` = **562,270 B** = 本地成品 |
+| 1 | **根因（是低频的配方，不是音量）**：27.5/41.2/55 Hz 三正弦差 13.8 Hz 打拍（粗糙度）；drone 与 hum 用 `triangle` 叠出 165/275/330 Hz 奇次谐波；hum 还叠了 140 Hz Q3.2 窄带噪声；所有层钉在正中、幅度恒定 | ✅ |
+| 2 | **修法**：低频全改 `sine`（次低频 27.5+55 八度；drone 55/82.41/110/164.81；hum 49/98 + 210 Hz Q0.45 宽噪声带）；每个音 20–50 s 独立慢呼吸 + 极慢失谐漂移；新增 `route()` 给五层各挂 0.007–0.023 Hz 慢速声像漂移；`_clank` 方波改正弦；L 表微调（sub 补回体感、air +0.006） | ✅ |
+| 3 | **防复发体检（A2 段，纯 node、不用浏览器）**：低频 0.5–500 Hz 只许 sine / <300 Hz 的 bandpass Q ≤ 1.5 / 五层都要有 StereoPanner；`audio-check` **30 → 34 条** | ✅ |
+| 4 | 单文件 **562,270 → 562,936 B（549.7 KB）/ gzip 183,256 B**（+666 B 全是音频代码）；世界静态 **611,140 tri**（几何零改动；顺带修正第十八轮文档把 611,140 写成了 611,132）；观景点仍 31 | ✅ |
+| 5 | 仪器对照：太空频谱质心 **105 → 75 Hz**（谐波没了更「空」）、穹顶 121 Hz / 水月宫 164 Hz；稳态电平 穹顶 ≈ **-28 dBFS** / 太空 ≈ **-30 dBFS**，与第十八轮同档（**没变轻**） | ✅ |
+| 6 | 验收（全部真跑）：`audio-check` **34/34**、`checkall` **14/14**、`room-lum-check` **4/4**、`pwa-check` **65/65**、`mobile-check` **20/20**、CIELO `checkall` **31/31**（零改动复跑） | ✅ |
+| 7 | HANDOFF / 日记 / README / 本页 | ✅ |
+| 8 | 提交推送 + Pages 核对 | 见下（推送后补） |
 
-> **注意 · 本轮沙箱又变回来了**：这个会话是 danger-full-access，**Chrome 能起了、子进程管道也通了** →
-> `mobile-check` / `shot.mjs` / 页面内亮度探针全都能跑（第十七轮只能用 `page_screenshot`）。
-> 新加的 `audio-check / pwa-check / room-lum-check` 都是**自带 serve + Chrome 的独立验收脚本**（自动找空闲端口、退出时杀子进程）。
-> 多个 agent 并行时不要同时起 Chrome（swiftshader 会互相拖慢）；量 `?flicker=1` 要用 `--gpu=default`。
+> **沙箱提醒**：本会话前半段还是 workspace-write（node 起不了 Chrome，「CDP did not come up」），只能跑
+> `audio-check --no-chrome` 的 9 条；用户把审批策略改成 danger-full-access 后 B 段才真跑通。下次先看档位再决定用哪套验收。
 
 ## 3. 下一步（≤5 条，按优先级）
 
-1. ~~发布核对~~（**本轮已完成**：`544bc01` 已推、Pages `built`、线上 = 562,270 B = 本地成品）。下轮发布照旧：
-   `git push` → `gh api repos/lb290/code-animation/pages` 的 `status` 必须是 `built`，再核对线上字节数（第十四轮踩过"push 成功但 Pages errored"）。
-2. **真机听感验收**（声音只做了仪器验收）：戴耳机走三处 —— 太空 view1 / 穹顶中庭 view5 / 水月宫 view28，
-   确认"太空够空、室内不吵、切区不突兀"。要调只动 `astra/src/audio.js` 的 `LEVEL` 与各层系数，**不要动 bloom/曝光**。
+1. ~~发布核对~~（**本轮推送后补**）。下轮发布照旧：`git push` → `gh api repos/lb290/code-animation/pages`
+   的 `status` 必须是 `built`，再核对线上字节数（第十四轮踩过"push 成功但 Pages errored"）。
+2. **再听一轮**：这轮只拆了「发动机」；下次戴耳机复听三处 —— 太空 view1 / 穹顶中庭 view5 / 水月宫 view28，
+   确认"太空够空、室内不吵、切区不突兀"。要调只动 `audio.js` 的 `LEVEL` / L 表 / 慢呼吸参数，**不要动 bloom/曝光**。
 3. **31 张终版静帧**：本轮只重拍了过曝两间的前后对比图，图集没重出；要出图集时用 `node tools/views.mjs`。
 4. **产品改进 C「游客护照」**：CIELO 32 页 + ASTRA **31 景**，集齐出「通关证书」，复用明信片出片管线
    （见 [03-notes/cielo-product-ideas.md](03-notes/cielo-product-ideas.md)）。
@@ -93,7 +91,8 @@
   `node tools/geo-acc-check.mjs`（两个世界共用这两个文件，改完两边都要复跑）。
 - **验收四件套**：CIELO `checkall`(31/31) + `mobile-check` + `mem-check` + 旧/新截图零回归；
   ASTRA `checkall`(**14/14**：ring/core/gallery/painter/tearoom/atelier/study/**promenade/astral/prism/bloom/aqua**/props/世界)
-  + **`audio-check`(30/30)** + **`pwa-check`(65/65)** + **`room-lum-check`(4/4)** + `mobile-check`(**20/20**)。
+  + **`audio-check`(34/34；A 分区 + A2 低频配方 + B 真实 AudioContext)** + **`pwa-check`(65/65)** +
+  **`room-lum-check`(4/4)** + `mobile-check`(**20/20**)。
   **验收脚本必须串行跑**（并行抢 CDP 端口会出假失败/假读数，第十四轮踩过）。
 - **沙箱工具链会变，先探再干**：danger-full-access 下 **Chrome 能起、子进程管道能通**（第十八轮实测：`mobile-check` 20/20、
   `shot.mjs` 可用）；workspace-write 下 node **起不了 Chrome**（mojo 命名管道被拦）、子进程**管道**也会 EPERM
@@ -127,7 +126,7 @@ cd ../astra; node build.mjs; node tools/checkall.mjs
 # 6. 浏览器验收（串行；先确认本会话能不能起 Chrome）
 cd ../cielo; node tools/mobile-check.mjs      # 触屏/画质/抄本/明信片 + 桌面回归
 cd ../astra; node tools/mobile-check.mjs      # 星鲸环触屏 + 桌面回归（20 条，含声音按钮）
-node tools/audio-check.mjs                    # 30 条声音体检（分区表 + 真实 AudioContext + RMS + 频谱 + 静音记忆）
+node tools/audio-check.mjs                    # 34 条声音体检（分区表 + 低频配方 + 真实 AudioContext + RMS + 频谱 + 静音记忆）
 node tools/pwa-check.mjs                      # 65 条 PWA 体检（manifest / 图标 / SW / 离线缓存）
 node tools/room-lum-check.mjs --file=ASTRA.html   # 四机位亮度回归（v24/25/26/27）
 # 7. 31 个观景点静帧（需要 Chrome/或逐张 page_screenshot；产物在 04-output/_r18/，不入库）
@@ -155,7 +154,7 @@ URL：`?view=` `?cam=` `?tod=day|dusk|night`（CIELO）`?freeze=` `?noui` `?q=lo
 | [HANDOFF.md](HANDOFF.md) | 每轮历史：现状 / 30 秒上手 / 已知遗留（只追加） |
 | [03-notes/worklog-format.md](03-notes/worklog-format.md) | **工作记录规范**（四层记录、模板、检查单、提交规范） |
 | [05-daily/](05-daily/) | 每日/每会话日记（六段，坑必写） |
-| [03-notes/astra-round18-sound-brief.md](03-notes/astra-round18-sound-brief.md) | **本轮合同**：声音分区表/过曝目标/PWA 契约/工具链/文件所有权（三名施工线并行用） |
+| [03-notes/astra-round18-sound-brief.md](03-notes/astra-round18-sound-brief.md) | 第十八轮合同（历史）：声音分区表/过曝目标/PWA 契约/工具链/文件所有权（第十九轮没有新合同，只动 audio.js） |
 | [03-notes/astra-pwa.md](03-notes/astra-pwa.md) | ASTRA PWA 说明：manifest 注入原理 / 图标生成 / 换版本 / 手机安装 / 限制 |
 | [03-notes/astra-round17-promenade-brief.md](03-notes/astra-round17-promenade-brief.md) | 第十七轮合同：星海长廊四间房的坐标系/壳 API/预算/体检/截图 |
 | [03-notes/astra-round16-interiors-brief.md](03-notes/astra-round16-interiors-brief.md) | 第十六轮合同：悬灯画廊四间房（同一套壳 API，仍是最好的样板） |
