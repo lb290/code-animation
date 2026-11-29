@@ -57,11 +57,11 @@
 | 2 | **电平与 UI**：`LEVEL=4` → 实测 -30 dBFS RMS / -19 dBFS 峰值（第一版 -43 太轻）；`M` 键 + HUD「声音」+ 触屏动作条 + 帮助文案；状态存 localStorage；`?audio=0` 静默且不写设置 | ✅ |
 | 3 | **两处「回望」过曝回灌**：view27 星花暖房 **0.671 → 0.547**、view25 琉璃海阁 **0.576 → 0.529**；入门机位漂移 -0.029 / -0.028（只动这两间的面与本地灯，没动 bloom） | ✅ |
 | 4 | **ASTRA PWA**：`src/pwa.js`（http(s) 下注入 manifest + 注册 SW）+ `astra.webmanifest` + `astra-sw.js`（v18.0，离线壳）+ 三枚**自生成 PNG 图标**（node+zlib，可复现） | ✅ |
-| 5 | 世界静态 **611,096 → 611,132**（+36：bloom 背板 18 个 quad）；单文件 **527.5 → 549.1 KB（540,133 → 562,287 B）/ gzip 182,595 B**；观景点仍 31 | ✅ |
+| 5 | 世界静态 **611,096 → 611,132**（+36：bloom 背板 18 个 quad）；单文件 **527.5 → 549.1 KB（540,133 → 562,270 B）/ gzip 182,585 B**；观景点仍 31 | ✅ |
 | 6 | 体检：`checkall` **14/14**、**`audio-check` 30/30**（新）、**`pwa-check` 65/65**（新）、**`room-lum-check` 4/4**（新）、**`mobile-check` 20/20**（原 17 + 3 条声音断言）；CIELO `checkall` **31/31**（零改动） | ✅ |
 | 7 | "闪"没回归：终版 `?flicker=1`（`--gpu=default`）max|Δ 亮度| **0.0964** / 大跳帧 57 = 第十七轮同口径基线（0.0961 / 56） | ✅ |
 | 8 | 合同 / HANDOFF / 日记 / README / 首页 / 本页 | ✅ |
-| 9 | 提交推送 + Pages 核对 | 见 §3 第 1 条 |
+| 9 | 提交推送 + Pages 核对 | ✅ 已推 `544bc01`；Pages `built`；线上 `ASTRA.html` = **562,270 B** = 本地成品 |
 
 > **注意 · 本轮沙箱又变回来了**：这个会话是 danger-full-access，**Chrome 能起了、子进程管道也通了** →
 > `mobile-check` / `shot.mjs` / 页面内亮度探针全都能跑（第十七轮只能用 `page_screenshot`）。
@@ -70,8 +70,8 @@
 
 ## 3. 下一步（≤5 条，按优先级）
 
-1. **发布核对（本轮收尾）**：`git push` 后 `gh api repos/lb290/code-animation/pages` 的 `status` 必须是 `built`，
-   再核对线上 `04-output/ASTRA.html` 字节数 = **562,287**（第十四轮踩过"push 成功但 Pages errored"）。
+1. ~~发布核对~~（**本轮已完成**：`544bc01` 已推、Pages `built`、线上 = 562,270 B = 本地成品）。下轮发布照旧：
+   `git push` → `gh api repos/lb290/code-animation/pages` 的 `status` 必须是 `built`，再核对线上字节数（第十四轮踩过"push 成功但 Pages errored"）。
 2. **真机听感验收**（声音只做了仪器验收）：戴耳机走三处 —— 太空 view1 / 穹顶中庭 view5 / 水月宫 view28，
    确认"太空够空、室内不吵、切区不突兀"。要调只动 `astra/src/audio.js` 的 `LEVEL` 与各层系数，**不要动 bloom/曝光**。
 3. **31 张终版静帧**：本轮只重拍了过曝两间的前后对比图，图集没重出；要出图集时用 `node tools/views.mjs`。

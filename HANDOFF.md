@@ -31,7 +31,7 @@
 - **ASTRA 的 PWA**：`src/pwa.js`（只在 http(s) 注入 manifest link + 注册 SW，file:// 静默返回）、
   `04-output/astra.webmanifest`、`04-output/astra-sw.js`（`astra-v18.0-2026-11-29`，导航网络优先 / 离线回落 / 只清 `astra-` 旧缓存）、
   `assets/pwa/astra-{192,512,maskable-512}.png`（**node+`zlib` 手写 PNG 生成**，固定种子 → 逐字节可复现，`--check` 自检）。
-- **数字**：单文件 `04-output/ASTRA.html` **527.5 → 549.1 KB（540,133 → 562,287 B）/ gzip 182,595 B**（+22.2 KB 就是声音与 PWA 两个模块 + UI）。
+- **数字**：单文件 `04-output/ASTRA.html` **527.5 → 549.1 KB（540,133 → 562,270 B）/ gzip 182,585 B**（+22.2 KB 就是声音与 PWA 两个模块 + UI）。
   观景点仍是 **31**（本轮没加机位）。
 - **验收（全部串行，日志在 `04-output/_r18/accept.log`）**：`build` OK → `checkall` **14/14 PASS**（ring 40 / core 8 / gallery 61 / painter 42 /
   tearoom 12 / atelier 29 / study 12 / promenade 71 / astral 298 / prism 249 / **bloom 294** / aqua 49 / props 46 / 世界体检：静态 611,132、
@@ -76,8 +76,9 @@ node tools/gen-astra-icons.mjs --check            # 图标可复现自检
    其余六间房的探针数字（0.420 / 0.473 / 0.535 / 0.515 / 0.384 / 0.490 这一档）本轮没动。
 8. **`?flicker=1` 在 swiftshader 下跑不完**（180 步 >70 s），要用 `--gpu=default`；它的绝对值仍不能和第十六轮的 0.024 比
    （第十六轮是 30 fps 连续帧，这里是 2°/步的同步扫描），只能同口径 A/B。
-9. **第十七轮遗留 1–3 已结清**：`git push` 在 2026-11-29 00:5x 核对过（Pages `built`、线上 ASTRA.html = 540,133 B），
-   本轮的 562,287 B 发布后再核对一次；`mobile-check` 本轮补跑（且加了声音断言，20/20）。
+9. **第十七轮遗留 1–3 已结清**：`git push` 在 2026-11-29 00:5x 核对过（Pages `built`、线上 ASTRA.html = 540,133 B）；
+   本轮推送 `544bc01` 后再次核对：Pages `status = built`、线上 `04-output/ASTRA.html` = **562,270 B = 本地成品**（git blob 同尺寸）；
+   `mobile-check` 本轮补跑并加了声音断言（20/20）。
 10. **`04-output/_r18/` 不入库**（`.gitignore` 的 `04-output/_*/` 已覆盖）：里面有 accept.log、四机位前后对比 8 张、
     PWA/音频/UI 截图。入库的只有 `04-output/astra.webmanifest`、`04-output/astra-sw.js`、`assets/pwa/astra-*.png` 与源码/文档。
 11. **CIELO 一个文件都没动**（复跑 checkall 31/31）；它本来就有 PWA 与环境音。ASTRA 的 `pwa.js` 是照 CIELO 的做法写的，
