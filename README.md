@@ -25,13 +25,19 @@
 > 因此沿径向错位 8 m、斜撑真的伸进了房间；现在外壳系（桥面 z∈[bridgeZ0,bridgeZ1]，房门墙 = bridgeZ1）与
 > 房间系（z=0 是门墙）分开，并新增第 15 项体检 `interior-clearance-check`（外壳三角不得进入室内空腔 +
 > 桥面外沿必须与房门墙重合）钉住它。
+> 第二十一轮（2026-12-01）把环带的「**环形空间内部**」做成了可飞入的装饰：环带一直是一条空心管（管内
+> r≈562..643、|y|<37 一块几何都没有），这轮在 270° 对接港隧道**两侧切面各开一道 12×10 m 真门洞**（下沿 =
+> 隧道装卸月台顶面），进去是两座 **117.8 × 80 × 45 m** 的站厅——**环带主厅**（大理石地面 + 两层夹层看台 +
+> 黄铜柱列 + 店铺立面 + 远端星门）与**环带内街**（集装箱 / 龙门吊 / 市集摊位的货运内街）；观景点 31 → **39**，
+> 新增第 16 项体检 `ring-interior-check`（门洞射线 / 厅内空腔射线 / 穿港射线），声音加 `ringHall`/`ringStreet`
+> 两个分区；同期把两条长廊的吊索从走道中线移到桥内沿、门楣名牌补上吊杆。
 
 ## 在线体验（GitHub Pages）
 
 | 作品 | 直接打开 | 键盘 |
 |---|---|---|
 | **天空鲸城** CIELO | <https://lb290.github.io/code-animation/04-output/CIELO.html> | 空格 巡游 · 1–9 观景 · N 昼夜 · F 烟花 · R 回露台 · H 帮助 |
-| **星鲸环** ASTRA（画中世界） | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | WASD 飞行 · 1–9 观景（31 站，含两条长廊八间房） · 空格 巡游 · **M 声音** · R 回到画中 · H 帮助 |
+| **星鲸环** ASTRA（画中世界） | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | WASD 飞行 · 1–9 观景（39 站，含两条长廊八间房 + 环带内部两座站厅） · 空格 巡游 · **M 声音** · R 回到画中 · H 帮助 |
 | **天空之城 · 灯祭** CELESTIA | <https://lb290.github.io/code-animation/04-output/CELESTIA.html> | 空格 巡游 · 1–7 观景 · T 时刻 · H 帮助 |
 | 首页（全部单场景入口） | <https://lb290.github.io/code-animation/> | — |
 
@@ -110,26 +116,29 @@ CIELO 支持触屏：左半屏按住拖动 = 摇杆飞行，右半屏拖动 = �
     src/engine.js      **引擎边界**：只读再导出 CIELO 的 geo/lib3d/math/gl/actor/fx/touch（两个世界共用）
     src/main.js        主循环（第十三轮管线移植：三档/自适应分辨率/FXAA/bloom/输出锐化 + 到达闪光/自动落位）
     src/glsl/space-sky.fs.glsl  太空天空：三瓣星云 + 银河带 + 三维格点星场 + 四芒亮星 + 环带巨行星 + 小卫星 + 恒星
-    src/layout.js      环站唯一锚点表（环半径 600 / 环带 92×74 / 穹顶 r132 / 31 个观景点）
-    src/station-ring.js    环带外壳 129,388 tri：96 扇区 / 12 肋拱 / 4,512 舷窗 / 真开口对接港 / 6 组花瓣帆
+    src/layout.js      环站唯一锚点表（环半径 600 / 环带 92×74 / 穹顶 r132 / 39 个观景点）
+    src/station-ring.js    环带外壳 129,400 tri：96 扇区 / 12 肋拱 / 4,512 舷窗 / 真开口对接港（含 2 道环带内部门洞）/ 6 组花瓣帆
+    src/ring-interior-plan.js  **第二十一轮冻结契约**：环带内部两座站厅尺寸 / 12×10 m 门洞 / 8 个新观景机位 / 厅盒判定
+    src/ring-interior.js    **第二十一轮**：环带主厅 + 内街 31.7k tri（两层看台 / 黄铜柱列 / 店铺 / 星门 / 集装箱 / 龙门吊）
     src/station-core.js    脊柱塔 + 6 辐条 + 24 肋玻璃穹顶 + 110×72 m 门洞 + 可飞行中庭（56 m 黄铜鲸骨）128,050 tri
     src/station-core-plan.js  冻结契约：门洞 / 飞入射线 / 中庭空腔 / 鲸骨机位（检查脚本共读）
     src/space-props.js     小行星/冰屑 69 块 · 3 头星座鲸（401 星点）· 3 艘货船 · 8 浮标 · 远景姊妹站 · 光尘 23,774 tri
-    src/interiors-plan.js  **两条长廊 / 八间房 / 31 观景点 / 体检探针的唯一尺寸真值**（Round 16–17）
+    src/interiors-plan.js  **两条长廊 / 八间房 / 前 31 个观景点 / 体检探针的唯一尺寸真值**（Round 16–17；31..38 在 ring-interior-plan.js）
     src/room-shell.js      八间房共用外壳（厚墙 / 真门洞 / 30 m 真拱窗 / 地台 / 顶板 / 线脚）
-    src/room-gallery.js    悬灯画廊壳（10,292 tri 的那条在 promenade.js）：廊桥 / 吊索 / 灯笼顶 / 中央塔
-    src/promenade.js       星海长廊壳 10,292 tri：白铜水晶拱顶 / 7 组双索 / 三座水晶拱门 / 月针塔
+    src/room-gallery.js    悬灯画廊壳 6,818 tri：廊桥 / 吊索（第二十一轮移到桥内沿）/ 灯笼顶 / 中央塔
+    src/promenade.js       星海长廊壳 10,484 tri：白铜水晶拱顶 / 7 组双索（移到桥内沿）/ 三座水晶拱门 / 月针塔
     src/room-{painter,tearoom,atelier,study}.js   悬灯画廊四间房 28.9k / 41.4k / 41.3k / 46.0k tri
     src/room-{astral,prism,bloom,aqua}.js         星海长廊四间房 40.2k / 31.7k / 41.7k / 41.7k tri
-    src/audio.js          **第十八轮：程序化环境音**（10 个分区 / 5 层合成器 / 2 条卷积混响 / 每区偶发点声；零音频文件）
+    src/audio.js          **第十八轮：程序化环境音**（21 个分区 / 5 层合成器 / 2 条卷积混响 / 每区偶发点声；零音频文件）
                           第十九轮：低频去机械味（全 sine + 20–50 s 慢呼吸 + 慢速声像漂移；不再有 triangle/窄带/打拍）
     src/pwa.js            **第十八轮：PWA 装配**（只在 http(s) 注入 manifest + 注册 service worker）
-    tools/             checkall（15 项）· astra-check（世界体检）· station-ring/core / space-props-check（模块体检）·
+    tools/             checkall（16 项）· astra-check（世界体检）· station-ring/core / ring-interior / space-props-check（模块体检）·
                        room-gallery-check / promenade-check（两条长廊的集成体检：门洞/窗洞射线+槽位+确定性）·
                        **interior-clearance-check（第二十轮：外壳三角 vs 室内空腔 SAT + 桥面外沿=房门墙契约）**·
+                       **ring-interior-check（第二十一轮：门洞射线 / 厅内空腔射线 / 对接港穿港射线，合并汤）**·
                        room-{painter,tearoom,atelier,study,astral,prism,bloom,aqua}-check（每间房）·
-                       **audio-check（34 条声音体检，含 4 条「低频配方」断言）· pwa-check（65 条 PWA 体检）· room-lum-check（四机位亮度回归）**·
-                       gen-astra-icons（主屏图标生成，可复现）· mobile-check（触屏+桌面回归）· views（31 观景点静帧）·
+                       **audio-check（36 条声音体检，含 4 条「低频配方」断言）· pwa-check（65 条 PWA 体检）· room-lum-check（四机位亮度回归）**·
+                       gen-astra-icons（主屏图标生成，可复现）· mobile-check（触屏+桌面回归）· views（39 观景点静帧）·
                        ?light=1 / ?flicker=1 / ?audio=0 页面内探针与开关
    cielo/              天空鲸城（实时 WebGL2 场景，零依赖，同一套引擎思路、美术全重写）
     src/portal.js      **第十五轮：露台画架传送门**（近距+视线判定 / 提示 / 2.4 s 坠入过渡 / ?at=easel 归来落位）
