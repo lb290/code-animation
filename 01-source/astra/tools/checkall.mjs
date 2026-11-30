@@ -12,7 +12,7 @@ const here = path.dirname(url.fileURLToPath(import.meta.url));
 const all = ['station-ring-check', 'station-core-check', 'room-gallery-check', 'room-painter-check',
   'room-tearoom-check', 'room-atelier-check', 'room-study-check', 'promenade-check',
   'room-astral-check', 'room-prism-check', 'room-bloom-check', 'room-aqua-check',
-  'interior-clearance-check', 'space-props-check', 'astra-check'];
+  'interior-clearance-check', 'space-props-check', 'ring-interior-check', 'astra-check'];
 const onlyArg = process.argv.find((a) => a.startsWith('--only='));
 const only = onlyArg ? onlyArg.slice(7).split(',').filter(Boolean) : null;
 const names = all.filter((n) => (!only || only.includes(n)) && fs.existsSync(path.join(here, n + '.mjs')));

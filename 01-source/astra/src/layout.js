@@ -3,6 +3,9 @@
 //
 // 世界坐标：y 向上，环带平面 = XZ，环站中心 = (0,0,0)。
 import { ROOMS, ROOMS_PROM, GAL_VIEWS, PROM_VIEWS, galleryViewWorld, promViewWorld, roomViewWorld } from './interiors-plan.js';
+// Round 21：环带内部 8 个观景点（只追加在末尾，索引 31..38）。
+// 注意 ESM 循环 import：ring-interior-plan 顶层不读 ST，这里在 ST 初始化之后才调用它。
+import { ringViewList } from './ring-interior-plan.js';
 
 export const ST = {
   ringR: 600,          // 环带中心线半径
@@ -63,5 +66,6 @@ for (const R of ROOMS_PROM) {
 }
 
 export const L = {
-  views: [...BASE_VIEWS, ...GALLERY_VIEWS, ...ROOM_VIEWS, ...PROM_VIEWS_W, ...PROM_ROOM_VIEWS, TWIN_VIEW],
+  views: [...BASE_VIEWS, ...GALLERY_VIEWS, ...ROOM_VIEWS, ...PROM_VIEWS_W, ...PROM_ROOM_VIEWS, TWIN_VIEW,
+    ...ringViewList()],
 };

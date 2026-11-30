@@ -1,7 +1,7 @@
 // audio-check.mjs — ASTRA 环境音体检（Round 18）
 //
 // 三段：
-//   A. 纯 node（不需要浏览器）：把 31 个观景点的机位喂给 SoundDirector.classify()，
+//   A. 纯 node（不需要浏览器）：把 39 个观景点的机位喂给 SoundDirector.classify()，
 //      断言"哪个机位该听到哪一区"、权重合法、分区配置齐全。跑这部分只要几百毫秒。
 //   A2. 纯 node（mock AudioContext）：只查低频的"配方"——低频段只许 sine（不许 triangle/square 的
 //      奇次谐波）、低频段不许窄带机械噪声、五层都要挂慢速声像。第十九轮用户反馈"背景音像发动机"，
@@ -49,6 +49,9 @@ const { SoundDirector } = audioMod;
 const VIEWS = layoutMod.L.views;
 
 // 机位 → 应听到的分区（第十五~十七轮定的"地理"，改世界就要改这张表）
+// Round 21：31..38 是环带内部两座站厅（顺序 = ring-interior-plan.js 的 VIEWS / layout.js L.views 末尾）——
+//   31 环厅入口 / 32 主厅中庭 / 33 夹层回廊 / 34 内窗阳台 / 35 环厅全景 → 主厅 ringHall
+//   36 内街入口 / 37 货运月台 / 38 内街市集 → 内街 ringStreet
 const EXPECT = {
   0: 'space', 1: 'space', 2: 'ring', 3: 'dock', 4: 'space', 5: 'dome', 6: 'dome',
   7: 'space', 8: 'space', 9: 'space', 10: 'space',
@@ -57,17 +60,19 @@ const EXPECT = {
   20: 'ring', 21: 'promBridge',
   22: 'astral', 23: 'astral', 24: 'prism', 25: 'prism', 26: 'bloom', 27: 'bloom', 28: 'aqua', 29: 'aqua',
   30: 'space',
+  31: 'ringHall', 32: 'ringHall', 33: 'ringHall', 34: 'ringHall', 35: 'ringHall',
+  36: 'ringStreet', 37: 'ringStreet', 38: 'ringStreet',
 };
 
 const dir = new SoundDirector({ quiet: true });
-ok(VIEWS.length === 31, '观景点 31 个（与 astra-check 一致）', VIEWS.length);
+ok(VIEWS.length === 39, '观景点 39 个（与 astra-check / layout.js L.views 一致）', VIEWS.length);
 
 let zoneBad = [];
 for (let i = 0; i < VIEWS.length; i++) {
   const got = dir.classify(VIEWS[i].pos).zone;
   if (got !== EXPECT[i]) zoneBad.push({ view: i, name: VIEWS[i].name, want: EXPECT[i], got });
 }
-ok(zoneBad.length === 0, '31 个观景点的分区判定与合同一致', zoneBad.slice(0, 6));
+ok(zoneBad.length === 0, VIEWS.length + ' 个观景点的分区判定与合同一致', zoneBad.slice(0, 6));
 
 // 权重合法性：全部 0..1，且"室内"与"室外各层"不会同时很高（进房间后外面的结构声要让位）
 let weightBad = [];
@@ -84,13 +89,39 @@ for (let i = 0; i < VIEWS.length; i++) {
 ok(weightBad.length === 0, '分区权重都在 [0,1] 且室内/室外不打架', weightBad.slice(0, 6));
 
 // 每个分区都要有可演奏的配置（和弦 / 材质 / 偶发点声）
+const ZONES = [...new Set(Object.values(EXPECT))];
 let cfgBad = [];
-for (const z of [...new Set(Object.values(EXPECT))]) {
+for (const z of ZONES) {
   const c = dir._cfgFor(z);
   if (!c || !Array.isArray(c.chord) || c.chord.length < 4) cfgBad.push({ zone: z, why: 'chord' });
   else if (!(c.padCut > 0)) cfgBad.push({ zone: z, why: 'padCut' });
 }
-ok(cfgBad.length === 0, '10 个分区的 pad 和弦/低通都配好了', cfgBad);
+ok(cfgBad.length === 0, ZONES.length + ' 个分区的 pad 和弦/低通都配好了', cfgBad);
+
+// Round 21：环带内部两座站厅（观景点 31..38）的"厅声"契约。几何真值来自 ring-interior-plan（只读）。
+// ① 厅中心（t=0.5 正中 / r=600 径向中线 / y=0 半空）采样必须落到自己那个分区，
+//    且配置与八间房同规格（chord≥4、padCut>0、走 _cfgFor 的 isRoom 分支 = pad 0.05 + 短混响）。
+// ② 门外对接港隧道的中线不能被厅的盒子吞进来（两座厅就贴在隧道两侧侧墙，判据写歪一点
+//    就会把整条隧道判成"在厅里"）——那里应该还是「环带」。
+const planMod = await import(url.pathToFileURL(path.join(here, '../src/ring-interior-plan.js')).href);
+const RP = planMod.RP();
+let hallBad = [];
+for (const h of RP.HALLS) {
+  const mid = dir.classify(planMod.hallPoint(h, 0.5, 600, 0));
+  if (mid.zone !== h.key) hallBad.push({ hall: h.key, at: 'center', want: h.key, got: mid.zone });
+  if (!(mid.weights.interior >= 0.99)) hallBad.push({ hall: h.key, at: 'center', interior: mid.weights.interior });
+  const c = dir._cfgFor(h.key);
+  if (!Array.isArray(c.chord) || c.chord.length < 4) hallBad.push({ hall: h.key, why: 'chord', chord: c.chord });
+  if (!(c.padCut > 0)) hallBad.push({ hall: h.key, why: 'padCut', padCut: c.padCut });
+  if (!c.isRoom) hallBad.push({ hall: h.key, why: 'isRoom' });
+}
+ok(hallBad.length === 0, '环带两座站厅：中心采样落到自己分区（interior=1）、chord≥4 / padCut>0 / isRoom', hallBad);
+
+const tunnel = [Math.cos(RP.DOCK.A) * 600, -14, Math.sin(RP.DOCK.A) * 600];
+const tunnelZone = dir.classify(tunnel);
+ok(tunnelZone.zone !== 'ringHall' && tunnelZone.zone !== 'ringStreet' && tunnelZone.weights.interior < 0.05,
+  '门外对接港隧道中线仍是「' + tunnelZone.zone + '」，厅的盒子没有越界（interior=' + tunnelZone.weights.interior.toFixed(3) + '）',
+  tunnelZone.weights);
 
 // 分区是"连续的"：从观景点 0 一路线性飞到环站中心，中途不该出现 NaN / 分区消失
 let sweepBad = 0;

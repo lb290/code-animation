@@ -4,7 +4,7 @@
 //
 // 换版本时把 VERSION 的日期/版本号改掉：activate 会清掉所有 astra- 前缀的旧缓存。
 // 注意：改完必须重新构建 04-output/ASTRA.html 并推送，Pages 上才看得到新版本。
-const VERSION = 'astra-v18.0-2026-11-29';   // Round 18：声音 + 两处过曝回灌 + PWA
+const VERSION = 'astra-v21.0-2026-12-01';   // Round 21：环带内部两座站厅（主厅 / 内街）+ 环境音两个新分区
 const CORE = [
   './ASTRA.html',
   './astra.webmanifest',

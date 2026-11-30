@@ -203,22 +203,26 @@ export function buildPromenadeShell(b, ctx) {
     b.pop();
   }
 
-  // ---- 吊索：7 组双索吊到环带底面 ---------------------------------------------
+  // ---- 吊索：7 组双索落在桥内沿（z ≈ -8.4 / -6.6），吊到环带底面 -------------
+  // R21：原来一对索站在走道中线（z = -3.3 / +5.1）—— 一根在走道中间、一根贴门口；
+  // 现在整对收到桥内沿，走道 z ∈ [-4, +6] 完全净空。索脚板 / 环带锚固 / 横撑跟着走，
+  // 索脚板外沿收在桥栏（z = bridgeZ0 + 0.4 = -8.6）内侧，不越出桥面轮廓。
+  const HANG_Z = [-8.4, -6.6];
   for (let i = -3; i <= 3; i++) {
     const x = i * 30;
-    for (const sz of [-4.2, 4.2]) {
-      bar3(b, [x, DECK_Y - 1.0, 0.9 + sz], [x, RING_BOTTOM, 0.9 + sz * 0.28], 0.16, 0.16, L.gold, M.gold);
+    for (const hz of HANG_Z) {
+      bar3(b, [x, DECK_Y - 1.0, hz], [x, RING_BOTTOM, hz], 0.16, 0.16, L.gold, M.gold);
     }
-    // 索脚铸件
-    at(x, DECK_Y - 0.4, 0.9);
-    box(b, 2.6, 1.1, 3.2, L.white, M.white, { topCol: L.gold });
+    // 索脚铸件（一块落在桥面上的板，托住两条索）
+    at(x, DECK_Y - 0.4, -7.275);
+    box(b, 2.6, 1.1, 2.55, L.white, M.white, { topCol: L.gold });
     b.pop();
-    // 环带侧锚固
-    at(x, RING_BOTTOM - 0.9, 0.9);
+    // 环带侧锚固（一根横梁把这对索吊在环带底面）
+    at(x, RING_BOTTOM - 0.9, -7.5);
     box(b, 2.2, 1.5, 2.6, L.goldDk, M.goldD, { topCol: L.gold });
     b.pop();
-    // 横撑
-    bar3(b, [x, 26, 0.9 - 4.2], [x, 26, 0.9 + 4.2], 0.2, 0.2, L.goldDk, M.goldD);
+    // 横撑：把两条索在 y=26 处连成一片
+    bar3(b, [x, 26, HANG_Z[0]], [x, 26, HANG_Z[1]], 0.2, 0.2, L.goldDk, M.goldD);
   }
   // 外侧拉索（从屋脊外沿拉回环带下沿）
   for (const cx of [-96, -64, -32, 0, 32, 64, 96]) {
@@ -246,6 +250,20 @@ export function buildPromenadeShell(b, ctx) {
     at(cx, 15.1, PROM.bridgeZ1 - PROM.wallT - 0.24);
     box(b, 8.8, 0.24, 0.14, mulc(L.cyan, 1.15), [0.6, 0.2]);
     b.pop();
+    // R21：名牌原先悬空 → 从牌匾上沿加 2 根 0.18 见方黄铜吊杆吊到檐底，
+    // 再加 2 根斜撑从牌匾上沿撑回门墙（z = 7.9）。全部 z ≤ 7.9，不进房间空腔。
+    {
+      const nameTop = 16.2 + 2.1 / 2;          // 17.25 牌匾上沿
+      const eaveBot = 18.55;                    // 檐底（房间顶板底 / 檐口箱底）
+      const rodZ = PROM.bridgeZ1 - PROM.wallT - 0.16;   // 6.94，与牌匾同面
+      for (const s of [-1, 1]) {
+        const sx = cx + s * 4.0;
+        at(sx, (nameTop - 0.08 + eaveBot + 0.05) / 2, rodZ);
+        box(b, 0.18, eaveBot + 0.05 - (nameTop - 0.08), 0.18, L.gold, M.gold, { topCol: L.gold });
+        b.pop();
+        bar3(b, [sx, nameTop - 0.06, rodZ], [sx, 17.95, PROM.bridgeZ1 - 0.1], 0.18, 0.18, L.goldDk, M.goldD);
+      }
+    }
     // 门两侧壁柱灯
     for (const s of [-1, 1]) {
       at(cx + s * 9.4, 12.2, PROM.bridgeZ1 - PROM.wallT - 0.1);

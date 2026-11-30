@@ -79,6 +79,10 @@ for (const name of ['ROOMS', 'ROOMS_PROM']) {
   const rooms = astraPlan.match(new RegExp('export const ' + name + ' = \\[([\\s\\S]*?)\\n\\];'));
   astraViews += 2 * (rooms ? (rooms[1].match(/key: '/g) || []).length : 0);
 }
+// Round 21 起再追加环带内部的 8 个机位（ring-interior-plan.js 的 VIEWS 表，只追加在末尾）。
+const astraRingPlan = readText('01-source/astra/src/ring-interior-plan.js');
+const ringViewBlock = astraRingPlan.match(/const VIEWS = \[([\s\S]*?)\n  \];/);
+astraViews += ringViewBlock ? (ringViewBlock[1].match(/name: '/g) || []).length : 0;
 
 // ---- 最近日记 -----------------------------------------------------------
 const dailyDir = path.join(root, '05-daily');

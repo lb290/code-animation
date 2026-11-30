@@ -112,24 +112,35 @@ export function buildGalleryShell(b, ctx) {
     b.pop();
   }
 
-  // ---- 吊索：7 根主索吊到环带底面 + 房间外侧斜拉 ----------------------
+  // ---- 吊索：7 组双索落在桥**内沿**（z ≈ -8.30 / -6.6），吊到环带底面 ------
+  // R21：原来 1 根主索站在走道中线（z = 0.6）、两根斜撑横跨走道；现在每处收成一对、
+  // 站在桥内沿，走道中线 z ∈ [-4, +6] 完全净空。索脚铸件 / 环带侧锚固 / 斜撑跟着新 z 走。
+  // 外索收细到 Ø0.52（r 0.26）、中心 z=-8.30 → 索体 z ∈ [-8.56, -8.04]，
+  // 完全在桥栏（面 z = bridgeZ0 + 0.35 = -8.65，栏杆最内沿 -8.57）内侧，留 ≥0.01 m；
+  // 索脚板 z ∈ [-8.60, -8.00] 也收在栏杆最内沿（-8.619，立杆）内侧。
+  const HANGERS = [
+    { cable: -8.3, foot: -8.3, footD: 0.6, rBot: 0.26, rTop: 0.22 },   // 外索（细索，让开桥栏）
+    { cable: -6.6, foot: -6.6, footD: 1.2, rBot: 0.55, rTop: 0.46 },   // 内索（原截面）
+  ];
   for (let i = -3; i <= 3; i++) {
     const x = i * 30;
-    at(x, DECK_Y, 0.6);
-    cylinder(b, 8, 0.55, 0.46, RING_BOTTOM, brass, M.brass, { y0: 0, caps: false });
+    for (const H of HANGERS) {
+      // 主索：桥面 → 环带底面
+      at(x, DECK_Y, H.cable);
+      cylinder(b, 8, H.rBot, H.rTop, RING_BOTTOM, brass, M.brass, { y0: 0, caps: false });
+      b.pop();
+      // 索脚铸件（落在桥面上）
+      at(x, 0.225, H.foot);
+      box(b, 1.3, 0.45, H.footD, brassDark, M.brassD, { topCol: brass });
+      b.pop();
+    }
+    // 环带侧锚固：一根横梁把这对索吊在环带底面（中心 = 两索中点 -7.45，两端各留 0.55）
+    at(x, RING_BOTTOM - 0.55, -7.45);
+    box(b, 2.2, 1.5, 2.8, brassDark, M.brassD, { topCol: brass });
     b.pop();
-    at(x, DECK_Y + 0.2, 0.6);
-    cylinder(b, 10, 1.25, 1.0, 0.8, brassDark, M.brassD, { y0: 0, caps: true });
-    b.pop();
-    at(x, RING_BOTTOM - 1.0, 0.6);
-    cylinder(b, 10, 1.5, 1.9, 1.1, brassDark, M.brassD, { y0: 0, caps: true });
-    b.pop();
-    // 斜撑（把桥面两侧吊在索脚上）
-    // Round 20：改到**桥面以下**。原来从 z = -6.5 / +7.5 的桥面直拉到索脚 y = 7.2，两根杆横跨
-    // 走道、+7.5 那根还正好站在门口 —— 站在廊桥上是两根乱插的斜杆，从房间门里也看得到。
-    // 现在挂到桥底纵梁（y≈-2.4）上，只有索脚根部露一点，走道完全净空。
-    for (const z of [-6.0, 6.0]) {
-      bar3(b, [x, -2.4, z], [x, 0.12, 0.6], 0.2, 0.2, brassDark, M.brassD);
+    // 斜撑：从桥底挂到这对索的索脚上（走道完全净空）
+    for (const H of HANGERS) {
+      bar3(b, [x, -2.4, -4.0], [x, 0.12, H.cable], 0.2, 0.2, brassDark, M.brassD);
     }
   }
   // 外侧斜拉索：从屋顶外沿拉回环带下沿
@@ -186,6 +197,20 @@ export function buildGalleryShell(b, ctx) {
     at(cx, 15.0, GAL.bridgeZ1 - GAL.wallT - 0.25);
     box(b, 10.4, 0.3, 0.16, mulc(C.cyanGlow, 1.2), M.glow);
     b.pop();
+    // R21：名牌原先悬空 → 从牌匾上沿加 2 根 0.18 见方黄铜吊杆吊到檐底，
+    // 再加 2 根斜撑从牌匾上沿撑回门墙（z = 7.9）。全部 z ≤ 7.9，不进房间空腔。
+    {
+      const nameTop = 16.3 + 2.3 / 2;          // 17.45 牌匾上沿
+      const eaveBot = 18.55;                    // 檐口箱底
+      const rodZ = GAL.bridgeZ1 - GAL.wallT - 0.18;   // 6.92，与牌匾同面
+      for (const s of [-1, 1]) {
+        const sx = cx + s * 4.6;
+        at(sx, (nameTop - 0.08 + eaveBot + 0.05) / 2, rodZ);
+        box(b, 0.18, eaveBot + 0.05 - (nameTop - 0.08), 0.18, brass, M.brass, { topCol: brassHi });
+        b.pop();
+        bar3(b, [sx, nameTop - 0.06, rodZ], [sx, 17.95, GAL.bridgeZ1 - 0.1], 0.18, 0.18, brassDark, M.brassD);
+      }
+    }
     // 门口落脚板（桥面 → 房门，找平 0）
     // Round 20：放在**桥面一侧**（z = bridgeZ1 - 1.15）。原来在 z = bridgeZ1 + 0.9，等于铺进
     // 房间地板第一排（室内空腔检出的就是它）；房间自己已有 1.3 m 深的门槛，这里只留桥面这一级。

@@ -2,11 +2,12 @@
 //            第十九轮：低频"去发动机味"（用户戴耳机听过后反馈背景音像发动机在转）
 //
 // 为什么是"声音导演"而不是"一张循环底噪"：
-//   这个世界有太空（虚空 / 星云 / 星座鲸）、环站结构（环带 / 脊柱 / 对接港）、以及十处可进入的
-//   室内（两条长廊 + 八间房）。用一整条音量不变的底噪会把这三种空间压成一种。所以每帧把**相机位置**
-//   翻译成一组区域权重（space / ring / dock / hub / dome / 两条廊桥 / 八间房），权重再去驱动
+//   这个世界有太空（虚空 / 星云 / 星座鲸）、环站结构（环带 / 脊柱 / 对接港）、以及十二处可进入的
+//   室内（两条长廊 + 八间房 + Round 21 环带内部的两座站厅）。用一整条音量不变的底噪会把这几种
+//   空间压成一种。所以每帧把**相机位置**翻译成一组区域权重（space / ring / dock / hub / dome /
+//   两条廊桥 / 八间房 / 环带主厅 / 环带内街），权重再去驱动
 //   固定几层合成器的增益 + 混响干湿 + 偶发点声的调度 —— 飞进穹顶会听到混响突然变长、走进水月宫
-//   会听到水声与水滴、飞在环带外只剩低频 drone 和很远的金属 ping。
+//   会听到水声与水滴、走进环带主厅会听见厅里的暖垫和远处钟声、飞在环带外只剩低频 drone 和很远的金属 ping。
 //
 // 约束（不许破）：
 //   · 零依赖、零音频文件：只用 WebAudio 现场合成；构建后仍不请求任何外部资源。
@@ -28,6 +29,9 @@
 
 import { ALL_ROOMS, roomEntry, gpt, ppt, GAL, PROM } from './interiors-plan.js';
 import { ST } from './layout.js';
+// Round 21：环带内部两座可飞入的站厅（主厅 / 内街）。几何与观景点的唯一真值在
+// ring-interior-plan.js —— 本文件只读 RP() / hallLocal()，不复制一套尺寸。
+import { RP, hallLocal } from './ring-interior-plan.js';
 
 const midiToHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -76,6 +80,23 @@ const ROOMS = ALL_ROOMS.map((raw) => {
   };
 });
 
+// 环带内部的两座站厅（Round 21）：主厅 ringHall（对接港 +X 侧）/ 内街 ringStreet（−X 侧）。
+// 它们不是"房间"，是环带管壁里挖出来的大盒子（约 118 m 环向 × 80 m 径向 × 45 m 高），
+// 判定用 hallLocal() 给的 [dArc, r, y]（dArc = 相对厅中线的环向弧长，单位 m），
+// 再做和八间房同款的盒子 SDF（盒内 1、盒外 12 m 衰减到 0）。
+// 注意：厅在整个环带外壳（r = R_OUT = 646）以内，所以 r 超出壳面就不再算"在厅里"——
+// 否则掠过环带外表面时会听到厅里的声音（SDF 在 rOut 一侧的 12 m 余量正好落在壳体外面）。
+const RING_OUTER = ST.ringR + ST.ringW / 2;
+const HALLS = (() => {
+  const rp = RP();
+  const H = rp.HALL;
+  return {
+    rIn: H.rIn, rOut: H.rOut, y0: H.yFloor, y1: H.yCeil,
+    // hallLocal() 只要 aMid / halfArc；key 就是分区名（= ROOM_SOUND 的键）
+    list: rp.HALLS.map((h) => ({ key: h.key, name: h.name, aMid: h.aMid, halfArc: h.halfArc })),
+  };
+})();
+
 // 世界点 → 房间局部坐标（正交基的转置 = 逆旋转）
 function roomLocal(r, p) {
   const dx = p[0] - r.origin[0], dy = p[1] - r.origin[1], dz = p[2] - r.origin[2];
@@ -96,6 +117,13 @@ const ROOM_SOUND = {
   prism: { chord: [48, 55, 60, 64], padCut: 1300, tex: [500, 0.7, 1.0], shots: [['wave', 10, 24], ['drip', 5, 13]] },
   bloom: { chord: [55, 59, 62, 67], padCut: 1800, tex: [2600, 1.6, 0.95], shots: [['bird', 5, 14], ['drip', 12, 30]] },
   aqua: { chord: [50, 54, 57, 62], padCut: 1000, tex: [420, 0.6, 1.1], shots: [['drip', 2.5, 7], ['splash', 9, 22]] },
+  // Round 21：环带内部两座站厅。和八间房同一规格（_cfgFor 的 isRoom 分支：pad 0.05 + 短混响）。
+  // 主厅是"大空间的暖垫"：F 大调加九（F/A/C/G），低通 1150 Hz 偏暖，材质噪声走中频人声带，
+  // 偶发一声很远的钟。低频层一律不动（A2 的"去发动机味"断言盯着 0.5–500 Hz 的波形与 Q）。
+  ringHall: { chord: [53, 57, 60, 67], padCut: 1150, tex: [1400, 1.1, 0.85], shots: [['chime', 13, 32]] },
+  // 内街是货运内街：pad 更低更暗（F2/C3/F3/C4，低通 700 Hz），但仍然是 sine 垫；
+  // 材质噪声取**宽**一点的低频带（Q1.0 ≤ 1.5，不做窄带机械噪声），偶发起重机的金属闷响。
+  ringStreet: { chord: [41, 48, 53, 60], padCut: 700, tex: [260, 1.0, 0.9], shots: [['clank', 14, 34]] },
 };
 
 // 房间之外的区域：pad 只给穹顶/廊桥（太空里要的是 drone 不是和弦）
@@ -274,6 +302,25 @@ export class SoundDirector {
       if (dOut < best) { best = dOut; key = r.key; }
     }
     let interior = falloff(best, 0, 12), roomKey = key;
+
+    // 环带内部的两座站厅（Round 21）：同一套盒子 SDF，只是盒子在环向。
+    // hallLocal() → [dArc, r, y]；dOut 是到盒子的距离（盒内 0），盒外 12 m 衰减到 0。
+    // 和八间房取 larger，roomKey 跟着走 —— 进了厅就是"在室内"，外面的环带/港口/廊桥声
+    // 由下面 ex = 1 - interior 让位（和进房间一个规矩）。
+    let hallW = 0, hallKey = null;
+    for (const h of HALLS.list) {
+      const [dArc, r, y] = hallLocal(h, p);
+      const dOut = Math.hypot(
+        Math.max(Math.abs(dArc) - h.halfArc, 0),
+        Math.max(r - HALLS.rOut, HALLS.y0 - y, y - HALLS.y1, 0),
+        Math.max(HALLS.rIn - r, 0),
+      );
+      // 厅在环带壳体以内：r 越过外表面（646）后的 1.2 m 内淡出到 0
+      const v = falloff(dOut, 0, 12) * falloff(r, RING_OUTER, RING_OUTER + 1.2);
+      if (v > hallW) { hallW = v; hallKey = h.key; }
+    }
+    if (hallW > interior) { interior = hallW; roomKey = hallKey; }
+
     // 穹顶：球心 112 m 内为 1
     const dome = falloff(dist3(p, DOME_C), DOME_R - 20, DOME_R + 20);
     if (dome > interior) { interior = dome; roomKey = 'dome'; }

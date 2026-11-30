@@ -30,6 +30,9 @@ import {
 } from './engine.js';
 import { ST } from './layout.js';
 import { C } from './palette.js';
+// Round 21：环带内部的两座站厅在隧道侧墙上开了真门洞；门洞尺寸的唯一真值在
+// ring-interior-plan.js（与 ring-interior.js、ring-interior-check 共读）。
+import { RP as ringInteriorPlan } from './ring-interior-plan.js';
 
 const SEED = 0x57A11001;
 const PI = Math.PI;
@@ -584,11 +587,21 @@ function buildDockFrame(b) {
 function buildDockTunnel(b, rnd) {
   const HW = PORT_HW, HH = PORT_HH;
   // ---- the two cut faces of the shell (the jamb walls of the tunnel)
+  // Round 21：每块切面正中偏外开一个 12 m × 10 m 的真门洞（下沿 = 隧道装卸月台顶面），
+  // 通到环带内部的主厅 / 内街。门洞尺寸读 ring-interior-plan（单一真值）。
+  const R21 = ringInteriorPlan();
+  const DOOR = { r0: R21.HALL.doorR0, r1: R21.HALL.doorR1, y0: R21.HALL.doorY0, y1: R21.HALL.doorY1 };
   for (const A of [A0, A1]) {
     const N = A === A0 ? TG(A0) : mulc(TG(A1), -1);
-    const p00 = P(A, I_EAVE, -HALF_H), p10 = P(A, R_OUT, -HALF_H);
-    const p11 = P(A, R_OUT, HALF_H), p01 = P(A, I_EAVE, HALF_H);
-    b.quad(p00, p10, p11, p01, CL.steel, M.panel, N);
+    // 切面墙 = 一整块径向平面（r: I_EAVE..R_OUT, y: −HALF_H..HALF_H），门洞处留空
+    const q = (ra, rb, ya, yb) => {
+      if (rb - ra < 1e-4 || yb - ya < 1e-4) return;
+      b.quad(P(A, ra, ya), P(A, rb, ya), P(A, rb, yb), P(A, ra, yb), CL.steel, M.panel, N);
+    };
+    q(I_EAVE, R_OUT, -HALF_H, DOOR.y0);
+    q(I_EAVE, R_OUT, DOOR.y1, HALF_H);
+    q(I_EAVE, DOOR.r0, DOOR.y0, DOOR.y1);
+    q(DOOR.r1, R_OUT, DOOR.y0, DOOR.y1);
     // structural ribs on the jamb wall
     for (let k = 0; k < 5; k++) {
       const yy = -HALF_H + 4 + k * 15;
