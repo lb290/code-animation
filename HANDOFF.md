@@ -37,7 +37,7 @@
   1,782,608 verts**（+31,938 = ringInterior 31,682 + A2/A3 244 + 门洞 12）；观景点 **39**；体检 **15 → 16 项**。
 - **已发布（2026-12-01 00:57 核对）**：`git push` 后 Pages `status = built`（build commit = HEAD `8d349c0`）；
   线上 <https://lb290.github.io/code-animation/04-output/ASTRA.html> **Content-Length 588,975 B = 本地成品**
-  （645,078? 不——世界 643,078 tri；gzip 191,596）。
+  （世界静态 643,078 tri / gzip 191,596 B）。
 - **验收（全部真跑、串行）**：`checkall` **16/16**、`interior-clearance-check` **24/24**、
   `audio-check` **36/36**、`pwa-check` **65/65**、`room-lum-check` **4/4**、`mobile-check` **20/20**；
   `views.mjs` 出 **39 张终版静帧**（`04-output/_r21/astra-v00..v38.png`，逐张读图核对：环带内部无穿插、
