@@ -11,13 +11,22 @@
 //   · prom     星海长廊（Round 17）：方位 205°，白铜+水晶，窗外是银河带与玫瑰星云。
 //   两者都避开 270° 对接港与底部散热鳍（85/154/222/300/344°），彼此相距 45°（约 500 m）。
 //
-// 每个 venue 的局部坐标系（V 系）：原点 = P(az, r, y)；+X 沿环带切向（桥的方向），
-// +Y = 世界 +Y，+Z = 径向朝外。V 系是右手系（-U × Y = V）。
-// 每间房在 V 系里是一块 (cx ± W/2, 0..H, bridgeZ1..bridgeZ1+D) 的盒子：
-//   z = 0     房门墙（贴着桥的外沿，桥面在 z<0）
-//   z = D     大窗墙（朝外，望巨行星 / 星云）
-// 房间模块在**自己的局部坐标系**里建模：x ∈ [-W/2, W/2]，y ∈ [0, H]，z ∈ [0, D]；
-// 不要自己做世界变换，world.js 用 roomFrame()/promFrame() 统一摆放。
+// 每个 venue 有两套局部坐标系（Round 20 明确分开，混用就是那个"斜撑插进房间"的 bug）：
+//
+//   ① 外壳系（S 系，= 下面说的 V 系）：原点 = P(az, r, y)；+X 沿环带切向（桥的方向），
+//      +Y = 世界 +Y，+Z = 径向朝外。V 系是右手系（-U × Y = V）。
+//      桥面 z ∈ [bridgeZ0, bridgeZ1]，**房门墙正好在 z = bridgeZ1**。
+//      外壳模块（room-gallery.js / promenade.js）在 S 系里建模，world.js 用
+//      galleryFrame() / promShellFrame() 摆放 —— 变换里**不含** bridgeZ1 偏移。
+//
+//   ② 房间系（R 系）：S 系沿 +Z 平移 bridgeZ1 → z = 0 就是房门墙。
+//      每间房在 R 系里是一块 (cx ± W/2, 0..H, 0..D) 的盒子：
+//        z = 0  房门墙（贴着桥的外沿，桥面在 z<0）
+//        z = D  大窗墙（朝外，望巨行星 / 星云）
+//      房间模块（room-shell.js / room-*.js）在 R 系里建模，world.js 用
+//      roomFrame(cx) / promFrame(cx) 摆放 —— 变换里**含** bridgeZ1 偏移。
+//
+// 体检：tools/interior-clearance-check.mjs（外壳三角不得进入室内空腔 + 桥面外沿必须与房门墙重合）。
 //
 // ---------------------------------------------------------------- 房间预算
 // 每间：三角 14000..42000（软上限 52k，与 astra-check 一致）；点光 ≤6（range ≤ 60、int ≤ 6）；
@@ -67,38 +76,54 @@ export const PROM = makeVenue({
 export const VENUES = { gallery: GAL, prom: PROM };
 
 // ---------------------------------------------------------------- V 系 → 世界
-function venueFrame(v, cx) {
+// ⚠ Round 20 修：这里曾有 **两套坐标系混用** 的 bug（外壳被整体沿 +Z 推了 bridgeZ1=8 m）。
+//   外壳（room-gallery.js / promenade.js）的坐标**本来就是 V 系**：桥面 z ∈ [bridgeZ0, bridgeZ1]、
+//   房门墙 z = bridgeZ1 —— 所以外壳的变换**不带** bridgeZ1 偏移；
+//   房间模块（room-*.js / room-shell.js）的坐标是**房间系**：z = 0 是房门墙、z = D 是大窗墙 ——
+//   所以房间的变换**带** bridgeZ1 偏移。两者混用会让外壳的斜撑/台阶/屋顶/名牌整体插进室内 8 m。
+//   见 STATUS.md「Round 20」与 tools/room-gallery-check.mjs / promenade-check.mjs 的
+//   「外壳不侵入室内空腔」断言（world 空间三角-包围盒相交，必须 0）。
+// 外壳系（S 系）：原点 = P(az, r, y)，+X 沿桥、+Y 上、+Z 径向朝外。
+function shellFrame(v, cx) {
   const m = m4.identity();
   m[0] = v.xAxis[0]; m[1] = 0; m[2] = v.xAxis[2];
   m[4] = 0; m[5] = 1; m[6] = 0;
   m[8] = v.zAxis[0]; m[9] = 0; m[10] = v.zAxis[2];
-  m[12] = v.origin[0] + v.xAxis[0] * cx + v.zAxis[0] * v.bridgeZ1;
+  m[12] = v.origin[0] + v.xAxis[0] * cx;
   m[13] = v.origin[1];
-  m[14] = v.origin[2] + v.xAxis[2] * cx + v.zAxis[2] * v.bridgeZ1;
+  m[14] = v.origin[2] + v.xAxis[2] * cx;
+  return m;
+}
+// 房间系（R 系）：外壳系再沿 +Z（径向朝外）平移 bridgeZ1。
+function roomVenueFrame(v, cx) {
+  const m = shellFrame(v, cx);
+  m[12] += v.zAxis[0] * v.bridgeZ1;
+  m[14] += v.zAxis[2] * v.bridgeZ1;
   return m;
 }
 function venueToWorld(v, cx, p) {
-  const m = venueFrame(v, cx);
+  const m = roomVenueFrame(v, cx);
   return [
     m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12],
     m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13],
     m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14],
   ];
 }
-// V 系插值：p = (u 沿桥, y, v 径向)
+// V 系插值：p = (u 沿桥, y, v 径向)。V 系 = 外壳系 = 世界（只是换了基底）。
 function venuePoint(v, u, y, vv) {
   return [v.origin[0] + v.xAxis[0] * u + v.zAxis[0] * vv, y, v.origin[2] + v.xAxis[2] * u + v.zAxis[2] * vv];
 }
 
 // 旧名（Round 16 的模块/体检/机位都在用）：gpt/galleryFrame/roomFrame/roomToWorld = gallery venue。
 export const gpt = (u, y, vv) => venuePoint(GAL, u, y, vv);
-export function galleryFrame() { return venueFrame(GAL, 0); }
-export function roomFrame(cx) { return venueFrame(GAL, cx); }
+export function galleryFrame() { return shellFrame(GAL, 0); }        // 外壳 → 世界（V 系，无偏移）
+export function roomFrame(cx) { return roomVenueFrame(GAL, cx); }    // 房间 → 世界（房间系，+bridgeZ1）
 export function roomToWorld(cx, p) { return venueToWorld(GAL, cx, p); }
 
 // Round 17：星海长廊的同一套
 export const ppt = (u, y, vv) => venuePoint(PROM, u, y, vv);
-export function promFrame(cx) { return venueFrame(PROM, cx); }
+export function promShellFrame() { return shellFrame(PROM, 0); }     // 外壳 → 世界
+export function promFrame(cx) { return roomVenueFrame(PROM, cx); }   // 房间 → 世界
 export function promToWorld(cx, p) { return venueToWorld(PROM, cx, p); }
 
 // ---------------------------------------------------------------- 八间房

@@ -7,7 +7,7 @@
 // 所有面都显式给法线（引擎不开背面剔除，显式法线才保证朝向正确）。
 //
 // 用法：buildRoomShell(b, ctx, R, S) 然后用下面的常量在局部坐标里摆陈设。
-import { box, cylinder, m4, mulc, mixc, rgb, TAU } from './engine.js';
+import { box, m4, mulc, mixc, rgb } from './engine.js';
 import { C } from './palette.js';
 
 const ZP = [0, 0, 1], ZN = [0, 0, -1], XP = [1, 0, 0], XN = [-1, 0, 0], YP = [0, 1, 0];
@@ -223,8 +223,10 @@ export function buildRoomShell(b, ctx, R, S = {}) {
   b.pop();
   // 窗楣外侧暖光带（从长廊外面看，四间房的窗是一片发亮的灯笼面）
   // Round 17：允许房间用 S.winBandCol 换色（星海长廊四间房用冷白/青，画廊四间房不传=原暖金，零变化）
-  at(b, 0, S.winSpring ?? 12.5 + 3.5 + 0.75, D + T + 1.15);
-  box(b, (S.winW ?? 30) - 1.8, 0.3, 0.3, S.winBandCol || mulc(C.warmGlow, 1.2), [0.88, 0.2]);
+  // Round 20 顺手修：原来是 S.winSpring ?? (12.5 + 3.5 + 0.75) —— ?? 的右结合让"自定义 spring"
+  // 会把光带直接放到拱脚高度。改成和窗洞同一组参数相加（未自定义时数值完全不变：16.75）。
+  at(b, 0, (S.winSpring ?? winO.spring) + (S.winRise ?? winO.rise) + 0.75, D + T + 1.15);
+  box(b, winO.w - 1.8, 0.3, 0.3, S.winBandCol || mulc(C.warmGlow, 1.2), [0.88, 0.2]);
   b.pop();
   at(b, 0, -0.9, -T - 0.35);
   box(b, W + 3.2, 1.5, 1.4, S.plinthCol || mulc(wallOut, 0.92), S.plinthMat || wallOutMat);

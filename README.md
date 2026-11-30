@@ -20,6 +20,11 @@
 > 第十九轮（2026-11-29 下午）按用户听感把背景音里的「**发动机味**」拆掉：低频全部换成纯正弦 +
 > 20–50 s 的慢呼吸 + 声道慢漂移（原来那层是 27.5/41.2/55 Hz 打拍 + triangle 奇次谐波 + 140 Hz 窄带噪声），
 > 并给 `audio-check` 加了 4 条「不许再改回去」的配方断言。
+> 第二十轮（2026-11-30）按用户报的「**八个房间的连接杆支撑插进室内**」修掉一个从第十六轮就存在的坐标系 bug：
+> 画廊/长廊外壳用的 frame 多算了一次 `bridgeZ1 = 8 m` 径向偏移，整条廊桥的斜撑、门口台阶、屋顶、名牌、星门
+> 因此沿径向错位 8 m、斜撑真的伸进了房间；现在外壳系（桥面 z∈[bridgeZ0,bridgeZ1]，房门墙 = bridgeZ1）与
+> 房间系（z=0 是门墙）分开，并新增第 15 项体检 `interior-clearance-check`（外壳三角不得进入室内空腔 +
+> 桥面外沿必须与房门墙重合）钉住它。
 
 ## 在线体验（GitHub Pages）
 
@@ -119,8 +124,9 @@ CIELO 支持触屏：左半屏按住拖动 = 摇杆飞行，右半屏拖动 = �
     src/audio.js          **第十八轮：程序化环境音**（10 个分区 / 5 层合成器 / 2 条卷积混响 / 每区偶发点声；零音频文件）
                           第十九轮：低频去机械味（全 sine + 20–50 s 慢呼吸 + 慢速声像漂移；不再有 triangle/窄带/打拍）
     src/pwa.js            **第十八轮：PWA 装配**（只在 http(s) 注入 manifest + 注册 service worker）
-    tools/             checkall（14 项）· astra-check（世界体检）· station-ring/core / space-props-check（模块体检）·
+    tools/             checkall（15 项）· astra-check（世界体检）· station-ring/core / space-props-check（模块体检）·
                        room-gallery-check / promenade-check（两条长廊的集成体检：门洞/窗洞射线+槽位+确定性）·
+                       **interior-clearance-check（第二十轮：外壳三角 vs 室内空腔 SAT + 桥面外沿=房门墙契约）**·
                        room-{painter,tearoom,atelier,study,astral,prism,bloom,aqua}-check（每间房）·
                        **audio-check（34 条声音体检，含 4 条「低频配方」断言）· pwa-check（65 条 PWA 体检）· room-lum-check（四机位亮度回归）**·
                        gen-astra-icons（主屏图标生成，可复现）· mobile-check（触屏+桌面回归）· views（31 观景点静帧）·

@@ -1,14 +1,14 @@
 // room-gallery.js — 悬灯画廊的"房子"本身：廊桥、吊索、四间房之间的立面、屋顶、
 // 中央塔、名牌、廊灯。四间房的室内由 room-<key>.js 各自建。
 //
-// 全部建在画廊局部坐标系（G 系，y=0 就是世界 y = GAL.y = -86）：
-//   x = 沿桥（切向），y = 上，z = 径向外（朝巨行星，房间门墙在 z=GAL.bridgeZ1=8）
-//   y = 49 ⇔ 世界 -37 = 环带底面（吊索的锚固高度）
-import { box, cylinder, sphere, lathe, bar3, railing, roofGable, tubePath, m4, mulc, mixc, rgb, TAU } from './engine.js';
+// 全部建在画廊**外壳系**（S 系，见 interiors-plan.js）：world.js 用 galleryFrame() 摆放，
+// 变换里不含 bridgeZ1 偏移 —— 所以下面 z 直接就是「离 venue 锚点的径向距离」，
+// 桥面 = [bridgeZ0, bridgeZ1]，房门墙 = bridgeZ1 = 8（房间自己用 roomFrame()，z=0 才是门墙）。
+//   x = 沿桥（切向），y = 上，z = 径向外（朝巨行星）；y = 49 ⇔ 世界 -37 = 环带底面（吊索锚固高度）
+import { box, cylinder, sphere, lathe, bar3, railing, roofGable, tubePath, m4, mulc } from './engine.js';
 import { C } from './palette.js';
 import { GAL, ROOMS, gpt } from './interiors-plan.js';
 
-const GY = (y) => y; // 局部 y
 const DECK_Y = 0;
 const RING_BOTTOM = 49;     // 局部 y：环带底面
 const ROOF_Y = GAL.roomH + 1.0;
@@ -125,8 +125,11 @@ export function buildGalleryShell(b, ctx) {
     cylinder(b, 10, 1.5, 1.9, 1.1, brassDark, M.brassD, { y0: 0, caps: true });
     b.pop();
     // 斜撑（把桥面两侧吊在索脚上）
-    for (const z of [-6.5, 7.5]) {
-      bar3(b, [x, 0.1, z], [x, 7.2, 0.6], 0.22, 0.22, brassDark, M.brassD);
+    // Round 20：改到**桥面以下**。原来从 z = -6.5 / +7.5 的桥面直拉到索脚 y = 7.2，两根杆横跨
+    // 走道、+7.5 那根还正好站在门口 —— 站在廊桥上是两根乱插的斜杆，从房间门里也看得到。
+    // 现在挂到桥底纵梁（y≈-2.4）上，只有索脚根部露一点，走道完全净空。
+    for (const z of [-6.0, 6.0]) {
+      bar3(b, [x, -2.4, z], [x, 0.12, 0.6], 0.2, 0.2, brassDark, M.brassD);
     }
   }
   // 外侧斜拉索：从屋顶外沿拉回环带下沿
@@ -183,9 +186,11 @@ export function buildGalleryShell(b, ctx) {
     at(cx, 15.0, GAL.bridgeZ1 - GAL.wallT - 0.25);
     box(b, 10.4, 0.3, 0.16, mulc(C.cyanGlow, 1.2), M.glow);
     b.pop();
-    // 门口两级台阶（从桥面到房间地面，找平 0）
-    at(cx, -0.1, GAL.bridgeZ1 + 0.9);
-    box(b, 14.2, 0.24, 1.6, brassDark, M.brassD);
+    // 门口落脚板（桥面 → 房门，找平 0）
+    // Round 20：放在**桥面一侧**（z = bridgeZ1 - 1.15）。原来在 z = bridgeZ1 + 0.9，等于铺进
+    // 房间地板第一排（室内空腔检出的就是它）；房间自己已有 1.3 m 深的门槛，这里只留桥面这一级。
+    at(cx, -0.11, GAL.bridgeZ1 - 1.15);
+    box(b, 14.2, 0.22, 0.9, brassDark, M.brassD);
     b.pop();
   }
 
@@ -208,8 +213,9 @@ export function buildGalleryShell(b, ctx) {
     at(gx, 19.4, 30.4);
     box(b, gapW + 2.0, 0.8, 2.4, brass, M.brass, { topCol: brassHi });
     b.pop();
+    // Round 20：勒脚 18 → 17 m（原来两端各插进邻室内 0.1 m）
     at(gx, -0.4, 30.4);
-    box(b, gapW + 2.0, 1.2, 2.2, mulc(C.ivoryShade, 0.8), M.hull);
+    box(b, gapW + 1.0, 1.2, 2.2, mulc(C.ivoryShade, 0.8), M.hull);
     b.pop();
   }
 

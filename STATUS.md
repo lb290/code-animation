@@ -37,7 +37,7 @@
 | 入口 | 地址 | 说明 |
 |---|---|---|
 | 天空鲸城 CIELO | <https://lb290.github.io/code-animation/04-output/CIELO.html> | 主成品（1,061.4 KB / 2,163,136 tri / 84 观景 / 32 页抄本） |
-| **星鲸环 ASTRA** | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | 画中太空世界（549.7 KB / 611,140 tri / **31 观景，含两条长廊八间房** / **有声**（第十九轮低频调过） / 可装主屏离线玩） |
+| **星鲸环 ASTRA** | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | 画中太空世界（549.8 KB / 611,140 tri / **31 观景，含两条长廊八间房** / **有声**（第十九轮低频调过） / 可装主屏离线玩 / 第二十轮修掉「支撑插进室内」） |
 | 天空之城 · 灯祭 CELESTIA | <https://lb290.github.io/code-animation/04-output/CELESTIA.html> | 夜景浮岛灯市 |
 | 首页（全部入口） | <https://lb290.github.io/code-animation/> | 三件作品索引 |
 | 成片与图集 | <https://github.com/lb290/code-animation/releases> | 《天空巡礼》、AETHER 1080p |
@@ -46,33 +46,39 @@
 > → 点击 → 2.4 s 坠入画中 → ASTRA；在 ASTRA 里按 `R` 或点左下「回到画中」→ 回到画架前（`?at=easel`）。
 > 也可以直接打开上面的 ASTRA 链接。
 
-## 2. 本轮（Round 19 · 2026-11-29 下午）：把星鲸环背景音里的「发动机」拆掉
+## 2. 本轮（Round 20 · 2026-11-30 夜）：修掉「连接杆支撑插进八个房间」的坐标系 bug
 
-**用户委托**：「**星鲸环的背景音有种发动机的声音，不好听，你改改，然后提交推送代码。**」
+**用户委托**：「**检查星鲸环，有没有bug，有哪些需要改进的地方，你来检查解决。我发现的问题是 先后创建的八个房间，
+连接杆支撑侵入到了房间里面，看起来不美观。**」
 
-**没有新施工合同**：只动 `01-source/astra/src/audio.js` 与 `tools/audio-check.mjs`，几何 / 光照 / UI / PWA 零改动。
+**没有新施工合同**：只动 `astra/src`（interiors-plan / world / room-gallery / promenade / room-shell）+ 一条新体检。
+几何面数不变、观景点不变、声音不变。
 
 | # | 项目 | 状态 |
 |---|---|---|
-| 1 | **根因（是低频的配方，不是音量）**：27.5/41.2/55 Hz 三正弦差 13.8 Hz 打拍（粗糙度）；drone 与 hum 用 `triangle` 叠出 165/275/330 Hz 奇次谐波；hum 还叠了 140 Hz Q3.2 窄带噪声；所有层钉在正中、幅度恒定 | ✅ |
-| 2 | **修法**：低频全改 `sine`（次低频 27.5+55 八度；drone 55/82.41/110/164.81；hum 49/98 + 210 Hz Q0.45 宽噪声带）；每个音 20–50 s 独立慢呼吸 + 极慢失谐漂移；新增 `route()` 给五层各挂 0.007–0.023 Hz 慢速声像漂移；`_clank` 方波改正弦；L 表微调（sub 补回体感、air +0.006） | ✅ |
-| 3 | **防复发体检（A2 段，纯 node、不用浏览器）**：低频 0.5–500 Hz 只许 sine / <300 Hz 的 bandpass Q ≤ 1.5 / 五层都要有 StereoPanner；`audio-check` **30 → 34 条** | ✅ |
-| 4 | 单文件 **562,270 → 562,936 B（549.7 KB）/ gzip 183,256 B**（+666 B 全是音频代码）；世界静态 **611,140 tri**（几何零改动；顺带修正第十八轮文档把 611,140 写成了 611,132）；观景点仍 31 | ✅ |
-| 5 | 仪器对照：太空频谱质心 **105 → 75 Hz**（谐波没了更「空」）、穹顶 121 Hz / 水月宫 164 Hz；稳态电平 穹顶 ≈ **-28 dBFS** / 太空 ≈ **-30 dBFS**，与第十八轮同档（**没变轻**） | ✅ |
-| 6 | 验收（全部真跑）：`audio-check` **34/34**、`checkall` **14/14**、`room-lum-check` **4/4**、`pwa-check` **65/65**、`mobile-check` **20/20**、CIELO `checkall` **31/31**（零改动复跑） | ✅ |
-| 7 | HANDOFF / 日记 / README / 本页 | ✅ |
-| 8 | 提交推送 + Pages 核对 | ✅ 已推 `94a1c51`；Pages `built`；线上 `ASTRA.html` = **562,936 B** = 本地成品（旧次低频的 41.2 Hz 已不在页面里） |
+| 1 | **根因**：`venueFrame()` 给外壳和房间共用了一次 `+V·bridgeZ1（8 m）` 偏移。房间系需要（z=0 是门墙），**外壳系不需要**（桥面 z∈[bridgeZ0,bridgeZ1]、房门墙 z=bridgeZ1）→ 整条廊桥径向错位 8 m，门口斜撑真的落进室内空中；四轮体检全在房间局部坐标里做，所以没抓到 | ✅ |
+| 2 | **修法**：拆 `shellFrame()`（无偏移 → `galleryFrame()` / 新 `promShellFrame()`）与 `roomVenueFrame()`（+bridgeZ1 → `roomFrame(cx)` / `promFrame(cx)`）；`world.js`/`astra-check`/`promenade-check` 外壳改用 shell frame | ✅ |
+| 3 | **残留侵入清掉**：画廊门口落脚板（原来铺进室内第一排地板）、两条长廊「房间之间立面」勒脚 18→17 m（两端各插 0.1–0.2 m）、星海长廊尽头「星门」（x/z 超出桥面，伸进最后一间房） | ✅ |
+| 4 | **走道清理**：画廊桥面斜撑从走道移到桥底纵梁（原来一对杆横跨走道、其中一根站在门口） | ✅ |
+| 5 | **新体检第 15 项 `interior-clearance-check`（24 断言）**：外壳三角换算回房间局部坐标做 SAT（8×0 命中）+「桥面外沿 = 房门墙」< 1 mm + 门口 3 m 有桥面；用旧 frame 复跑 = 每间 123 命中（防复发） | ✅ |
+| 6 | 顺手：`room-shell` 的 `??` 右结合潜伏 bug（`S.winSpring ?? 12.5+3.5+0.75`）；三处未用 import/常量；`room-lum-check` 重新基线（外壳对齐后 view26 −0.004） | ✅ |
+| 7 | 数字：`ASTRA.html` 562,936 → **563,042 B（549.8 KB）/ gzip 183,279**；世界静态仍 **611,140 tri**；观景点 31；`checkall` **14 → 15 项** | ✅ |
+| 8 | 验收（全部真跑、串行）：`checkall` **15/15**、`audio-check` **34/34**、`pwa-check` **65/65**、`room-lum-check` **4/4**、`mobile-check` **20/20** | ✅ |
+| 9 | HANDOFF / 日记 / README / 本页 + 提交推送 + Pages 核对 | ✅ |
 
-> **沙箱提醒**：本会话前半段还是 workspace-write（node 起不了 Chrome，「CDP did not come up」），只能跑
-> `audio-check --no-chrome` 的 9 条；用户把审批策略改成 danger-full-access 后 B 段才真跑通。下次先看档位再决定用哪套验收。
+> **契约（以后改外壳/房间必须守）**：外壳模块只在**外壳系**里建模（z 直接是径向距离，门墙 = bridgeZ1），
+> 用 `galleryFrame()` / `promShellFrame()` 摆放；房间模块只在**房间系**里建模（z=0 是门墙），
+> 用 `roomFrame(cx)` / `promFrame(cx)` 摆放。混用 = `interior-clearance-check` 红。
 
 ## 3. 下一步（≤5 条，按优先级）
 
-1. ~~发布核对~~（**本轮已完成**：`94a1c51` 已推、Pages `built`、线上 = 562,936 B = 本地成品）。下轮发布照旧：
-   `git push` → `gh api repos/lb290/code-animation/pages` 的 `status` 必须是 `built`，再核对线上字节数（第十四轮踩过"push 成功但 Pages errored"）。
-2. **再听一轮**：这轮只拆了「发动机」；下次戴耳机复听三处 —— 太空 view1 / 穹顶中庭 view5 / 水月宫 view28，
-   确认"太空够空、室内不吵、切区不突兀"。要调只动 `audio.js` 的 `LEVEL` / L 表 / 慢呼吸参数，**不要动 bloom/曝光**。
-3. **31 张终版静帧**：图集还没重出（第十八轮只重拍了过曝两间）；要出图集时用 `node tools/views.mjs`。
+1. **发布核对**：`git push` → `gh api repos/lb290/code-animation/pages` 的 `status` 必须是 `built`，
+   再核对线上字节数 = 本地成品（第五轮起的老规矩；第十四轮踩过"push 成功但 Pages errored"）。
+2. **31 张终版静帧 / 图集要重拍**：第二十轮把外壳整块挪了 8 m（屋顶、廊桥、名牌位置都变了），
+   `04-output/cielo/…` 之外的旧图（`_r17`、`_r18`）只能当"修之前"的对照，不能当成品。
+   出图：`node tools/views.mjs ../../04-output/_r21/astra`（31 张）。
+3. **再听一轮**（第十九轮的尾巴）：太空 view1 / 穹顶 view5 / 水月宫 view28 戴耳机复听；要调只动
+   `audio.js` 的 `LEVEL` / L 表 / 慢呼吸，**不要动 bloom/曝光**。
 4. **产品改进 C「游客护照」**：CIELO 32 页 + ASTRA **31 景**，集齐出「通关证书」，复用明信片出片管线
    （见 [03-notes/cielo-product-ideas.md](03-notes/cielo-product-ideas.md)）。
 5. **ASTRA 加机位/内容**：观景点 31 是"只追加"的；再要新室内就照第十七轮做法（两条长廊都还有空位），
@@ -90,7 +96,8 @@
 - **内存预算**：世界几何必须走 `B({chunked:true})` + `world.meshes` 分批流式上传；动 `geo.js/gl.js` 必须跑
   `node tools/geo-acc-check.mjs`（两个世界共用这两个文件，改完两边都要复跑）。
 - **验收四件套**：CIELO `checkall`(31/31) + `mobile-check` + `mem-check` + 旧/新截图零回归；
-  ASTRA `checkall`(**14/14**：ring/core/gallery/painter/tearoom/atelier/study/**promenade/astral/prism/bloom/aqua**/props/世界)
+  ASTRA `checkall`(**15/15**：ring/core/gallery/painter/tearoom/atelier/study/**promenade/astral/prism/bloom/aqua**/
+  **interior-clearance（外壳不侵入室内 + 桥面=门墙契约）**/props/世界)
   + **`audio-check`(34/34；A 分区 + A2 低频配方 + B 真实 AudioContext)** + **`pwa-check`(65/65)** +
   **`room-lum-check`(4/4)** + `mobile-check`(**20/20**)。
   **验收脚本必须串行跑**（并行抢 CDP 端口会出假失败/假读数，第十四轮踩过）。
@@ -102,6 +109,10 @@
 - **bloom 的 `uTexel` 语义**：ASTRA 的 `blur.fs` 现在只接受**真实纹素步长**（`1/纹理宽`）；改 bloom 前先跑
   `node tools/screencast.mjs` 录 60 s 巡游并用 Python 算每帧平均亮度残差，**>0.03 的帧必须是 0**
   （第十六轮的光污染就是这个数错了）。CIELO 的 bloom 仍是旧写法，别顺手去"修"。
+- **外壳系 / 房间系不许混用（第二十轮踩过，整条廊桥错位 8 m）**：外壳模块（room-gallery / promenade）
+  在**外壳系**建模并用 `galleryFrame()` / `promShellFrame()` 摆放（不含 bridgeZ1 偏移，门墙 = z bridgeZ1）；
+  房间模块在**房间系**建模并用 `roomFrame(cx)` / `promFrame(cx)` 摆放（含 bridgeZ1，z=0 是门墙）。
+  改任一侧都要跑 `node tools/interior-clearance-check.mjs`（外壳三角 vs 室内空腔 SAT + 桥面外沿=门墙）。
 - **两个世界共享引擎**：`astra/src/engine.js` 只读引用 CIELO 的 `geo/lib3d/math/gl/actor/fx/touch`；
   改这些文件 = 同时改两个世界，必须先跑 CIELO 的全套基线。
 - **画质零回归（第十三轮基线）**：动 `cielo/src/main.js` 的分辨率模型 / 后处理 / 三档之前，先
@@ -121,16 +132,17 @@ git status --short; git log --oneline -5
 node tools/status.mjs
 # 4. CIELO 基线（构建 + 31 项体检）
 cd 01-source/cielo; node build.mjs; node tools/checkall.mjs
-# 5. ASTRA 基线（构建 + 14 项体检：两条长廊、八间房、世界体检）
+# 5. ASTRA 基线（构建 + 15 项体检：两条长廊、八间房、外壳不侵入室内、世界体检）
 cd ../astra; node build.mjs; node tools/checkall.mjs
+node tools/interior-clearance-check.mjs       # 单跑"外壳 vs 室内空腔"（24 条，最容易被改坏的那条契约）
 # 6. 浏览器验收（串行；先确认本会话能不能起 Chrome）
 cd ../cielo; node tools/mobile-check.mjs      # 触屏/画质/抄本/明信片 + 桌面回归
 cd ../astra; node tools/mobile-check.mjs      # 星鲸环触屏 + 桌面回归（20 条，含声音按钮）
 node tools/audio-check.mjs                    # 34 条声音体检（分区表 + 低频配方 + 真实 AudioContext + RMS + 频谱 + 静音记忆）
 node tools/pwa-check.mjs                      # 65 条 PWA 体检（manifest / 图标 / SW / 离线缓存）
 node tools/room-lum-check.mjs --file=ASTRA.html   # 四机位亮度回归（v24/25/26/27）
-# 7. 31 个观景点静帧（需要 Chrome/或逐张 page_screenshot；产物在 04-output/_r18/，不入库）
-cd ../astra; node tools/views.mjs ../../04-output/_r18/astra
+# 7. 31 个观景点静帧（需要 Chrome/或逐张 page_screenshot；产物在 04-output/_r21/，不入库）
+cd ../astra; node tools/views.mjs ../../04-output/_r21/astra
 # 7b. 亮度与"闪"的量化：?light=1（静态）/ ?flicker=1（绕站 180 步；headless 要用 --gpu=default）
 # 8. 浏览器里看（桌面 8099；平板联调加 --host=0.0.0.0）
 cd ../cielo; node tools/serve.mjs --host=0.0.0.0
@@ -165,7 +177,8 @@ URL：`?view=` `?cam=` `?tod=day|dusk|night`（CIELO）`?freeze=` `?noui` `?q=lo
 | [01-source/cielo/src/lore.js](01-source/cielo/src/lore.js) | 抄本「故事」与抵达区域数据 |
 | [01-source/astra/src/engine.js](01-source/astra/src/engine.js) | **两个世界共享的引擎边界**（只读再导出） |
 | [01-source/astra/src/layout.js](01-source/astra/src/layout.js) | 星鲸环唯一锚点表（环站尺寸 / 穹顶 / **31 个观景点**） |
-| [01-source/astra/src/interiors-plan.js](01-source/astra/src/interiors-plan.js) | **两条长廊与八间房的唯一尺寸真值**（两个 venue 的方位/坐标/门洞/窗洞/观景点/探针） |
+| [01-source/astra/src/interiors-plan.js](01-source/astra/src/interiors-plan.js) | **两条长廊与八间房的唯一尺寸真值**（两个 venue 的方位 / **外壳系 vs 房间系**两套坐标系 / 门洞窗洞 / 观景点 / 探针） |
+| [01-source/astra/tools/interior-clearance-check.mjs](01-source/astra/tools/interior-clearance-check.mjs) | **第二十轮新增体检**：外壳三角不得进入室内空腔（SAT）+ 桥面外沿必须与房门墙重合 + 门口 3 m 有桥面 |
 | [01-source/astra/src/room-shell.js](01-source/astra/src/room-shell.js) | 八间房共用外壳（厚墙 / 真门洞 / 30 m 拱窗 / 地台顶板线脚） |
 | [01-source/astra/src/room-gallery.js](01-source/astra/src/room-gallery.js) | 悬灯画廊本体（廊桥 / 吊索 / 灯笼顶 / 中央塔 / 灯与光斑） |
 | [01-source/astra/src/promenade.js](01-source/astra/src/promenade.js) | 星海长廊本体（白铜水晶拱顶 / 双索 / 水晶拱门 / 月针塔 / 灯与光斑） |

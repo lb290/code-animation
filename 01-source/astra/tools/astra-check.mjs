@@ -13,7 +13,7 @@ import { buildStationCore } from '../src/station-core.js';
 import { buildSpaceProps } from '../src/space-props.js';
 import { buildGalleryShell, galleryLights, galleryLanterns } from '../src/room-gallery.js';
 import { buildPromenadeShell, promenadeLights, promenadeLanterns } from '../src/promenade.js';
-import { galleryFrame, promFrame } from '../src/interiors-plan.js';
+import { galleryFrame, promShellFrame } from '../src/interiors-plan.js';
 import { buildPainterRoom } from '../src/room-painter.js';
 import { buildTearoomRoom } from '../src/room-tearoom.js';
 import { buildAtelierRoom } from '../src/room-atelier.js';
@@ -39,7 +39,7 @@ const MODULES = [
   { name: 'roomAtelier', fn: buildAtelierRoom, min: 14000, max: 52000 },
   { name: 'roomStudy', fn: buildStudyRoom, min: 14000, max: 52000 },
   // Round 17 · 星海长廊（205° 一侧）+ 四间新室内
-  { name: 'roomPromenade', fn: (b, ctx) => { b.push(promFrame(0)); buildPromenadeShell(b, ctx); b.pop(); promenadeLights(ctx); promenadeLanterns(ctx); }, min: 4000, max: 60000 },
+  { name: 'roomPromenade', fn: (b, ctx) => { b.push(promShellFrame()); buildPromenadeShell(b, ctx); b.pop(); promenadeLights(ctx); promenadeLanterns(ctx); }, min: 4000, max: 60000 },
   { name: 'roomAstral', fn: buildAstralRoom, min: 14000, max: 52000 },
   { name: 'roomPrism', fn: buildPrismRoom, min: 14000, max: 52000 },
   { name: 'roomBloom', fn: buildBloomRoom, min: 14000, max: 52000 },

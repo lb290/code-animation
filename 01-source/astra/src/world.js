@@ -6,7 +6,7 @@ import { meshChunked } from '../../cielo/src/gl.js';
 import { buildStationRing } from './station-ring.js';
 import { buildStationCore } from './station-core.js';
 import { buildGalleryShell, galleryLights, galleryLanterns } from './room-gallery.js';
-import { galleryFrame, promFrame } from './interiors-plan.js';
+import { galleryFrame, promShellFrame } from './interiors-plan.js';
 import { buildPainterRoom } from './room-painter.js';
 import { buildTearoomRoom } from './room-tearoom.js';
 import { buildAtelierRoom } from './room-atelier.js';
@@ -73,7 +73,7 @@ export function buildWorld(gl) {
   tag('roomStudy', () => buildStudyRoom(b, ctx));
   // Round 17 · 星海长廊（205° 一侧：白色水晶长廊 + 四间新室内）
   tag('roomPromenade', () => {
-    b.push(promFrame(0));         // 长廊局部系 → 世界
+    b.push(promShellFrame());     // 长廊外壳系 → 世界（Round 20：与房间系分开）
     buildPromenadeShell(b, ctx);
     b.pop();
     promenadeLights(ctx);

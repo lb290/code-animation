@@ -5,9 +5,10 @@
 // 与 Round 16 的悬灯画廊（room-gallery.js）同一套局部坐标系，但美术方向相反：
 //   · 画廊是「黄铜 + 纸灯笼 + 坡屋顶」的暖色灯阁；
 //   · 长廊是「白铜 + 水晶 + 玻璃拱」的冷色星廊（窗里透出冷白/青色光）。
-// 全部建在长廊局部坐标系（P 系，y=0 就是世界 y = PROM.y = -86）：
+// 全部建在长廊**外壳系**（S 系，见 interiors-plan.js）：world.js 用 promShellFrame() 摆放，
+// 变换里不含 bridgeZ1 偏移 —— 桥面 = [bridgeZ0, bridgeZ1]，房门墙 = bridgeZ1（房间自己用 promFrame()，z=0 才是门墙）。
 //   x = 沿桥（切向），y = 上，z = 径向外（朝窗外），y = 49 ⇔ 世界 -37 = 环带底面。
-import { box, cylinder, sphere, lathe, torus, bar3, railing, tubePath, m4, mulc, mixc, rgb, TAU } from './engine.js';
+import { box, cylinder, sphere, lathe, bar3, railing, tubePath, m4, mulc, mixc, rgb } from './engine.js';
 import { C } from './palette.js';
 import { PROM, ROOMS_PROM, ppt } from './interiors-plan.js';
 
@@ -300,8 +301,9 @@ export function buildPromenadeShell(b, ctx) {
     at(gx, 19.35, 30.2);
     box(b, 18, 0.7, 2.1, L.gold, M.gold, { topCol: L.gold });
     b.pop();
+    // Round 20：勒脚 18 → 17 m（原来两端各插进邻室内 0.2 m）
     at(gx, -0.4, 30.2);
-    box(b, 18, 1.1, 2.0, L.whiteDp, M.dark);
+    box(b, 17, 1.1, 2.0, L.whiteDp, M.dark);
     b.pop();
     // 拱顶小灯
     at(gx, 20.6, 30.2);
@@ -366,20 +368,22 @@ export function buildPromenadeShell(b, ctx) {
   b.pop();
 
   // ---- 尽头封口：两端各一座"星门"拱（桥到此为止）------------------------------
+  // Round 20：整座门往桥心收了 1 m、进深收进桥面轮廓 —— 原来 z 到 bridgeZ1+1.4、
+  // x 到 bridgeHalfX-1.2，最后那间房（cx=84）的室内空腔里会露出半截门柱（体检抓出来的）。
   for (const s of [-1, 1]) {
-    const x = s * (bridgeHalfX - 1.2);
-    at(x, 0, deckZ);
-    box(b, 1.6, 1.2, deckD + 1.0, L.white, M.white, { topCol: L.gold });
+    const x = s * (bridgeHalfX - 2.2);
+    at(x, 0, deckZ - 0.5);
+    box(b, 1.6, 1.2, deckD - 1.0, L.white, M.white, { topCol: L.gold });
     b.pop();
-    for (const z of [bridgeZ0 - 0.4, bridgeZ1 + 0.4]) {
+    for (const z of [bridgeZ0 + 0.6, bridgeZ1 - 1.2]) {
       at(x, 4.4, z);
       cylinder(b, 10, 0.5, 0.42, 8.8, L.gold, M.gold, { y0: 0, caps: false });
       b.pop();
     }
-    at(x, 9.6, deckZ);
-    box(b, 1.1, 0.9, deckD + 1.4, L.gold, M.gold);
+    at(x, 9.6, deckZ - 0.5);
+    box(b, 1.1, 0.9, deckD - 0.4, L.gold, M.gold);
     b.pop();
-    at(x, 11.0, deckZ);
+    at(x, 11.0, deckZ - 0.5);
     sphere(b, 0.62, mulc(L.crystal, 1.2), [0.6, 0.5], { rings: 3, seg: 7, jitter: 0 });
     b.pop();
   }

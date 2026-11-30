@@ -14,7 +14,7 @@ import { buildAstralAssets } from '../src/room-astral.js';
 import { buildPrismAssets } from '../src/room-prism.js';
 import { buildBloomAssets } from '../src/room-bloom.js';
 import { buildAquaAssets } from '../src/room-aqua.js';
-import { ROOMS_PROM, PROM, promFrame, promToWorld, roomEntry } from '../src/interiors-plan.js';
+import { ROOMS_PROM, PROM, promFrame, promShellFrame, promToWorld, roomEntry } from '../src/interiors-plan.js';
 
 const fails = [];
 const lines = [];
@@ -25,7 +25,7 @@ const fmt = (n) => Math.round(n).toLocaleString();
 function fresh() { return { b: new B(), ctx: { points: [], lanterns: [], props: {} } }; }
 function buildShell() {
   const { b, ctx } = fresh();
-  b.push(promFrame(0));
+  b.push(promShellFrame());
   buildPromenadeShell(b, ctx);
   b.pop();
   promenadeLights(ctx);
@@ -183,7 +183,7 @@ ok(totalNew <= 300000, '新增三角合计 ' + fmt(totalNew) + ' ≤ 300,000');
 // ---------------------------------------------------------------- 3. 世界坐标下的门/墙射线
 console.log('[门洞 / 实墙]');
 const ALL = new B();
-ALL.push(promFrame(0));
+ALL.push(promShellFrame());
 buildPromenadeShell(ALL, fresh().ctx);
 ALL.pop();
 for (const R of ROOMS_PROM) {
