@@ -4,12 +4,12 @@
 > 本页只写**现在**；每轮的历史在 [HANDOFF.md](HANDOFF.md)，每天的过程在 [05-daily/](05-daily/)。
 
 <!-- AUTO:START -->
-> 自动生成 · 2026-12-01 00:54 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
+> 自动生成 · 2026-12-01 00:56 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
 
 | 项 | 值 |
 |---|---|
-| 分支 / HEAD（生成时） | `main` @ `73669d5` · feat(astra): 环带内部——两座可飞入站厅 + 真门洞 + 8 新观景 + 2 声音分区（R21） |
-| 工作树 | 4 个改动（ANDOFF.md、README.md、STATUS.md、05-daily/2026-12-01.md） |
+| 分支 / HEAD（生成时） | `main` @ `8d349c0` · docs(astra): 第二十一轮交接/日记/README + STATUS 事实块（575.2 KB / 643,078 tri / 39 观景 / 16 体检） |
+| 工作树 | 3 个改动（5-daily/2026-12-01.md、HANDOFF.md、STATUS.md） |
 | 成品 · 天空鲸城 | `04-output/CIELO.html` · 1061.4 KB |
 | 成品 · 天空之城 · 灯祭 | `04-output/CELESTIA.html` · 145.0 KB |
 | 成品 · 星鲸环（画中世界） | `04-output/ASTRA.html` · 575.2 KB |
@@ -71,6 +71,7 @@
 | 10 | **PWA v21**：VERSION → `astra-v21.0-2026-12-01`，`pwa-check` 前缀同步 | ✅ |
 | 11 | 数字：`ASTRA.html` 563,042 → **588,975 B（575.2 KB）/ gzip 191,596**；世界静态 611,140 → **643,078 tri**；观景 31 → **39**；体检 **15 → 16 项** | ✅ |
 | 12 | 验收（全部真跑、串行）：`checkall` **16/16**、`interior-clearance` **24/24**、`audio-check` **36/36**、`pwa-check` **65/65**、`room-lum-check` **4/4**、`mobile-check` **20/20**、39 张静帧 | ✅ |
+| 13 | **发布核对（2026-12-01 00:57）**：`git push`（`8d349c0`）后 Pages `status=built`（build commit 与 HEAD 一致）；线上 ASTRA.html **Content-Length = 588,975 B = 本地成品** | ✅ |
 
 > **契约（以后动环带内部必须守）**：尺寸只从 `ring-interior-plan.js` 读；厅盒 r ∈ [562.5, 642.4]、y ∈ [−19.2, 25.8]
 > （内侧不碰内拱廊背墙 560.5、外侧不碰外舷窗凹龛背板 643.4）；门洞下沿 = 隧道月台顶面 = 厅地面 −19.2；
