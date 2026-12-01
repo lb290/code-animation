@@ -26,6 +26,14 @@
 // 修法：低频段一律 sine（没有奇次谐波）；去掉会打拍的三音程；去掉 140 Hz 窄带，换成 Q0.45 的宽噪声带；
 // 每个音挂一条 20–50 s 的独立慢呼吸 + 极慢失谐漂移 + 每层慢速声像漂移 —— 低音自己涨落、从中间散开。
 // 层名（sub / drone / air / hum / pad / tex）与 L 表的量级都不变：audio-check 的契约不动。
+//
+// 2026-12-02 第二十四轮 · 复听包 + 环心观景台的长混响：
+//   ① 新增 tools/audio-render.mjs：把真实合成图离线渲染成 WAV（22 段），让"声音"第一次可以被人耳复听；
+//      同一套指标（20–120 Hz 能量占比 / 频谱质心 / 包络快起伏）也给 audio-check 补了"比例"断言——
+//      第十九轮只钉住了波形配方，没人量过"低频占比"，这次补上（ringHall 4.7% / 八间房 4.5–8.7%，
+//      内街 31–42% 是它本来就低沉的 F 和弦，不是发动机）。
+//   ② 环心观景台（r 554..562.5，探进内拱廊）：新增 rim 权重，把 6.5 s 长混响顶上来、2.1 s 短混响让位、
+//      漏一点星际风——"从厅里走到环心边"的换空间感。空间总湿度不变（≈3.7 → 3.8），只换尾巴。
 
 import { ALL_ROOMS, roomEntry, gpt, ppt, GAL, PROM } from './interiors-plan.js';
 import { ST } from './layout.js';
@@ -90,6 +98,9 @@ const RING_OUTER = ST.ringR + ST.ringW / 2;
 // Round 22：每座厅 + 它后面的后街各一个盒子（后街沿用所属厅的 key，同一套房间声）。
 // audioBoxes() 给的是 { key, aMid, halfArc, rIn, rOut, yFloor, yCeil }，判定时逐盒用自己的截面。
 const HALLS = { list: audioBoxes() };
+// Round 24：观景台盒子的判别阈值 = 厅内墙半径（契约 ring-interior-plan.js 的 HALL.rIn = 562.5）。
+// audioBoxes() 每座厅给三个盒子：大厅 / 后街 / 环心观景台；只有观景台盒的 rIn 比它更靠内。
+const HALL_RIN = RP().HALL.rIn;
 
 // 世界点 → 房间局部坐标（正交基的转置 = 逆旋转）
 function roomLocal(r, p) {
@@ -154,6 +165,7 @@ export class SoundDirector {
     this._zoneCfg = ZONE_SOUND.space;
     this._pos = [0, 0, 0];
     this._masterTarget = 0;
+    this.wet = { space: 0, room: 0 };
   }
 
   // ---------------------------------------------------------------- 生命周期
@@ -282,7 +294,7 @@ export class SoundDirector {
 
   // 区域权重（全部 0..1，互不归一：interior 是"进入室内"的程度，其余是各自的空间氛围）
   _weights(p) {
-    const w = { space: 0, ring: 0, dock: 0, hub: 0, galleryBridge: 0, promBridge: 0, interior: 0, bridge: 0, roomKey: null };
+    const w = { space: 0, ring: 0, dock: 0, hub: 0, galleryBridge: 0, promBridge: 0, interior: 0, bridge: 0, rim: 0, roomKey: null };
 
     // 室内：最近的那间房，按"房间盒子"的 SDF 判定（盒内 1，盒外 12 m 衰减到 0）
     let best = 1e9, key = null;
@@ -314,6 +326,25 @@ export class SoundDirector {
       if (v > hallW) { hallW = v; hallKey = h.key; }
     }
     if (hallW > interior) { interior = hallW; roomKey = hallKey; }
+
+    // Round 24 · 环心观景台的声音：这是整站唯一一个"人站在环带里、面前是 1.2 km 环内空腔"的位置。
+    // 以前它和厅内听到的是同一套短混响（audioBoxes 的观景台盒子只是让分区判定仍然算"在厅里"）。
+    // 这里单独给一个 rim 权重（盒内 1、盒外 2.5 m 衰减到 0）：它只在阳台上 > 0，
+    // _applyGains 用它把长混响（spaceVerb，6.5 s）顶上来、厅内短混响（roomVerb，2.1 s）让位，
+    // 再漏一点星际风——听感上是"从厅里走到环心边上，空间突然变大"。
+    let rim = 0;
+    for (const h of HALLS.list) {
+      if (h.rIn >= HALL_RIN) continue;                 // 只认观景台盒子（比厅内墙更靠内）
+      const [dArc, r, y] = hallLocal(h, p);
+      const dOut = Math.hypot(
+        Math.max(Math.abs(dArc) - h.halfArc, 0),
+        Math.max(r - h.rOut, h.rIn - r, 0),
+        Math.max(h.yFloor - y, y - h.yCeil, 0),
+      );
+      const v = falloff(dOut, 0, 2.5);
+      if (v > rim) rim = v;
+    }
+    w.rim = rim;
 
     // 穹顶：球心 112 m 内为 1
     const dome = falloff(dist3(p, DOME_C), DOME_R - 20, DOME_R + 20);
@@ -398,10 +429,12 @@ export class SoundDirector {
     const padGain = cfg.pad || 0.01;
     const texGain = (cfg.tex && cfg.tex[2] != null ? cfg.tex[2] : 0.8) * 0.028;
 
+    const rim = w.rim || 0;
     const L = (this.levels = {
       sub: 0.046 * (0.22 + 0.78 * w.space) + 0.018 * (w.ring + w.dock + w.hub),
       drone: 0.055 * w.space + 0.03 * w.ring + 0.018 * w.dock,
-      air: 0.032 * w.space + 0.05 * w.bridge + 0.022 * w.ring,
+      // 站在环心观景台上会漏进一点环内空腔的风（很轻：0.018，和"环带外圈上飞"的 0.022 同量级）
+      air: 0.032 * w.space + 0.05 * w.bridge + 0.022 * w.ring + 0.018 * rim,
       hum: 0.024 * w.ring + 0.04 * w.dock + 0.03 * w.hub + 0.012 * w.interior,
       pad: padGain * w.interior + 0.012 * w.bridge + (cfg.isRoom ? 0 : padGain * 0.4 * w.ring),
       tex: texGain * w.interior + 0.016 * w.bridge,
@@ -412,9 +445,14 @@ export class SoundDirector {
     set(this.humGain, L.hum);
     set(this.padGain, L.pad, 0.6);
     set(this.texGain, L.tex, 0.6);
-    // 混响干湿：太空里空间混响多、室内换成短混响
-    setP(this.spaceWet.gain, LEVEL * (0.30 + 0.45 * w.space + 0.12 * (w.ring + w.dock)), 0.6);
-    setP(this.roomWet.gain, LEVEL * (0.62 * w.interior + 0.16 * w.bridge), 0.6);
+    // 混响干湿：太空里空间混响多、室内换成短混响。
+    // Round 24：环心观景台上两者交叉——long 混响 +0.30、短混响 ×0.55，总湿度基本不变但尾巴长了，
+    // "从厅里走出去、站在环心边"的空间感就来自这一条（两侧总湿 ≈ 3.8 vs 3.7，不会突然变响）。
+    const spaceWet = LEVEL * (0.30 + 0.45 * w.space + 0.12 * (w.ring + w.dock) + 0.30 * rim);
+    const roomWet = LEVEL * (0.62 * w.interior * (1 - 0.45 * rim) + 0.16 * w.bridge);
+    this.wet = { space: spaceWet, room: roomWet };      // 体检用（stats().wet）
+    setP(this.spaceWet.gain, spaceWet, 0.6);
+    setP(this.roomWet.gain, roomWet, 0.6);
   }
 
   // ---------------------------------------------------------------- 偶发点声
@@ -834,6 +872,7 @@ export class SoundDirector {
       zone: this.zone,
       weights: num(this.weights),
       levels: num(this.levels),
+      wet: num(this.wet),
       sampleRate: this.ctx ? this.ctx.sampleRate : 0,
       storage: (() => { try { return localStorage.getItem(Q_KEY) || ''; } catch (e) { return ''; } })(),
     };

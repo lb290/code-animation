@@ -83,7 +83,7 @@ let weightBad = [];
 const OUTER = ['ring', 'dock', 'hub', 'galleryBridge', 'promBridge'];
 for (let i = 0; i < VIEWS.length; i++) {
   const w = dir.classify(VIEWS[i].pos).weights;
-  for (const k of ['interior', 'space', ...OUTER]) {
+  for (const k of ['interior', 'space', 'rim', ...OUTER]) {
     const v = w[k];
     if (!(typeof v === 'number' && v >= 0 && v <= 1 && Number.isFinite(v))) weightBad.push({ view: i, k, v });
   }
@@ -126,6 +126,15 @@ const tunnelZone = dir.classify(tunnel);
 ok(tunnelZone.zone !== 'ringHall' && tunnelZone.zone !== 'ringStreet' && tunnelZone.weights.interior < 0.05,
   '门外对接港隧道中线仍是「' + tunnelZone.zone + '」，厅的盒子没有越界（interior=' + tunnelZone.weights.interior.toFixed(3) + '）',
   tunnelZone.weights);
+
+// Round 24：环心观景台（观景点 42/43，阳台 r 554..562.5）的「换空间」权重 rim：
+// 站在台上 = 1（长混响顶上来）；厅中庭 / 夹层 / 后街 = 0（还是厅里的短混响）。
+// 这个权重只从 ring-interior-plan 的观景台盒子（rIn 553 < 厅内墙 562.5）算出来，不写死世界坐标。
+const rimAt = (i) => dir.classify(VIEWS[i].pos).weights.rim;
+const rimBad = [];
+for (const i of [42, 43]) if (!(rimAt(i) > 0.9)) rimBad.push({ view: i, rim: rimAt(i) });
+for (const i of [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41]) if (rimAt(i) > 0.02) rimBad.push({ view: i, rim: rimAt(i) });
+ok(rimBad.length === 0, '环心观景台 rim 权重：42/43 站台上 = 1，厅内/后街 = 0（换空间判据）', rimBad);
 
 // 分区是"连续的"：从观景点 0 一路线性飞到环站中心，中途不该出现 NaN / 分区消失
 let sweepBad = 0;
@@ -261,6 +270,8 @@ if (NO_CHROME) {
       'log:(async()=>{const on1=__astra.audioToggle();await new Promise(r=>setTimeout(r,320));const s1=__astra.audio();const on2=__astra.audioToggle();await new Promise(r=>setTimeout(r,320));const s2=__astra.audio();return {on1,s1:{muted:s1.muted,master:s1.master,storage:s1.storage},on2,s2:{muted:s2.muted,master:s2.master,storage:s2.storage}};})()',
       // 真实出声（不是"图搭好了但没信号"）：挂一个 Analyser 量 master 的 RMS / 峰值
       'log:(async()=>{const d=__astra.audioDoctor;const ac=d.ctx;__astra.setView(5,true);const an=ac.createAnalyser();an.fftSize=4096;d.master.connect(an);for(let k=0;k<12;k++)d.update(0.016,__astra.cam.pos);const buf=new Float32Array(an.fftSize);let peak=0,sum=0,n=0;for(let it=0;it<18;it++){await new Promise(r=>setTimeout(r,60));an.getFloatTimeDomainData(buf);for(let i2=0;i2<buf.length;i2++){const x=buf[i2]<0?-buf[i2]:buf[i2];if(x>peak)peak=x;sum+=buf[i2]*buf[i2];n++;}}return {peak:+peak.toFixed(4),rms:+Math.sqrt(sum/n).toFixed(4)};})()',
+      // Round 24：站在环心观景台（42）应当切成长混响（wet.space > wet.room）；回到主厅中庭（32）切回短混响
+      'log:(()=>{const d=__astra.audioDoctor;const tick=()=>{for(let k=0;k<10;k++)d.update(0.05,__astra.cam.pos);};__astra.setView(42,true);tick();const a={zone:__astra.audio().zone,rim:__astra.audio().weights.rim,wet:__astra.audio().wet};__astra.setView(32,true);tick();const b={zone:__astra.audio().zone,rim:__astra.audio().weights.rim,wet:__astra.audio().wet};return {a,b};})()',
       'shot:' + path.join(OUT, 'astra-audio-bloom.png'),
     ]);
     const before = run.logs[0] || {};
@@ -272,6 +283,8 @@ if (NO_CHROME) {
     const ui = run.logs[6] || {};
     const mute = run.logs[7] || {};
     const signal = run.logs[8] || {};
+    const rimLive = run.logs[9] || {};
+    const rimA = rimLive.a || {}, rimB = rimLive.b || {};
 
     ok(before.ready === false && before.hasCtx === false, '进入世界前没有创建 AudioContext（不偷跑音频）', before);
     ok(after.ready === true && after.hasCtx === true, '__astra.audioStart() 之后音频引擎就绪', after);
@@ -292,6 +305,11 @@ if (NO_CHROME) {
     ok(mute.on1 === false && mute.s1.muted === true && mute.s1.master === 0, '静音：master 目标归零', mute);
     ok(mute.s1.storage === 'off', '静音写进 localStorage（刷新后保持静音）', mute.s1);
     ok(mute.on2 === true && mute.s2.muted === false && mute.s2.master === 0.5 && mute.s2.storage === 'on', '再点一次恢复有声并记住', mute.s2);
+    const aWet = rimA.wet || {}, bWet = rimB.wet || {};
+    ok(rimA.zone === 'ringHall' && rimA.rim > 0.9, '站上环心观景台（?view=42）：rim 权重 = 1', rimA);
+    ok((aWet.space || 0) > (aWet.room || 0), '观景台上长混响压过短混响（space ' + aWet.space + ' > room ' + aWet.room + '）——"从厅里走到环心边"的换空间', aWet);
+    ok(rimB.zone === 'ringHall' && (rimB.rim || 0) < 0.02, '主厅中庭（?view=32）：没有 rim，仍是厅内声', rimB);
+    ok((bWet.room || 0) > (bWet.space || 0), '主厅中庭短混响压过长混响（room ' + bWet.room + ' > space ' + bWet.space + '）', bWet);
     ok(signal.rms > 0.004 && signal.rms < 0.35 && signal.peak > 0.01 && signal.peak < 0.99,
       '真的在出声：master RMS=' + signal.rms + ' / peak=' + signal.peak + '（没静音、没削波）', signal);
     const cSpace = (spec.space || {}).centroid, cDome = (spec.dome || {}).centroid, cAqua = (spec.aqua || {}).centroid;

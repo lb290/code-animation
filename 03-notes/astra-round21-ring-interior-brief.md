@@ -127,3 +127,30 @@ plan 又 import layout 的 `ST`。所以 plan 的模块级 const 一律不能在
 **体检**：`ring-interior-check` 的 `rMin` 从"最小值"改成**范围契约**——低于 560.4 的顶点必须全部落在
 观景口角度 ±ha 与 y∈[y0−1.6, y1+1.6] 内（实测 3,528 个、越界 0）；另加穿观景口射线 0 命中、
 观景口上方/角度外对照射线命中实墙、阳台板命中。
+
+---
+
+## 12. Round 24 追加：环境音的「可复听」与「比例断言」（不改几何）
+
+> 第二十四轮把声音从「只能仪器验收」推进到「能被人耳复听」，并把第十九轮留下的
+> **「A2 只防波形、不防比例」**的缺口补上。**本轮没有任何几何尺寸变化**，几何契约（§6–§11）一条都没动。
+
+| 项 | 值 / 做法 | 约束 |
+|---|---|---|
+| 离线渲染工具 | `tools/audio-render.mjs` | 页面里把 `window.AudioContext` 临时换成 `OfflineAudioContext`；不改 `audio.js` 的合成图 |
+| 渲染范围 | 16 个分区 + 5 个额外地点 = **22 段** | 30 s / 48 kHz 单声道；前 5 s（4 s 淡入 + 分区滑音）不计入测量 |
+| 点声 | 渲染前 `_shotAt = 1e9` 关掉 | 离线 ctx 在 `startRendering()` 前 `currentTime` 不前进，否则点声全堆到 0 s |
+| 测量 | 4096 点 FFT：9 频段占比 / 质心 / 谱平坦度 / 顶尖 bin；40 ms 包络：慢呼吸 + 快起伏 | 快起伏 = 包络去掉 8 s 慢趋势后的 std/mean；拍频/突突会抬头，慢呼吸不会 |
+| 比例断言 | `audio-render --check`：**100 条** | 深空族：20–120 Hz ≥85% 且质心 ≤110 Hz；室内族：≤45% / 质心 ≥110 Hz / 快起伏 ≤22%；全部不削波、−40..−18 dBFS |
+| 实时断言 | `audio-check` 36 → **41 条** | A 段 rim 权重（42/43 = 1，厅内/后街 = 0）；B 段长短混响切换 4 条 |
+| 环心观景台换空间 | `audio.js` 新增 `rim` 权重 | 判定：`audioBoxes()` 的观景台盒（`rIn 553 < RP().HALL.rIn 562.5`），**读契约、不写死角度/半径** |
+| 混响交叉 | spaceWet +0.30×LEVEL / roomWet ×0.55 / air +0.018 | 总湿 ≈3.7 → 3.8（不突然变响），只换尾巴；`stats().wet` 暴露给体检 |
+
+**声音分区的实测比例（第二十四轮，离线渲染）**：深空 space 93.9% / ring 93.3% / dock 98.3% / hub 99.5%（质心 48–87 Hz）；
+穹顶 56.9%、两条廊桥 71–73%；八间房 4.3–8.2%（astral 30.7% 是 A2 低和弦）、ringHall **4.7%** / 质心 244 Hz；
+ringStreet **31–42%** / 质心 148–159 Hz —— 低在它本来的 F 和弦（F2 87 Hz + hum 49/98），快起伏 10–11% 与八间房同族。
+
+**规则**：以后改 `audio.js` 的 `L` 表 / `ROOM_SOUND` / 混响干湿，必须串行跑
+`node tools/audio-check.mjs`（41 条）+ `node tools/audio-render.mjs && node tools/audio-render.mjs --check`（22 段 + 100 条）。
+复听素材在 `04-output/_r24/audio/`（gitignore），A/B 参照在 `04-output/_r24/audio-before/`。
+
