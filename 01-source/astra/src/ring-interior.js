@@ -298,14 +298,15 @@ function archWindow(b, a, r, dir, hw, y0, y1, rise, col, mat, seg) {
   }
 }
 
-// 黄铜栏杆（沿环向，半径 r，基高 y）
-function balustrade(b, h, r, y, height) {
+// 黄铜栏杆（沿环向，半径 r，基高 y）；cut = {a0,a1} 时该角度段不装栏杆（观景口前留通道）
+function balustrade(b, h, r, y, height, cut) {
   const n = 40;
   sweep(h.a0, h.a1, n, (a0, a1, i) => {
+    const am = (a0 + a1) / 2;
+    if (cut && am > cut.a0 && am < cut.a1) return;
     revWall(b, a0, a1, r, y + height - 0.12, y + height, CL.brassHi, M.brassHi, 1);
     revWall(b, a0, a1, r, y + height * 0.55, y + height * 0.62, CL.brassD, M.brassD, 1);
     if (i % 2) return;
-    const am = (a0 + a1) / 2;
     at(b, am, r, y + height * 0.5);
     box(b, 0.14, height * 0.9, 0.14, CL.brass, M.brass);
     b.pop();
@@ -352,14 +353,35 @@ function buildInnerWall(b, h) {
   const H = h.H;
   const { rIn, yFloor: yF, yCeil: yC } = H;
   const nT = 48;
+  // Round 23：环心观景口——内墙要在 y 4..17.2、宽 22 m 的区间上开洞。
+  const LK = h.rp.LOOK;
+  const look = { a: h.lookA, ha: h.lookHalf, y0: LK.y0, y1: LK.y1, rM: LK.rMouth, rB: LK.rBack, rW: LK.rWall };
+  const cA = look.a - look.ha, cB = look.a + look.ha;
+  const lo = Math.min(h.a0, h.a1), hi = Math.max(h.a0, h.a1), dirA = Math.sign(h.a1 - h.a0) || 1;
+  const inLook = (a) => a > cA - 1e-9 && a < cB + 1e-9;
   const zones = [
     [yF, -17.6, CL.wain, M.wain],
     [-17.6, 2.2, CL.wall, M.wall],
     [2.2, 22.6, CL.wall, M.wall],
     [22.6, yC, CL.cornice, M.cornice],
   ];
-  // 房间在 r > rIn 一侧 → 法线 +1
-  for (const [y0, y1, c, m2] of zones) sweep(h.a0, h.a1, nT, (a0, a1) => revWall(b, a0, a1, rIn, y0, y1, c, m2, 1));
+  // 房间在 r > rIn 一侧 → 法线 +1；跨越洞口的层要按三段建（洞两侧 + 洞上方）
+  for (const [y0, y1, c, m2] of zones) {
+    if (y0 <= look.y0 && y1 >= look.y1 && y1 - y0 > 1) {
+      const span = (s0, s1, ya, yb) => {
+        if (s1 - s0 < 1e-6 || yb - ya < 1e-4) return;
+        const n = Math.max(1, Math.round(nT * (s1 - s0) / (hi - lo)));
+        const b0 = dirA > 0 ? s0 : s1, b1 = dirA > 0 ? s1 : s0;
+        sweep(b0, b1, n, (x0, x1) => revWall(b, x0, x1, rIn, ya, yb, c, m2, 1));
+      };
+      for (const [s0, s1] of [[lo, cA], [cA, cB], [cB, hi]]) {
+        if (s0 >= cA - 1e-9 && s1 <= cB + 1e-9) { span(s0, s1, y0, look.y0); span(s0, s1, look.y1, y1); }
+        else span(s0, s1, y0, y1);
+      }
+    } else {
+      sweep(h.a0, h.a1, nT, (a0, a1) => revWall(b, a0, a1, rIn, y0, y1, c, m2, 1));
+    }
+  }
   sweep(h.a0, h.a1, nT, (a0, a1) => {
     revWall(b, a0, a1, rIn, yF, yF + 1.1, CL.brassD, M.brassD, 1);
     revWall(b, a0, a1, rIn, -17.6, -17.35, CL.brass, M.brass, 1);
@@ -369,6 +391,7 @@ function buildInnerWall(b, h) {
   // 壁柱 16 根
   for (let k = 0; k < 16; k++) {
     const a = hallAngle(h, 0.035 + (0.93 * k) / 15);
+    if (inLook(a)) continue;                      // R23：观景口位置不立壁柱
     at(b, a, rIn + 0.5, (yF + yC) / 2);
     box(b, 0.95, yC - yF, 1.15, mulc(CL.wallD, 1.02), M.wall, { topCol: CL.cornice });
     b.pop();
@@ -383,12 +406,13 @@ function buildInnerWall(b, h) {
   for (let k = 0; k < 15; k++) {
     const tc = 0.09 + (0.82 * k) / 14;
     const a = hallAngle(h, tc);
-    archWindow(b, a, rIn + 0.05, 1, 2.1, 8.2, 21.2, 3.0, k % 5 === 2 ? CL.cyan : CL.warm, M.win, 5);
+    if (!inLook(a)) archWindow(b, a, rIn + 0.05, 1, 2.1, 8.2, 21.2, 3.0, k % 5 === 2 ? CL.cyan : CL.warm, M.win, 5);
     archWindow(b, a, rIn + 0.05, 1, 1.7, -15.4, -6.8, 2.2, k % 4 === 1 ? CL.cyan : CL.warmD, M.win, 4);
   }
   // 浅龛
   for (let k = 0; k < 8; k++) {
     const a = hallAngle(h, 0.06 + (0.88 * k) / 7);
+    if (inLook(a)) continue;
     const dA = 1.6 / rIn;
     b.quad(P(a - dA, rIn + 0.02, 3.0), P(a + dA, rIn + 0.02, 3.0), P(a + dA, rIn + 0.02, 6.6), P(a - dA, rIn + 0.02, 6.6), CL.recess, M.recess, [1, 0, 0]);
     b.quad(P(a - dA * 1.12, rIn + 0.35, 3.2), P(a + dA * 1.12, rIn + 0.35, 3.2), P(a + dA * 1.12, rIn + 0.35, 3.55), P(a - dA * 1.12, rIn + 0.35, 3.55), CL.brass, M.brass, [1, 0, 0]);
@@ -397,6 +421,7 @@ function buildInnerWall(b, h) {
   sweep(h.a0, h.a1, nT, (a0, a1) => revWall(b, a0, a1, rIn + 0.03, -15.6, -15.34, CL.brassD, M.brassD, 1));
   for (let k = 0; k < 12; k++) {
     const a = hallAngle(h, 0.055 + (0.89 * k) / 11);
+    if (inLook(a)) continue;
     const dA = 1.05 / rIn, lw = 0.10 / rIn;
     for (const [yy0, yy1] of [[2.7, 6.6], [-18.9, -16.6]]) {
       const q = (x0, x1, ya, yb) => b.quad(P(x0, rIn + 0.03, ya), P(x1, rIn + 0.03, ya), P(x1, rIn + 0.03, yb), P(x0, rIn + 0.03, yb), CL.brassD, M.brassD, [1, 0, 0]);
@@ -416,7 +441,9 @@ function buildInnerWall(b, h) {
       annulus(b, a0, a1, rIn, rO, y - mt, mulc(CL.wallD, 0.8), M.beam, -1);
       revWall(b, a0, a1, rO, y - mt, y, CL.brassD, M.brassD, 1);
     });
-    balustrade(b, h, rO - 0.1, y, 1.15);
+    // 上夹层（y=+4）在观景口前留出通道：不装那一段栏杆
+    const railCut = Math.abs(y - 4.0) < 1e-6 ? { a0: look.a - look.ha, a1: look.a + look.ha } : null;
+    balustrade(b, h, rO - 0.1, y, 1.15, railCut);
     // 看台下的连拱柱
     for (let k = 0; k < 16; k++) {
       const a = hallAngle(h, 0.035 + (0.93 * k) / 15);
@@ -430,6 +457,85 @@ function buildInnerWall(b, h) {
   // 两段楼梯（地面 → 下层看台）
   buildStairs(b, h, 0.155, rIn + H.mezzD + 2.1, yF, H.mezzY[0], 34, CL.wallD, CL.brass);
   buildStairs(b, h, 0.845, rIn + H.mezzD + 2.1, yF, H.mezzY[0], 34, CL.wallD, CL.brass);
+  // 环心观景台（阳台 + 栏杆 + 洞口内壁 + 望远镜/长椅/花池 + 灯带）
+  buildLookout(b, h, look);
+}
+
+// ---------------------------------------------------------------- 3b. 环心观景台（Round 23）
+// 上夹层（y=+4）的整面内墙开一个 22 m × 13.2 m 的口，穿过 2 m 墙厚与内拱廊背墙，
+// 阳台从厅内墙（562.5）伸到内拱廊口（554），站在这里正对 hub：穹顶 / 辐条 / 脊柱。
+function buildLookout(b, h, look) {
+  const dir = h.dir;
+  const a0 = look.a - look.ha, a1 = look.a + look.ha;
+  const y0 = look.y0, y1 = look.y1, rM = look.rM, rB = look.rB, rW = look.rW;
+  const nSeg = 18;
+  // 阳台板（顶面 / 板底 / 外沿）+ 板底暖光灯带
+  sweep(a0, a1, nSeg, (x0, x1) => {
+    annulus(b, x0, x1, rM, rW, y0, CL.floorB, M.floor, 1);
+    annulus(b, x0, x1, rM, rW, y0 - 0.55, mulc(CL.wallD, 0.8), M.beam, -1);
+    revWall(b, x0, x1, rM, y0 - 0.55, y0, CL.brassD, M.brassD, -1);
+    revWall(b, x0, x1, rB + 0.15, y0 - 0.52, y0 - 0.44, CL.warm, M.panelGlow, 0);
+  });
+  // 栏杆（沿内拱廊口 rM+0.55）
+  sweep(a0, a1, 22, (x0, x1, i) => {
+    revWall(b, x0, x1, rM + 0.55, y0 + 1.02, y0 + 1.14, CL.brassHi, M.brassHi, 1);
+    revWall(b, x0, x1, rM + 0.55, y0 + 0.52, y0 + 0.60, CL.brassD, M.brassD, 1);
+    if (i % 2) return;
+    at(b, (x0 + x1) / 2, rM + 0.55, y0 + 0.5);
+    box(b, 0.13, 1.0, 0.13, CL.brass, M.brass);
+    b.pop();
+  });
+  // 洞口侧壁（rB..rW 的墙厚）+ 顶面（法线朝下）
+  for (const aa of [a0, a1]) {
+    const sg = aa === a0 ? 1 : -1;
+    b.quad(P(aa, rB, y0), P(aa, rW, y0), P(aa, rW, y1), P(aa, rB, y1), CL.brassD, M.brassD, mulc(TNG(aa), sg));
+  }
+  b.quad(P(a0, rB, y1), P(a1, rB, y1), P(a1, rW, y1), P(a0, rW, y1), CL.brassD, M.brassD, [0, -1, 0]);
+  // 厅内一侧的黄铜贴脸 + 门楣发光牌
+  const NC = [Math.cos(look.a), 0, Math.sin(look.a)];
+  const dR = 1.1 / rW, dY = 1.1;
+  const band = (x0, x1, ya, yb, col, mat) => b.quad(P(x0, rW, ya), P(x1, rW, ya), P(x1, rW, yb), P(x0, rW, yb), col, mat, NC);
+  band(a0 - dR, a0, y0 - dY, y1 + dY, CL.brass, M.brass);
+  band(a1, a1 + dR, y0 - dY, y1 + dY, CL.brass, M.brass);
+  band(a0 - dR, a1 + dR, y1, y1 + dY, CL.brass, M.brass);
+  band(a0 - dR, a1 + dR, y0 - dY, y0, CL.brassD, M.brassD);
+  band(look.a - 6 / rW, look.a + 6 / rW, y1 + 1.7, y1 + 2.8, CL.warm, M.panelGlow);
+  // 顶部暖光灯带（洞口内）
+  sweep(a0, a1, nSeg, (x0, x1) => revWall(b, x0, x1, rB + 0.2, y1 - 0.9, y1 - 0.78, CL.warm, M.glowSoft, 0));
+  // 望远镜 2 台（黄铜筒 + 三条腿，镜筒朝 hub）
+  for (const s of [-1, 1]) {
+    const a = look.a + (s * 3.4) / rM;
+    at(b, a, rM + 1.7, y0 + 0.55);
+    cylinder(b, 8, 0.26, 0.20, 1.0, CL.brassD, M.brassD, { y0: -0.5, caps: false });
+    b.pop();
+    for (let i = 0; i < 3; i++) {
+      const aa = a + ((i / 3) * TAU * 0.55) / rM;
+      bar3(b, [Math.cos(a) * (rM + 1.7), y0 + 0.1, Math.sin(a) * (rM + 1.7)],
+        [Math.cos(aa) * (rM + 1.45), y0, Math.sin(aa) * (rM + 1.45)], 0.09, 0.09, CL.brassD, M.brassD);
+    }
+    at(b, a, rM + 1.7, y0 + 1.62);
+    b.push(m4.rotZ(-PI / 2));
+    cylinder(b, 9, 0.24, 0.30, 1.7, CL.brass, M.brass, { y0: -0.85, caps: true });
+    b.pop();
+    b.pop();
+  }
+  // 长椅 2 + 花池 2（靠洞口的墙侧）
+  for (const s of [-1, 1]) {
+    const a = look.a + (s * 6.2) / rB;
+    at(b, a, rB - 0.9, y0 + 0.55);
+    box(b, 1.5, 0.16, 3.0, mulc(CL.velvet, 1.12), M.velvet, { topCol: CL.brassD });
+    b.pop();
+    at(b, a, rB - 0.15, y0 + 1.0);
+    box(b, 0.16, 0.9, 3.0, CL.velvet, M.velvet);
+    b.pop();
+    const ap = look.a + (s * 8.6) / rB;
+    at(b, ap, rB - 0.8, y0 + 0.55);
+    cylinder(b, 8, 0.85, 0.95, 0.9, CL.brassD, M.brassD, { caps: false });
+    b.pop();
+    at(b, ap, rB - 0.8, y0 + 1.1);
+    sphere(b, 0.8, s > 0 ? C.leaf : C.leafLight, M.wall, { rings: 3, seg: 6, jitter: 0.1 });
+    b.pop();
+  }
 }
 
 // ---------------------------------------------------------------- 4. 外墙（朝太空）+ 店铺 / 舷窗
@@ -1231,7 +1337,8 @@ export function buildRingInterior(b, ctx) {
   for (const hh of rp.HALLS) {
     const h = { H, rp, key: hh.key, name: hh.name, side: hh.side, variant: hh.variant,
       aDoor: hh.aDoor, aFar: hh.aFar, a0: hh.aDoor, a1: hh.aFar,
-      dir: hh.dir, backA0: hh.backA0, backA1: hh.backA1, backMid: hh.backMid, backHalfArc: hh.backHalfArc };
+      dir: hh.dir, backA0: hh.backA0, backA1: hh.backA1, backMid: hh.backMid, backHalfArc: hh.backHalfArc,
+      lookA: hh.lookA, lookHalf: hh.lookHalf };
     const rnd = mulberry32(SEED ^ (h.side > 0 ? 0x2a : 0x35));
     buildFloor(b, h);
     buildCeiling(b, h);

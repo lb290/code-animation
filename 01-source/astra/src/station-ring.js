@@ -176,7 +176,7 @@ function ringStrip(b, a0, a1, r, y0, y1, col, mat, nr, ny) {
 function shellFaces() {
   const F = [];
   const fc = (r0, y0, r1, y1, nr, ny, col, mat, opt) => {
-    F.push({ r0, y0, r1, y1, nr, ny, col, mat, vary: !!(opt && opt.vary) });
+    F.push({ r0, y0, r1, y1, nr, ny, col, mat, vary: !!(opt && opt.vary), look: !!(opt && opt.look) });
   };
   const O = R_OUT;
   // ---- outer face, top -> bottom
@@ -231,7 +231,7 @@ function shellFaces() {
   fc(I_EAVE, -31.0, R_IN, -30.4, 0, 1, CL.hullIn2, M.hullIn2);                   // soffit
   fc(R_IN, -30.4, R_IN, -29.4, -1, 0, CL.hullIn, M.hullIn, { vary: 1 });
   fc(R_IN, -29.4, I_CAV, -29.4, 0, 1, CL.seal, M.seal);                           // arcade floor
-  fc(I_CAV, -29.4, I_CAV, 29.4, -1, 0, CL.cavity, M.cavity);                      // arcade back wall
+  fc(I_CAV, -29.4, I_CAV, 29.4, -1, 0, CL.cavity, M.cavity, { look: 1 });          // arcade back wall（R23 观景口在此开洞）
   fc(I_CAV, 29.4, R_IN, 29.4, 0, -1, CL.seal, M.seal);                            // arcade ceiling
   fc(R_IN, 29.4, R_IN, 30.4, -1, 0, CL.hullIn, M.hullIn, { vary: 1 });
   fc(R_IN, 30.4, I_EAVE, 31.0, 0, -1, CL.hullIn2, M.hullIn2);
@@ -242,8 +242,16 @@ function shellFaces() {
 }
 const FACES = shellFaces();
 
+// Round 23：环心观景台在**内拱廊背墙**上开的白名单口（每座厅一个）。只切 I_CAV 这面墙，
+// 外表面 r=646 不动；洞的边缘角插进 ANG，保证边界精确、不是扇区锯齿。
+const R23 = ringInteriorPlan();
+const LOOKS = R23.HALLS.map((h) => ({ a: h.lookA, ha: h.lookHalf, y0: R23.LOOK.y0, y1: R23.LOOK.y1 }));
+const inLook = (a) => LOOKS.some((L) => angDist(a, L.a) < L.ha + 1e-9);
+const normA = (x) => ((x % TAU) + TAU) % TAU;
+
 // angular sample list; the dock wedge is removed and its two exact edge angles
-// are re-inserted so the shell ends exactly on the portal jambs.
+// are re-inserted so the shell ends exactly on the port jambs (and the two lookout
+// openings get exact edges too).
 const ANG = (() => {
   const list = [];
   for (let s = 0; s < SEG; s++) {
@@ -253,6 +261,7 @@ const ANG = (() => {
     }
   }
   list.push(A0, A1);
+  for (const L of LOOKS) { list.push(normA(L.a - L.ha), normA(L.a + L.ha)); }
   list.sort((x, y) => x - y);
   return list;
 })();
@@ -272,6 +281,13 @@ function buildShell(b, sec) {
       if (f.vary) {
         col = mulc(col, sh);
         if (sec.tint[s]) col = mixc(col, CL.hull2, 0.22);
+      }
+      // Round 23：内拱廊背墙在环心观景口处只保留洞口上下两段（洞本身由 ring-interior 包边）
+      if (f.look && inLook(am)) {
+        const L = LOOKS.find((l) => angDist(am, l.a) < l.ha + 1e-9);
+        surf(b, a0, a1, f.r0, f.y0, f.r1, L.y0, col, f.mat, f.nr, f.ny);
+        surf(b, a0, a1, f.r0, L.y1, f.r1, f.y1, col, f.mat, f.nr, f.ny);
+        continue;
       }
       surf(b, a0, a1, f.r0, f.y0, f.r1, f.y1, col, f.mat, f.nr, f.ny);
     }
@@ -404,6 +420,8 @@ function buildWindows(b, sec, rnd) {
       for (let j = 0; j < 7; j++) {
         const A = baseA + ((j + 0.5) / 7) * SECT;
         if (angDist(A, DOCK_A) < DOCK_HA + IN_HW / I_CAV + 0.012) continue;
+        // Round 23：观景口位置的内拱廊窗不画（洞取代了它们；计数也不记，保持账目一致）
+        if (inLook(A) && row.y + row.hh > LOOKS[0].y0 && row.y - row.hh < LOOKS[0].y1) continue;
         const st = winState(rnd);
         drawWindow(b, A, row.y - row.hh, row.y + row.hh, IN_HW, R_IN + 2.2, st, { noFrame: true, br: 0.78 + 0.30 * rnd() });
         stat[st]++;

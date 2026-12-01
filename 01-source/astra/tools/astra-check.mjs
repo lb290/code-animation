@@ -123,7 +123,7 @@ for (const m of MODULES) {
 console.log('\n[世界]');
 ok(total.tris <= WORLD_MAX, '世界静态三角 ' + fmt(total.tris) + ' ≤ ' + fmt(WORLD_MAX) + '（软上限）');
 ok(Number.isFinite(ST.ringR) && ST.ringR === 600, '契约 ST.ringR=600（layout.js 单一事实源）');
-ok(L.views.length === 42, '观景点 ' + L.views.length + ' 个（URL ?view= 与截图计划引用；R21 追加 31..38，R22 追加 39..41 后街）');
+ok(L.views.length === 44, '观景点 ' + L.views.length + ' 个（URL ?view= 与截图计划引用；R21 31..38 / R22 后街 39..41 / R23 观景台 42..43）');
 let badView = 0;
 for (const v of L.views) {
   const d = Math.hypot(v.pos[0], v.pos[1], v.pos[2]);

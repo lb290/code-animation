@@ -89,6 +89,20 @@ export function RP() {
     mezzT: 0.55,        // 夹层板厚（看台板）
   };
 
+  // Round 23 · 环心观景台：每座厅的上夹层（y=+4）在内墙上开一个大观景口，跨过内拱廊
+  // （r 554..560.5 的空腔）朝 hub 看——穹顶 / 六条辐条 / 脊柱全在画面里。这是第二处
+  // 在 station-ring 上开的白名单口（第一处是 270° 对接港）：只切**内拱廊背墙**，
+  // 外表面 r=646 的水密性不动（station-ring-check 的穿港/水密射线不受影响）。
+  const LOOK = {
+    halfArc: 11.0,        // 观景口角半宽（r=600 处弧长 22 m ≈ 3 个开间）
+    y0: 4.0,              // 下沿 = 上夹层地面（−19.2 + 23.2）
+    y1: 17.2,             // 上沿（低于内窗第二排 17.7，别切到那排窗）
+    rMouth: 554.0,        // 内拱廊口（hub 一侧）
+    rBack: 560.5,         // 内拱廊背墙（station-ring 的 I_CAV，要开洞的那面）
+    rWall: 562.5,         // 厅内墙（也要开洞）
+    tC: 0.5,              // 每座厅的观景口中心（t 坐标）
+  };
+
   // Round 22 · 后街：每座厅的远端墙（星门）后面再接一段**更矮更窄**的环向内街。
   // 截面比主厅小（r 574..636、净高 25.6 m），所以读起来是"从大厅走进后巷"，不是第二座大厅。
   const BACK = {
@@ -124,6 +138,9 @@ export function RP() {
     h.backA1 = h.aFar + h.dir * BACK.spanRad;
     h.backMid = (h.backA0 + h.backA1) / 2;
     h.backHalfArc = (BACK.spanRad * 600) / 2;
+    // Round 23：环心观景口（角度中心 + 角半宽，弧度）
+    h.lookA = h.aDoor + (h.aFar - h.aDoor) * LOOK.tC;
+    h.lookHalf = LOOK.halfArc / 600;
   }
 
   // 观景点 31..38（只追加在 layout.js L.views 末尾）。
@@ -155,11 +172,17 @@ export function RP() {
       pos: [0.46, 605, -6.0], look: [0.94, 598, -12.0] },
     { hall: 1, back: true, name: '后街灯廊', en: 'THE LANTERN ALLEY', fov: 72,
       pos: [0.30, 600, -8.0], look: [0.88, 606, -11.0] },
+    // ---- Round 23 · 环心观景台（上夹层内墙上的大观景口，朝 hub）
+    // lookout:true 时 pos 是 [r, y]（角度取该厅 lookA），look 是世界坐标（直接看环心）
+    { hall: 0, lookout: true, name: '环心观景台', en: 'THE HUB LOOKOUT', fov: 76,
+      pos: [557.5, 7.2], lookWorld: [0, 45, 0] },
+    { hall: 1, lookout: true, name: '环心穹顶', en: 'THE HUB DOME', fov: 82,
+      pos: [556.0, 5.4], lookWorld: [0, 120, 0] },
   ];
 
   return { DEG, PI, TAU, RING_R, HALF_W, HALF_H, R_OUT, R_IN,
     DOCK: { A: DOCK_A, A0, A1, HA: DOCK_HA, HW: PORT_HW, HH: PORT_HH },
-    HALL, BACK, HALLS, VIEWS };
+    HALL, BACK, LOOK, HALLS, VIEWS };
 }
 
 // ---------------------------------------------------------------- 厅内坐标
@@ -201,6 +224,15 @@ export function ringViewList() {
   const out = [];
   for (const v of rp.VIEWS) {
     const h = rp.HALLS[v.hall];
+    if (v.lookout) {
+      const a = h.lookA;
+      out.push({
+        name: v.name, en: v.en, fov: v.fov,
+        pos: [Math.cos(a) * v.pos[0], v.pos[1], Math.sin(a) * v.pos[0]],
+        look: v.lookWorld.slice(),
+      });
+      continue;
+    }
     const P2 = v.back ? (u, r, y) => backPoint(h, u, r, y) : (u, r, y) => hallPoint(h, u, r, y);
     out.push({
       name: v.name, en: v.en, fov: v.fov,
@@ -221,6 +253,9 @@ export function audioBoxes() {
       rIn: rp.HALL.rIn, rOut: rp.HALL.rOut, yFloor: rp.HALL.yFloor, yCeil: rp.HALL.yCeil });
     out.push({ key: h.key, aMid: h.backMid, halfArc: h.backHalfArc,
       rIn: rp.BACK.rIn, rOut: rp.BACK.rOut, yFloor: rp.BACK.yFloor, yCeil: rp.BACK.yCeil });
+    // Round 23：环心观景台（阳台伸进内拱廊 8.5 m，比分厅盒子更靠内）
+    out.push({ key: h.key, aMid: h.lookA, halfArc: rp.LOOK.halfArc + 3,
+      rIn: rp.LOOK.rMouth - 1, rOut: rp.LOOK.rWall + 1, yFloor: rp.LOOK.y0 - 1, yCeil: rp.LOOK.y1 + 1 });
   }
   return out;
 }

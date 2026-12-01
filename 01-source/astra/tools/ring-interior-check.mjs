@@ -114,7 +114,21 @@ ok(s.verts > 0 && s.tris / s.verts < 2.2, '顶点数合理（' + fmt(s.verts) + 
 console.log('\n[2] 世界包络 / 环带管腔');
 ok(s.nan === 0, '无 NaN / 非有限顶点');
 ok(s.far === 0, '无越界顶点（|x|,|z| ≤ 4000、|y| ≤ 1200）');
-ok(s.rMin >= 560.4, '最小半径 ' + s.rMin + ' ≥ 560.4（不碰内拱廊背墙 560.5）');
+// Round 23：环心观景台的阳台伸到内拱廊口（r=554），所以 rMin 放宽到 553.4；
+// 但**只有观景口角度范围、y 4..17.2 附近的顶点**可以低于 560.4（其余仍不许碰内拱廊背墙）。
+const LK0 = rp.LOOK;
+let inwardBad = 0, inwardCnt = 0;
+for (let i = 0; i < a.b.v.length; i += 11) {
+  const x = a.b.v[i], y = a.b.v[i + 1], z = a.b.v[i + 2];
+  const rr = Math.hypot(x, z);
+  if (!(rr < 560.4)) continue;
+  inwardCnt++;
+  const ang = Math.atan2(z, x);
+  const inAngle = rp.HALLS.some((h) => Math.abs(((ang - h.lookA + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < h.lookHalf + 0.02);
+  if (!inAngle || y < LK0.y0 - 1.6 || y > LK0.y1 + 1.6) inwardBad++;
+}
+ok(s.rMin >= 553.4, '最小半径 ' + s.rMin + ' ≥ 553.4（观景阳台到内拱廊口 554）');
+ok(inwardBad === 0, '低于 560.4 的顶点只出现在观景口范围内（' + inwardCnt + ' 个，越界 ' + inwardBad + '）');
 ok(s.rMax <= 643.4, '最大半径 ' + s.rMax + ' ≤ 643.4（不碰外舷窗凹龛背板）');
 ok(s.yMax <= 36, '|y| ' + s.yMax + ' ≤ 36（在环带管腔 ±37 内）');
 ok(s.hub === 0, 'hub 腔 r < 420 内 0 顶点（实际 ' + s.hub + '）');
@@ -265,6 +279,42 @@ ok(backFail === 0, '后街 6 条纵向射线 0 命中（' + backRes.join(' ') + 
 ok(B3.rIn >= 560.4 && B3.rOut <= 643.4, '后街截面 r ' + B3.rIn + '..' + B3.rOut + ' 在 560.4..643.4 内');
 ok(B3.yCeil <= 36 && B3.yFloor >= -36, '后街高度 ' + B3.yFloor + '..' + B3.yCeil + ' 在环带管腔 ±36 内');
 
+// ---------------------------------------------------------------- 8d. 环心观景台（Round 23）
+console.log('\n[8d] 环心观景台 / THE HUB LOOKOUTS');
+const LK = rp.LOOK;
+// 从厅内（r=575）穿过观景口望到 hub 侧（r=540）：0 命中（洞是真开的）
+let lookFail = 0, lookRes = [];
+for (const h of rp.HALLS) {
+  for (const y of [LK.y0 + 2, (LK.y0 + LK.y1) / 2, LK.y1 - 2]) {
+    const a = h.lookA;
+    const p0 = [Math.cos(a) * 575, y, Math.sin(a) * 575];
+    const p1 = [Math.cos(a) * 540, y, Math.sin(a) * 540];
+    const hits = rayHits(c.b, p0, p1).length;
+    if (hits > 0) lookFail++;
+    lookRes.push(h.key + '@' + y.toFixed(1) + ':' + hits);
+  }
+}
+ok(lookFail === 0, '两座厅 × 3 条穿观景口射线 0 命中（' + lookRes.join(' ') + '）');
+// 对照：观景口上方 / 观景口角度外的同高度射线必须命中实墙
+let lookCtrl = 0;
+for (const h of rp.HALLS) {
+  for (const [a, y] of [[h.lookA, LK.y1 + 4], [h.lookA + h.lookHalf * 2.2, (LK.y0 + LK.y1) / 2]]) {
+    const p0 = [Math.cos(a) * 575, y, Math.sin(a) * 575];
+    const p1 = [Math.cos(a) * 540, y, Math.sin(a) * 540];
+    if (rayHits(c.b, p0, p1).length === 0) lookCtrl++;
+  }
+}
+ok(lookCtrl === 0, '观景口上方 / 角度外的对照射线都命中实墙（异常 ' + lookCtrl + '）');
+// 阳台是实的：从阳台上方向下打射线必须落在 y≈4 的板面上
+let deckBad = 0, deckRes = [];
+for (const h of rp.HALLS) {
+  const aAng = h.lookA + 3 / 600;
+  const hits = rayHits(a.b, [Math.cos(aAng) * 556, 9, Math.sin(aAng) * 556], [Math.cos(aAng) * 556, 1, Math.sin(aAng) * 556]);
+  if (!hits.length) deckBad++;
+  deckRes.push(h.key + ':' + hits.length);
+}
+ok(deckBad === 0, '观景台阳台板命中（' + deckRes.join(' ') + '）');
+
 // ---------------------------------------------------------------- 8c. 室内浮尘（动态 billboard）
 console.log('\n[8c] 室内浮尘');
 const dust = (a.ctx.bbDyn || []).filter((s) => s && s.name === 'ringDust');
@@ -289,6 +339,7 @@ console.log('\nreport', JSON.stringify({
   lights: a.ctx.points.length, lanterns: a.ctx.lanterns.length,
   halls: rp.HALLS.map((h) => h.key), door: DR,
   backStreet: { r: [B3.rIn, B3.rOut], y: [B3.yFloor, B3.yCeil] },
+  lookout: { halfArcDeg: +(LK.halfArc / 600 * 180 / Math.PI).toFixed(2), y: [LK.y0, LK.y1], r: [LK.rMouth, LK.rWall] },
   motes: moteCount,
   deterministic: s.hash === s2.hash && floatDiff === 0,
 }, null, 1));
