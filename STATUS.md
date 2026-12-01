@@ -4,17 +4,17 @@
 > 本页只写**现在**；每轮的历史在 [HANDOFF.md](HANDOFF.md)，每天的过程在 [05-daily/](05-daily/)。
 
 <!-- AUTO:START -->
-> 自动生成 · 2026-12-01 21:47 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
+> 自动生成 · 2026-12-01 22:41 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
 
 | 项 | 值 |
 |---|---|
-| 分支 / HEAD（生成时） | `main` @ `850acf0` · docs(astra): 第二十二轮交接/日记/README + STATUS 事实块（582.7 KB / 650,522 tri / 42 观景 / 16 体检） |
-| 工作树 | 3 个改动（5-daily/2026-12-01.md、HANDOFF.md、STATUS.md） |
+| 分支 / HEAD（生成时） | `main` @ `2fe56b1` · feat(astra): 环心观景台——上夹层内墙打穿，跨内拱廊正对穹顶（R23） |
+| 工作树 | 4 个改动（5-daily/2026-12-01.md、HANDOFF.md、README.md、STATUS.md） |
 | 成品 · 天空鲸城 | `04-output/CIELO.html` · 1061.4 KB |
 | 成品 · 天空之城 · 灯祭 | `04-output/CELESTIA.html` · 145.0 KB |
-| 成品 · 星鲸环（画中世界） | `04-output/ASTRA.html` · 582.7 KB |
+| 成品 · 星鲸环（画中世界） | `04-output/ASTRA.html` · 586.2 KB |
 | 几何体检 | CIELO 31 项 · ASTRA 16 项 |
-| 内容规模 | 观景点 天空鲸城 84 · 星鲸环 42 ；抄本 32 页 |
+| 内容规模 | 观景点 天空鲸城 84 · 星鲸环 44 ；抄本 32 页 |
 | 最近日记 | `05-daily/2026-12-01.md` |
 <!-- AUTO:END -->
 
@@ -26,7 +26,8 @@
 巨型环站「鲸环站」：环带 / 六条辐条 / 可飞入的玻璃穹顶中庭 / 56 m 黄铜鲸骨；环带下沿挂着**两条长廊**——
 朝巨行星的**悬灯画廊**（彩窗画室 / 丝绒茶厅 / 玻璃工坊 / 青花书房）与朝银河带的**星海长廊**
 （星语阁 / 琉璃海阁 / 星花暖房 / 水月宫）；**环带内部**（2026-12-01 第二十一/二十二轮）从对接港隧道两侧开了两道真门洞，
-进去是两座 117.8×80×45 m 的可飞入站厅（环带主厅 / 环带内街），星门后面还各接一条 78.5 m 的**后街**，共 **42 个观景点**）。
+进去是两座 117.8×80×45 m 的可飞入站厅（环带主厅 / 环带内街），星门后面还各接一条 78.5 m 的**后街**；
+上夹层的内墙打穿成**环心观景台**——阳台伸到内拱廊口，正对穹顶与 41 根辐条，共 **44 个观景点**）。
 **ASTRA 现在是有声的**（2026-11-29 第十八轮）：一套全程序化的 WebAudio 环境音按机位分 **21 个区**（太空 / 环带 / 港口 / 穹顶 /
 两条廊桥 / 八间房各自的房间声 / 环带内部两座站厅），**没有一个音频文件**；第十九轮又按用户听感把低频的「发动机味」拆掉
 （低频全 sine + 20–50 s 慢呼吸 + 慢速声像漂移，体检加了 4 条防复发断言）。两个世界都能装到主屏幕离线玩（各有自己的 PWA 壳）。
@@ -38,7 +39,7 @@
 | 入口 | 地址 | 说明 |
 |---|---|---|
 | 天空鲸城 CIELO | <https://lb290.github.io/code-animation/04-output/CIELO.html> | 主成品（1,061.4 KB / 2,163,136 tri / 84 观景 / 32 页抄本） |
-| **星鲸环 ASTRA** | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | 画中太空世界（582.7 KB / 650,522 tri / **42 观景：两条长廊八间房 + 环带内部两座站厅 + 两条后街** / **有声**（21 个分区） / PWA v22 可装主屏离线玩） |
+| **星鲸环 ASTRA** | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | 画中太空世界（586.2 KB / 652,318 tri / **44 观景：两条长廊八间房 + 环带内部两座站厅 + 两条后街 + 环心观景台** / **有声**（21 个分区） / PWA v23 可装主屏离线玩） |
 | 天空之城 · 灯祭 CELESTIA | <https://lb290.github.io/code-animation/04-output/CELESTIA.html> | 夜景浮岛灯市 |
 | 首页（全部入口） | <https://lb290.github.io/code-animation/> | 三件作品索引 |
 | 成片与图集 | <https://github.com/lb290/code-animation/releases> | 《天空巡礼》、AETHER 1080p |
@@ -47,36 +48,36 @@
 > → 点击 → 2.4 s 坠入画中 → ASTRA；在 ASTRA 里按 `R` 或点左下「回到画中」→ 回到画架前（`?at=easel`）。
 > 也可以直接打开上面的 ASTRA 链接。
 
-## 2. 本轮（Round 22 · 2026-12-01 晚）：环带内部再往深做——星门变真通道 + 两条后街
+## 2. 本轮（Round 23 · 2026-12-01 深夜）：环心观景台——把环带内部接到「环心」上
 
-**用户委托**：「**你看还有什么要改进，新制作的功能，继续做吧**」（承接第二十一轮的环带内部）。
-没有新施工合同：尺寸继续只从 `03-notes/astra-round21-ring-interior-brief.md` 的契约文件
-`src/ring-interior-plan.js` 读，这轮只往契约里加 `BACK`（后街截面/星门洞）与 3 个机位。
+**用户委托**：「**继续做吧**；**做好之后提交推送代码**」（承接第二十一/二十二轮的环带内部）。
+继续沿用 `03-notes/astra-round21-ring-interior-brief.md` 的契约文件，这轮往 `ring-interior-plan.js` 里加 `LOOK`（环心观景口）。
 
-**做了什么**：第二十一轮的两座厅尽头原来是一面「假星门」（发光板 + 星尘 + 钟盘，墙是实的）。
-这轮把星门改成 **18 m 宽 × 18.6 m 高的真洞**（门后接后街），每座厅后面接一条 **78.5 m 长**、
-截面更小（r 574..636、净高 25.6 m）的**后街**：两侧店铺立面 + 中央水池 + 长椅/花池/灯柱/吊灯 +
-摊位/货箱/吊招牌，尽头是一面 16.8×12.4 m 的**星图龛**（黄铜边框 + 64 颗星点 + 罗盘环 + 长椅）。
-另外全室内加了 **460 个动态浮尘**（暖/青小光点，和太空光尘同一套 bbDyn 系统），让空气"动"起来。
+**做了什么**：前两轮把环带内部做成了两座厅 + 两条后街，但所有"窗"都是贴面发光板——**看不见环心**。
+这轮把上夹层（y=+4）的内墙打穿，跨过 2 m 墙厚与**内拱廊背墙**（r=560.5），朝 hub 开一个
+**22 m × 13.2 m 的观景口**，阳台从厅内墙（562.5）伸到内拱廊口（554）——站在阳台上正对
+**41 根辐条汇聚的穹顶 / 脊柱 / 环带内侧**，这是全站最好的一眼。为此第一次在 `station-ring` 的
+**内拱廊背墙**上开了白名单口（第二处开工的 station-ring 面；第一处是 270° 对接港），
+外表面 r=646 的水密性完全不动。
 
 | # | 项目 | 状态 |
 |---|---|---|
-| 1 | **契约扩 `BACK`**：后街 r 574..636 / 地面 −19.2 / 天花 +6.4（净高 25.6 m）/ 环向 7.5°（≈78.5 m）/ 星门洞 r 592..610 × y −19.2..−0.6；每座厅多 `backA0/backA1/backMid/backHalfArc`；新增 `backAngle/backPoint/audioBoxes()` | ✅ |
-| 2 | **星门变真通道**：远端墙从"整面墙 + 假门"改成"带 18×18.6 m 洞的墙"（4 块 quad + 门洞内壁 + 黄铜贴脸 + 拱心石 + 门槛）；钟盘移到门楣上方实墙；原星尘挪进后街尽头的星图龛 | ✅ |
-| 3 | **两条后街**（`buildBackStreet`，+7,444 tri）：深色钢板地面 + 黄铜圆章、深色天花 + 径向梁 + 中央暖光带、两侧店铺立面（各 5 间，凹龛 + 发光橱窗 + 招牌 + 雨棚）、中央水池（黄铜盆 + 发光水面 + 三层喷柱）、长椅 4 / 花池 4 / 灯柱 6 / 吊灯 5、摊位 3 / 货箱 5 / 吊招牌 3、尽头星图龛 | ✅ |
-| 4 | **室内浮尘**：`ctx.bbDyn` 新增 `ringDust`（460 点，两厅 + 两后街，additive、缓慢漂移、确定性种子） | ✅ |
-| 5 | **观景 39 → 42**（只追加）：39 后街入口 / 40 后街长街（主厅侧）/ 41 后街灯廊（内街侧）；同步 `layout`、`astra-check`、`views.mjs`、`audio-check` EXPECT | ✅ |
-| 6 | **声音**：`audioBoxes()` 让每座厅 + 它的后街各一个盒子（后街沿用所属厅的 key，同一套房间声），`audio-check` EXPECT 补 39..41；点光重新分配为「每厅 3 + 后街 1 = 8」（模块上限） | ✅ |
-| 7 | **体检加固（第 16 项内）**：新增「两厅 × 3 条穿星门射线 0 命中 + 星门上方/旁对照射线命中实墙」「后街 6 条纵向射线 0 命中」「后街截面包络」「浮尘 460 ∈ [200,900] 且位置/颜色全有限」 | ✅ |
-| 8 | **PWA v22**：VERSION → `astra-v22.0-2026-12-01`，`pwa-check` 前缀同步 | ✅ |
-| 9 | 数字：`ASTRA.html` 588,975 → **596,707 B（582.7 KB）/ gzip 193,946**；世界静态 643,078 → **650,522 tri**（ringInterior 31,682 → 39,126）；观景 39 → **42**；模块 39,126 tri / 8 点光 / 18 billboard / 460 浮尘 | ✅ |
+| 1 | **契约扩 `LOOK`**：观景口角半宽 11 m（≈22 m）、y 4..17.2（下沿 = 上夹层地面）、rMouth 554 / rBack 560.5 / rWall 562.5、tC 0.5；每座厅多 `lookA/lookHalf`；新增 2 个机位（42/43，`lookWorld` 直接看环心） | ✅ |
+| 2 | **station-ring 开白名单口**：内拱廊背墙（I_CAV 面）在两座厅的观景角度范围内按洞口的 y 段拆成上下两块；洞的边缘角插进 `ANG`（边界精确、不是扇区锯齿）；同范围的内拱廊窗不再画、也不记数（窗口账目仍自洽：4,504 扇 / 3,994 亮） | ✅ |
+| 3 | **ring-interior 开洞 + 阳台**：内墙在洞口范围拆成三段建（洞两侧 + 洞上方）；阳台板（554..562.5，板厚 0.55）+ 黄铜栏杆（观景口前不装）+ 2 m 墙厚内壁 + 厅侧黄铜贴脸 + 门楣发光牌；2 台黄铜望远镜（镜筒朝 hub）+ 2 长椅 + 2 花池 + 顶部暖光带 | ✅ |
+| 4 | **上夹层栏杆让位**：`balustrade()` 增加 `cut` 参数，y=+4 那层在观景口角度范围不装栏杆——从夹层走道能直接走进阳台，不翻栏杆 | ✅ |
+| 5 | **观景 42 → 44**（只追加）：42 环心观景台（主厅侧，看穹顶/辐条/脊柱）/ 43 环心穹顶（内街侧，仰视穹顶）；同步 `layout`、`astra-check`、`views.mjs`、`audio-check` | ✅ |
+| 6 | **声音**：`audioBoxes()` 给阳台加盒子（沿用所属厅分区），EXPECT 补 42/43 | ✅ |
+| 7 | **体检加固（第 16 项内）**：`rMin` 规则改为「≥553.4 且低于 560.4 的顶点只允许出现在观景口角度/y 范围内」（3,528 个越界 0）；新增「两厅 × 3 条穿观景口射线 0 命中」「观景口上方/角度外对照射线命中实墙」「阳台板命中」 | ✅ |
+| 8 | **PWA v23**：VERSION → `astra-v23.0-2026-12-01`，`pwa-check` 前缀同步 | ✅ |
+| 9 | 数字：`ASTRA.html` 596,707 → **600,294 B（586.2 KB）/ gzip 195,317**；世界静态 650,522 → **652,318 tri**（ringInterior 39,126 → 39,966；stationRing 129,400 → 130,356）；观景 **44**；模块 8 点光 / 18 billboard / 460 浮尘 | ✅ |
 | 10 | 验收（真跑、串行）：`checkall` **16/16**、`interior-clearance` **24/24**、`audio-check` **36/36**、`pwa-check` **65/65**、`room-lum-check` **4/4**、`mobile-check` **20/20** | ✅ |
-| 11 | **发布核对（2026-12-01 21:46）**：`git push`（`850acf0`）后 Pages `status=built`（build commit = HEAD）；线上 ASTRA.html **Content-Length 596,707 B = 本地成品** | ✅ |
+| 11 | **发布核对**：`git push` 后 Pages `status=built`，线上 ASTRA.html 字节数 = 本地成品（见 HANDOFF 第二十三轮） | ⏳ |
 
-> **契约（以后动环带内部必须守）**：尺寸只从 `ring-interior-plan.js` 的 `RP()` 读（`HALL` = 主厅 / `BACK` = 后街）；
-> 厅盒 r ∈ [562.5, 642.4]、y ∈ [−19.2, 25.8]，后街 r ∈ [574, 636]、y ∈ [−19.2, 6.4]；
-> 门洞下沿 = 隧道月台顶面 = 厅地面 −19.2，星门洞下沿 = 厅地面；改任一侧都要跑 `ring-interior-check`
-> （合并汤射线：门洞 / 星门 / 厅内 / 后街 / 穿港）与 `station-ring-check`。
+> **契约（以后动环带内部必须守）**：尺寸只从 `ring-interior-plan.js` 的 `RP()` 读（`HALL` 主厅 / `BACK` 后街 / `LOOK` 观景口）；
+> 厅盒 r ∈ [562.5, 642.4]、后街 r ∈ [574, 636]、**观景阳台 r ∈ [554, 562.5]（y ∈ [4, 17.2]）**；
+> **内拱廊背墙（I_CAV=560.5）只允许在这两个观景口范围开洞**——这是 station-ring 的第二类白名单口，
+> 改动必须同时跑 `ring-interior-check`（穿观景口射线 + 顶点范围）与 `station-ring-check`（外壳水密/窗口账目）。
 
 ## 3. 下一步（≤5 条，按优先级）
 
@@ -85,12 +86,13 @@
 2. **声音复听（戴耳机）**：`ringHall` / `ringStreet` 两个分区（现在后街也归它们）只做了仪器验收，
    主厅是 warm pad、内街是低频货运噪声——内街低频别又变成"发动机味"（A2 配方断言只防波形不防比例）；
    顺带复听太空 view1 / 穹顶 view5 / 水月宫 view28。要调只动 `audio.js` 的 `LEVEL` / L 表 / 慢呼吸。
-3. **环带内部再往深做**：现在每侧是「11.25° 主厅 + 7.5° 后街」；下一步可以把后街接到临扇区（96 段条带、
-   每段 3.75°）做成整圈内街，或者给后街加"人的痕迹"（告示牌 / 咖啡座 / 报刊架 / 行李车）。
+3. **环带内部再往深做**：现在每侧是「11.25° 主厅 + 7.5° 后街 + 1 个环心观景台」；下一步可以
+   ① 给后街加"人的痕迹"（告示牌 / 咖啡座 / 报刊架 / 行李车）；② 把后街接到临扇区做成整圈内街
+   （96 段条带、每段 3.75°）；③ 观景台再加一层（下层看台也开一个口，专看脊柱底部）。
    P3「舷窗变真窗」仍要先改 `station-ring-check` 的水密断言（新开口白名单）并写进合同，**不能顺手破**。
-4. **产品改进 C「游客护照」**：CIELO 32 页 + ASTRA **42 景**，集齐出「通关证书」，复用明信片出片管线
+4. **产品改进 C「游客护照」**：CIELO 32 页 + ASTRA **44 景**，集齐出「通关证书」，复用明信片出片管线
    （见 [03-notes/cielo-product-ideas.md](03-notes/cielo-product-ideas.md)）。
-5. **静帧图集归档**：42 张终版静帧现在只在 `04-output/_r21/`（临时、不入库）；要出成片图集就照 CIELO 的
+5. **静帧图集归档**：44 张终版静帧现在只在 `04-output/_r21/`（临时、不入库）；要出成片图集就照 CIELO 的
    `final-stills` 流程把 42 张钉成 JSON 清单（Round 8 做法）。
 
 ## 4. 硬约束（违反会返工）
@@ -105,11 +107,11 @@
 - **内存预算**：世界几何必须走 `B({chunked:true})` + `world.meshes` 分批流式上传；动 `geo.js/gl.js` 必须跑
   `node tools/geo-acc-check.mjs`（两个世界共用这两个文件，改完两边都要复跑）。
 - **验收四件套**：CIELO `checkall`(31/31) + `mobile-check` + `mem-check` + 旧/新截图零回归；
-  ASTRA `checkall`(**16/16**：ring/core/**ringInterior（环带内部两座站厅 + 两条后街：门洞/星门射线 + 厅内/后街空腔 + 穿港射线 + 浮尘）**/
+  ASTRA `checkall`(**16/16**：ring/core/**ringInterior（两座站厅 + 两条后街 + 环心观景台：门洞/星门/观景口射线 + 空腔 + 穿港 + 浮尘）**/
   gallery/painter/tearoom/atelier/study/promenade/astral/prism/bloom/aqua/
   **interior-clearance（外壳不侵入室内 + 桥面=门墙契约）**/props/世界)
   + **`audio-check`(36/36；A 分区 + A2 低频配方 + B 真实 AudioContext + 两个内部分区含后街)** +
-  **`pwa-check`(65/65，VERSION `astra-v22.0-2026-12-01`)** + **`room-lum-check`(4/4)** + `mobile-check`(**20/20**)。
+  **`pwa-check`(65/65，VERSION `astra-v23.0-2026-12-01`)** + **`room-lum-check`(4/4)** + `mobile-check`(**20/20**)。
   **验收脚本必须串行跑**（并行抢 CDP 端口会出假失败/假读数，第十四轮踩过）。
 - **沙箱工具链会变，先探再干**：danger-full-access 下 **Chrome 能起、子进程管道能通**（第十八轮实测：`mobile-check` 20/20、
   `shot.mjs` 可用）；workspace-write 下 node **起不了 Chrome**（mojo 命名管道被拦）、子进程**管道**也会 EPERM
@@ -149,16 +151,16 @@ cd 01-source/cielo; node build.mjs; node tools/checkall.mjs
 # 5. ASTRA 基线（构建 + 16 项体检：两条长廊、八间房、环带内部两座站厅、外壳不侵入室内、世界体检）
 cd ../astra; node build.mjs; node tools/checkall.mjs
 node tools/interior-clearance-check.mjs       # 单跑"外壳 vs 室内空腔"（24 条，最容易被改坏的那条契约）
-node tools/ring-interior-check.mjs            # 单跑"环带内部"（门洞/星门射线 / 厅内+后街空腔 / 穿港射线 / 浮尘，39.1k tri）
+node tools/ring-interior-check.mjs            # 单跑"环带内部"（门洞/星门/观景口射线 + 空腔 + 穿港 + 浮尘，40k tri）
 # 6. 浏览器验收（串行；先确认本会话能不能起 Chrome）
 cd ../cielo; node tools/mobile-check.mjs      # 触屏/画质/抄本/明信片 + 桌面回归
 cd ../astra; node tools/mobile-check.mjs      # 星鲸环触屏 + 桌面回归（20 条，含声音按钮）
 node tools/audio-check.mjs                    # 36 条声音体检（21 个分区含 ringHall/ringStreet + 低频配方 + 真实 AudioContext + RMS + 频谱 + 静音记忆）
 node tools/pwa-check.mjs                      # 65 条 PWA 体检（manifest / 图标 / SW / 离线缓存）
 node tools/room-lum-check.mjs --file=ASTRA.html   # 四机位亮度回归（v24/25/26/27）
-# 7. 42 个观景点静帧（需要 Chrome/或逐张 page_screenshot；产物在 04-output/_r21/，不入库）
+# 7. 44 个观景点静帧（需要 Chrome/或逐张 page_screenshot；产物在 04-output/_r21/，不入库）
 cd ../astra; node tools/views.mjs ../../04-output/_r21/astra
-# 7a. 只看环带内部：?only=stationRing,ringInterior&view=31 / 39（主厅 / 后街单模块调试）
+# 7a. 只看环带内部：?only=stationRing,ringInterior&view=31 / 39 / 42（主厅 / 后街 / 环心观景台）
 # 7b. 亮度与"闪"的量化：?light=1（静态）/ ?flicker=1（绕站 180 步；headless 要用 --gpu=default）
 # 8. 浏览器里看（桌面 8099；平板联调加 --host=0.0.0.0）
 cd ../cielo; node tools/serve.mjs --host=0.0.0.0
@@ -197,8 +199,8 @@ URL：`?view=` `?cam=` `?tod=day|dusk|night`（CIELO）`?freeze=` `?noui` `?q=lo
 | [01-source/astra/src/layout.js](01-source/astra/src/layout.js) | 星鲸环唯一锚点表（环站尺寸 / 穹顶 / **31 个观景点**） |
 | [01-source/astra/src/interiors-plan.js](01-source/astra/src/interiors-plan.js) | **两条长廊与八间房的唯一尺寸真值**（两个 venue 的方位 / **外壳系 vs 房间系**两套坐标系 / 门洞窗洞 / 观景点 / 探针） |
 | [01-source/astra/tools/interior-clearance-check.mjs](01-source/astra/tools/interior-clearance-check.mjs) | **第二十轮新增体检**：外壳三角不得进入室内空腔（SAT）+ 桥面外沿必须与房门墙重合 + 门口 3 m 有桥面 |
-| [01-source/astra/src/ring-interior-plan.js](01-source/astra/src/ring-interior-plan.js) | **第二十一/二十二轮冻结契约**：两座站厅 + 后街的尺寸 / 12×10 m 门洞 / 18×18.6 m 星门洞 / 11 个新观景机位（31..38 + 39..41）/ 厅盒与声音盒（station-ring / ring-interior / layout / audio / 体检共读） |
-| [01-source/astra/src/ring-interior.js](01-source/astra/src/ring-interior.js) | **第二十一/二十二轮**：环带内部两座可飞入站厅 + 两条后街（39.1k tri：两层看台/黄铜柱列/店铺/星门真通道；集装箱/龙门吊/市集/后街店铺/星图龛/460 浮尘） |
+| [01-source/astra/src/ring-interior-plan.js](01-source/astra/src/ring-interior-plan.js) | **第二十一~二十三轮冻结契约**：两座站厅 + 后街 + 环心观景口的尺寸 / 12×10 m 门洞 / 18×18.6 m 星门洞 / 22×13.2 m 观景口 / 13 个新观景机位（31..43）/ 厅盒与声音盒（station-ring / ring-interior / layout / audio / 体检共读） |
+| [01-source/astra/src/ring-interior.js](01-source/astra/src/ring-interior.js) | **第二十一~二十三轮**：环带内部两座可飞入站厅 + 两条后街 + 环心观景台（40k tri：两层看台/黄铜柱列/店铺/星门真通道；后街店铺/星图龛；观景阳台/望远镜/460 浮尘） |
 | [01-source/astra/tools/ring-interior-check.mjs](01-source/astra/tools/ring-interior-check.mjs) | **第二十一轮新增体检（第 16 项）**：门洞射线 / 厅内空腔射线 / 穿港射线 / 包络 / 确定性（合并汤 = stationRing + ringInterior） |
 | [01-source/astra/src/room-shell.js](01-source/astra/src/room-shell.js) | 八间房共用外壳（厚墙 / 真门洞 / 30 m 拱窗 / 地台顶板线脚） |
 | [01-source/astra/src/room-gallery.js](01-source/astra/src/room-gallery.js) | 悬灯画廊本体（廊桥 / 吊索 / 灯笼顶 / 中央塔 / 灯与光斑） |
