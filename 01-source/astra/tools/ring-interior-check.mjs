@@ -17,7 +17,7 @@
 import { B } from '../src/engine.js';
 import { buildRingInterior } from '../src/ring-interior.js';
 import { buildStationRing } from '../src/station-ring.js';
-import { RP, hallPoint } from '../src/ring-interior-plan.js';
+import { RP, hallPoint, backAngle } from '../src/ring-interior-plan.js';
 import { ST } from '../src/layout.js';
 
 const PORT_HW = 35.2, PORT_HH = 26;
@@ -29,13 +29,13 @@ const ok = (cond, msg) => { console.log((cond ? '  PASS ' : '  FAIL ') + msg); i
 
 function buildOne() {
   const b = new B();
-  const ctx = { points: [], lanterns: [], props: {}, failures: [] };
+  const ctx = { points: [], lanterns: [], bbDyn: [], props: {}, failures: [] };
   buildRingInterior(b, ctx);
   return { b, ctx };
 }
 function buildCombined() {
   const b = new B();
-  const ctx = { points: [], lanterns: [], props: {}, failures: [] };
+  const ctx = { points: [], lanterns: [], bbDyn: [], props: {}, failures: [] };
   buildStationRing(b, ctx);
   buildRingInterior(b, ctx);
   return { b, ctx };
@@ -222,16 +222,81 @@ for (const h of rp.HALLS) {
 }
 ok(cavFail === 0, '厅内 6 条纵向射线 0 命中（' + cavRes.join(' ') + '）');
 
+// ---------------------------------------------------------------- 8b. 后街（Round 22）
+console.log('\n[8b] 后街 / THE BACK STREETS');
+const B3 = rp.BACK;
+// 星门是真通道：厅内 → 后街，穿过星门洞 0 命中；门洞上方对照射线命中实墙
+let gateFail = 0, gateRes = [];
+for (const h of rp.HALLS) {
+  const dir = dirOf(h);
+  const a0 = h.aFar - dir * (1.0 * Math.PI / 180);
+  const a1 = h.backA0 + dir * ((B3.wallT + 5.0) / 600);
+  for (const [r, y] of [[601, -8], [595, -8], [607, -16]]) {
+    const hits = rayHits(c.b, [Math.cos(a0) * r, y, Math.sin(a0) * r], [Math.cos(a1) * r, y, Math.sin(a1) * r]).length;
+    if (hits > 0) gateFail++;
+    gateRes.push(h.key + ':' + hits);
+  }
+}
+ok(gateFail === 0, '两座厅 × 3 条穿星门射线 0 命中（' + gateRes.join(' ') + '）');
+let gateCtrl = 0;
+for (const h of rp.HALLS) {
+  const dir = dirOf(h);
+  const a0 = h.aFar - dir * (1.0 * Math.PI / 180);
+  const a1 = h.backA0 + dir * ((B3.wallT + 5.0) / 600);
+  for (const [r, y] of [[601, 2.5], [580, -8]]) {
+    const hits = rayHits(c.b, [Math.cos(a0) * r, y, Math.sin(a0) * r], [Math.cos(a1) * r, y, Math.sin(a1) * r]).length;
+    if (hits === 0) gateCtrl++;
+  }
+}
+ok(gateCtrl === 0, '星门上方 / 星门旁的对照射线都命中实墙（异常 ' + gateCtrl + '）');
+// 后街空腔
+let backFail = 0, backRes = [];
+for (const h of rp.HALLS) {
+  for (const [u0, r, y] of [[0.30, 605, 2], [0.62, 597, 2], [0.14, 601, -9]]) {
+    const p0 = [Math.cos(backAngle(h, u0)) * r, y, Math.sin(backAngle(h, u0)) * r];
+    const p1 = [Math.cos(backAngle(h, u0 + 0.08)) * r, y, Math.sin(backAngle(h, u0 + 0.08)) * r];
+    const hits = rayHits(a.b, p0, p1).length;
+    if (hits > 0) backFail++;
+    backRes.push(h.key + '@' + u0 + ':' + hits);
+  }
+}
+ok(backFail === 0, '后街 6 条纵向射线 0 命中（' + backRes.join(' ') + '）');
+// 后街截面在环带管腔里
+ok(B3.rIn >= 560.4 && B3.rOut <= 643.4, '后街截面 r ' + B3.rIn + '..' + B3.rOut + ' 在 560.4..643.4 内');
+ok(B3.yCeil <= 36 && B3.yFloor >= -36, '后街高度 ' + B3.yFloor + '..' + B3.yCeil + ' 在环带管腔 ±36 内');
+
+// ---------------------------------------------------------------- 8c. 室内浮尘（动态 billboard）
+console.log('\n[8c] 室内浮尘');
+const dust = (a.ctx.bbDyn || []).filter((s) => s && s.name === 'ringDust');
+ok(dust.length === 1, 'ctx.bbDyn 里有 1 个 ringDust 系统（实际 ' + dust.length + '）');
+let moteCount = 0, moteBad = 0;
+if (dust.length === 1) {
+  ok(!!dust[0].additive && typeof dust[0].fill === 'function', 'ringDust additive + fill 合法');
+  const sink = { count: 0, add(x, y, z, sz, rot, al, shape, col) {
+    this.count++;
+    if (![x, y, z, sz, al].every(Number.isFinite) || sz <= 0 || al < 0 || al > 1) moteBad++;
+    if (!Array.isArray(col) || !col.every(Number.isFinite)) moteBad++;
+  } };
+  dust[0].fill(12.3, sink);
+  moteCount = sink.count;
+}
+ok(moteCount >= 200 && moteCount <= 900, '浮尘数量 ' + moteCount + ' ∈ [200, 900]');
+ok(moteBad === 0, '浮尘位置/大小/透明度/颜色全部有限（异常 ' + moteBad + '）');
+
 // ---------------------------------------------------------------- report
 console.log('\nreport', JSON.stringify({
   tris: s.tris, verts: s.verts, rMin: s.rMin, rMax: s.rMax, yMax: s.yMax,
   lights: a.ctx.points.length, lanterns: a.ctx.lanterns.length,
-  halls: rp.HALLS.map((h) => h.key), door: DR, deterministic: s.hash === s2.hash && floatDiff === 0,
+  halls: rp.HALLS.map((h) => h.key), door: DR,
+  backStreet: { r: [B3.rIn, B3.rOut], y: [B3.yFloor, B3.yCeil] },
+  motes: moteCount,
+  deterministic: s.hash === s2.hash && floatDiff === 0,
 }, null, 1));
 
 if (fails.length) {
   console.log('\nFAIL\n - ' + fails.join('\n - '));
   process.exit(1);
 }
-console.log('\nPASS  ring-interior: ' + fmt(s.tris) + ' tris · 2 座厅（' + rp.HALLS.map((h) => h.key).join(' / ') +
-  '）· 门洞真开口 · 空腔 0 命中 · ' + a.ctx.points.length + ' 点光 · ' + a.ctx.lanterns.length + ' billboard · deterministic');
+console.log('\nPASS  ring-interior: ' + fmt(s.tris) + ' tris · 2 座厅 + 2 条后街（' + rp.HALLS.map((h) => h.key).join(' / ') +
+  '）· 门洞/星门真开口 · 厅内/后街空腔 0 命中 · ' + a.ctx.points.length + ' 点光 · ' + a.ctx.lanterns.length + ' billboard · ' +
+  moteCount + ' 浮尘 · deterministic');

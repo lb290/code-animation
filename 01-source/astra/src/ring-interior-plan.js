@@ -89,6 +89,17 @@ export function RP() {
     mezzT: 0.55,        // 夹层板厚（看台板）
   };
 
+  // Round 22 · 后街：每座厅的远端墙（星门）后面再接一段**更矮更窄**的环向内街。
+  // 截面比主厅小（r 574..636、净高 25.6 m），所以读起来是"从大厅走进后巷"，不是第二座大厅。
+  const BACK = {
+    rIn: 574.0, rOut: 636.0,
+    yFloor: -19.2, yCeil: 6.4,     // 净高 25.6 m
+    spanRad: 7.5 * DEG,            // 环向 ≈78.5 m（r=600）
+    wallT: 1.5,
+    gateR0: 592.0, gateR1: 610.0,  // 星门洞：18 m 宽
+    gateY0: -19.2, gateY1: -0.6,   // 18.6 m 高（下沿 = 厅地面）
+  };
+
   // 两座厅：aDoor 是门洞所在的径向平面（= 隧道切面），aFar 是远端。
   // side 只用于命名与镜像（+1 = A1 一侧朝 +X，−1 = A0 一侧朝 −X）。
   const HALLS = [
@@ -107,6 +118,12 @@ export function RP() {
     h.aMid = (h.aDoor + h.aFar) / 2;
     h.variant = h.variant || 'grand';
     h.halfArc = (HALL.spanRad * 600) / 2;   // 环向半长（弧长，m）
+    // Round 22：后街 = 从 aFar 再往同一方向延伸 spanRad
+    h.dir = Math.sign(h.aFar - h.aDoor) || 1;
+    h.backA0 = h.aFar;                      // 后街近端 = 主厅远端（星门墙）
+    h.backA1 = h.aFar + h.dir * BACK.spanRad;
+    h.backMid = (h.backA0 + h.backA1) / 2;
+    h.backHalfArc = (BACK.spanRad * 600) / 2;
   }
 
   // 观景点 31..38（只追加在 layout.js L.views 末尾）。
@@ -131,11 +148,18 @@ export function RP() {
       pos: [0.15, 600.0, -9.4], look: [-0.01, 593.0, -14.6] },
     { hall: 1, name: '内街市集', en: 'THE ARCADE MARKET', fov: 74,
       pos: [0.44, 604, 2.0], look: [0.90, 584, -14.0] },
+    // ---- Round 22 · 后街（星门后面那条更低更窄的环向内街，39..41）
+    { hall: 0, back: true, name: '后街入口', en: 'THE BACK STREET GATE', fov: 72,
+      pos: [0.05, 601, -13.6], look: [0.72, 601, -9.0] },
+    { hall: 0, back: true, name: '后街长街', en: 'THE BACK STREET', fov: 74,
+      pos: [0.46, 605, -6.0], look: [0.94, 598, -12.0] },
+    { hall: 1, back: true, name: '后街灯廊', en: 'THE LANTERN ALLEY', fov: 72,
+      pos: [0.30, 600, -8.0], look: [0.88, 606, -11.0] },
   ];
 
   return { DEG, PI, TAU, RING_R, HALF_W, HALF_H, R_OUT, R_IN,
     DOCK: { A: DOCK_A, A0, A1, HA: DOCK_HA, HW: PORT_HW, HH: PORT_HH },
-    HALL, HALLS, VIEWS };
+    HALL, BACK, HALLS, VIEWS };
 }
 
 // ---------------------------------------------------------------- 厅内坐标
@@ -162,17 +186,41 @@ export function hallContains(h, p, margin = 0) {
     && y >= RP().HALL.yFloor - margin && y <= RP().HALL.yCeil + margin;
 }
 
+// ---------------------------------------------------------------- 后街坐标（u∈[0,1]：0=星门，1=尽头）
+export function backAngle(h, u) {
+  return h.backA0 + (h.backA1 - h.backA0) * u;
+}
+export function backPoint(h, u, r, y) {
+  const a = backAngle(h, u);
+  return [Math.cos(a) * r, y, Math.sin(a) * r];
+}
+
 // ---------------------------------------------------------------- 观景点（世界坐标）
 export function ringViewList() {
   const rp = RP();
   const out = [];
   for (const v of rp.VIEWS) {
     const h = rp.HALLS[v.hall];
+    const P2 = v.back ? (u, r, y) => backPoint(h, u, r, y) : (u, r, y) => hallPoint(h, u, r, y);
     out.push({
       name: v.name, en: v.en, fov: v.fov,
-      pos: hallPoint(h, v.pos[0], v.pos[1], v.pos[2]),
-      look: hallPoint(h, v.look[0], v.look[1], v.look[2]),
+      pos: P2(v.pos[0], v.pos[1], v.pos[2]),
+      look: P2(v.look[0], v.look[1], v.look[2]),
     });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- 声音分区盒子（audio.js 共读）
+// 每座厅 + 它后面的后街各一个盒子；后街沿用所属厅的 key（同一套房间声）。
+export function audioBoxes() {
+  const rp = RP();
+  const out = [];
+  for (const h of rp.HALLS) {
+    out.push({ key: h.key, aMid: h.aMid, halfArc: h.halfArc,
+      rIn: rp.HALL.rIn, rOut: rp.HALL.rOut, yFloor: rp.HALL.yFloor, yCeil: rp.HALL.yCeil });
+    out.push({ key: h.key, aMid: h.backMid, halfArc: h.backHalfArc,
+      rIn: rp.BACK.rIn, rOut: rp.BACK.rOut, yFloor: rp.BACK.yFloor, yCeil: rp.BACK.yCeil });
   }
   return out;
 }

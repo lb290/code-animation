@@ -62,10 +62,12 @@ const EXPECT = {
   30: 'space',
   31: 'ringHall', 32: 'ringHall', 33: 'ringHall', 34: 'ringHall', 35: 'ringHall',
   36: 'ringStreet', 37: 'ringStreet', 38: 'ringStreet',
+  // Round 22：39/40 后街（主厅侧）、41 后街（内街侧）——后街沿用所属厅的分区
+  39: 'ringHall', 40: 'ringHall', 41: 'ringStreet',
 };
 
 const dir = new SoundDirector({ quiet: true });
-ok(VIEWS.length === 39, '观景点 39 个（与 astra-check / layout.js L.views 一致）', VIEWS.length);
+ok(VIEWS.length === 42, '观景点 42 个（与 astra-check / layout.js L.views 一致）', VIEWS.length);
 
 let zoneBad = [];
 for (let i = 0; i < VIEWS.length; i++) {

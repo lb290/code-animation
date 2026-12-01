@@ -20,7 +20,7 @@
 // ============================================================================
 import { box, cylinder, sphere, lathe, bar3, m4, mulc, mixc, rgb, mulberry32, TAU } from './engine.js';
 import { C } from './palette.js';
-import { RP, hallAngle, hallPoint, doorRect } from './ring-interior-plan.js';
+import { RP, hallAngle, hallPoint, backAngle, doorRect } from './ring-interior-plan.js';
 
 const PI = Math.PI;
 const SEED = 0x57A12101;   // 本模块自己的种子（不碰共享 rng）
@@ -628,68 +628,58 @@ function buildPortal(b, h) {
   }
 }
 
-// ---------------------------------------------------------------- 6. 远端墙（星门 / 壁画 / 钟盘）
+// ---------------------------------------------------------------- 6. 远端墙（星门 → 后街）
+// Round 22：星门从"假门 + 发光板"改成**真通道**——18 m 宽 × 18.6 m 高的洞口，门后接后街；
+// 钟盘移到门楣上方，星尘挪到后街尽头的星图龛里。
 function buildFarWall(b, h) {
-  const H = h.H;
-  const dir = Math.sign(h.a1 - h.a0) || 1;
+  const H = h.H, B = h.rp.BACK;
+  const dir = h.dir || Math.sign(h.a1 - h.a0) || 1;
   const aF = h.aFar - dir * 0.0002;
   const faceDir = -dir;
-  radialFace(b, aF, H.rIn, H.rOut, H.yFloor, H.yCeil, CL.wall, M.wall, faceDir, null);
-  for (const rr of [572, 596, 620, 636]) {
+  const gate = { r0: B.gateR0, r1: B.gateR1, y0: B.gateY0, y1: B.gateY1 };
+  radialFace(b, aF, H.rIn, H.rOut, H.yFloor, H.yCeil, CL.wall, M.wall, faceDir, gate);
+  // 壁柱（让开星门 592..610）
+  for (const rr of [570, 618, 636]) {
     at(b, aF + dir * 0.0006, rr, (H.yFloor + H.yCeil) / 2);
     box(b, 1.0, H.yCeil - H.yFloor, 1.9, CL.wallD, M.wall, { topCol: CL.cornice });
     b.pop();
   }
+  // 高处腰带 + 檐下灯带（都在星门之上）
+  for (const yy of [6.5, 18.5]) radialFace(b, aF + dir * 0.0006, H.rIn + 0.5, H.rOut - 0.5, yy, yy + 0.45, CL.brass, M.brass, faceDir, null);
   radialFace(b, aF + dir * 0.0006, H.rIn, H.rOut, H.yCeil - 2.0, H.yCeil - 1.45, CL.brass, M.brass, faceDir, null);
-  radialFace(b, aF + dir * 0.0006, H.rIn, H.rOut, H.yFloor + 1.2, H.yFloor + 1.6, CL.brassD, M.brassD, faceDir, null);
-  // 巨大拱形"星门"
-  const rc = 601, hw = 9.0, y0 = H.yFloor + 1.8, spring = y0 + 13.0, rise = 9.0;
-  const aW = aF - dir * 0.0008;
-  const N = mulc(TNG(aW), faceDir);
-  b.quad(P(aW, rc - hw, y0), P(aW, rc + hw, y0), P(aW, rc + hw, spring), P(aW, rc - hw, spring), mixc(CL.recess, C.cyanGlow, 0.10), M.recess, N);
-  // 星门内部：星尘点 + 门底青色光带（拱洞不能是黑洞）
-  {
-    const g = mulberry32(SEED ^ 0x77);
-    const aS = aW - dir * 0.00035;
-    for (let i = 0; i < 30; i++) {
-      const gx = rc - hw * 0.84 + g() * hw * 1.68;
-      const gy = y0 + 1.0 + g() * (spring - y0 - 1.6);
-      const s = 0.07 + g() * 0.13;
-      b.quad(P(aS, gx - s, gy - s), P(aS, gx + s, gy - s), P(aS, gx + s, gy + s), P(aS, gx - s, gy + s),
-        i % 3 ? CL.cyan : CL.warm, M.glow, N);
-    }
-    b.quad(P(aS, rc - hw * 0.72, y0 + 0.25), P(aS, rc + hw * 0.72, y0 + 0.25),
-      P(aS, rc + hw * 0.72, y0 + 0.9), P(aS, rc - hw * 0.72, y0 + 0.9), CL.cyan, M.glow, N);
-  }
-  for (let i = 0; i < 7; i++) {
-    const rr0 = rc - hw + 0.9 + i * 2.55;
-    b.quad(P(aW, rr0, y0 + 0.7), P(aW, rr0 + 0.75, y0 + 0.7), P(aW, rr0 + 0.75, spring - 0.4), P(aW, rr0, spring - 0.4),
-      i === 3 ? CL.cyan : CL.warmD, M.panelGlow, N);
-  }
-  // 拱顶填充 + 拱环
-  for (let i = 0; i < 12; i++) {
-    const t0 = (PI * i) / 12, t1 = (PI * (i + 1)) / 12;
-    const p0r = rc + hw * Math.cos(t0), p0y = spring + rise * Math.sin(t0);
-    const p1r = rc + hw * Math.cos(t1), p1y = spring + rise * Math.sin(t1);
-    b.tri(P(aW, rc, spring), P(aW, p0r, p0y), P(aW, p1r, p1y), CL.recess, M.recess, N, N, N);
-    b.quad(P(aW, p0r, p0y), P(aW, p1r, p1y), P(aW, p1r, p1y + 0.9), P(aW, p0r, p0y + 0.9), CL.brass, M.brass, N);
-  }
-  // 钟盘（圆盘 + 黄铜环 + 两根指针）
-  const aC = aF - dir * 0.0016;
-  discRadial(b, aC, rc, spring - 1.6, 2.3, CL.cornice, M.cornice, faceDir, 20);
-  discRadial(b, aC, rc, spring - 1.6, 2.5, CL.brassHi, M.brassHi, faceDir, 20);
-  discRadial(b, aC - dir * 0.0004, rc, spring - 1.6, 2.15, mixc(CL.cornice, CL.warm, 0.18), M.cornice, faceDir, 20);
+  radialFace(b, aF + dir * 0.0006, H.rIn, H.rOut, H.yFloor + 1.2, H.yFloor + 1.6, CL.brassD, M.brassD, faceDir, gate);
+  // 星门门套（黄铜贴脸，全部在洞口外沿）
+  const N = mulc(TNG(aF), faceDir);
+  const band = (r0, r1, y0, y1, col, mat) => b.quad(P(aF, r0, y0), P(aF, r1, y0), P(aF, r1, y1), P(aF, r0, y1), col, mat, N);
+  band(gate.r0 - 1.6, gate.r0, H.yFloor, gate.y1 + 1.6, CL.brassHi, M.brassHi);
+  band(gate.r1, gate.r1 + 1.6, H.yFloor, gate.y1 + 1.6, CL.brassHi, M.brassHi);
+  band(gate.r0 - 1.9, gate.r1 + 1.9, gate.y1, gate.y1 + 1.6, CL.brass, M.brass);
+  band(gate.r0 - 2.2, gate.r1 + 2.2, gate.y1 + 1.6, gate.y1 + 2.1, CL.brassD, M.brassD);
+  // 拱心石
+  at(b, aF, (gate.r0 + gate.r1) / 2, gate.y1 + 1.9);
+  box(b, 3.2, 2.4, 0.5, CL.brassHi, M.brassHi);
+  b.pop();
+  // 门楣上方的钟盘（原星门里的钟，移到实墙上）
+  const rc = (gate.r0 + gate.r1) / 2, aC = aF - dir * 0.0012, yCk = gate.y1 + 9.6;
+  discRadial(b, aC, rc, yCk, 2.3, CL.cornice, M.cornice, faceDir, 20);
+  discRadial(b, aC, rc, yCk, 2.5, CL.brassHi, M.brassHi, faceDir, 20);
+  discRadial(b, aC - dir * 0.0004, rc, yCk, 2.15, mixc(CL.cornice, CL.warm, 0.18), M.cornice, faceDir, 20);
   for (const [dr, dy, w] of [[1.5, 0.35, 0.16], [0.25, 1.5, 0.14]]) {
-    b.quad(P(aC - dir * 0.0006, rc - w, spring - 1.6 - w), P(aC - dir * 0.0006, rc + w, spring - 1.6 - w),
-      P(aC - dir * 0.0006, rc + dr + w, spring - 1.6 + dy + w), P(aC - dir * 0.0006, rc + dr - w, spring - 1.6 + dy - w), CL.brassD, M.brassD, N);
+    b.quad(P(aC - dir * 0.0006, rc - w, yCk - w), P(aC - dir * 0.0006, rc + w, yCk - w),
+      P(aC - dir * 0.0006, rc + dr + w, yCk + dy + w), P(aC - dir * 0.0006, rc + dr - w, yCk + dy - w), CL.brassD, M.brassD, N);
   }
-  // 两侧假门
+  // 两侧假门（保留：给 45 m 高的墙一点节奏）
   for (const rr of [575.5, 626.5]) {
-    b.quad(P(aW, rr - 2.2, H.yFloor + 0.4), P(aW, rr + 2.2, H.yFloor + 0.4), P(aW, rr + 2.2, H.yFloor + 7.6), P(aW, rr - 2.2, H.yFloor + 7.6), CL.recess, M.recess, N);
-    b.quad(P(aW, rr - 1.9, H.yFloor + 0.7), P(aW, rr + 1.9, H.yFloor + 0.7), P(aW, rr + 1.9, H.yFloor + 7.3), P(aW, rr - 1.9, H.yFloor + 7.3), CL.warmD, M.glowSoft, N);
+    b.quad(P(aF, rr - 2.2, H.yFloor + 0.4), P(aF, rr + 2.2, H.yFloor + 0.4), P(aF, rr + 2.2, H.yFloor + 7.6), P(aF, rr - 2.2, H.yFloor + 7.6), CL.recess, M.recess, N);
+    b.quad(P(aF, rr - 1.9, H.yFloor + 0.7), P(aF, rr + 1.9, H.yFloor + 0.7), P(aF, rr + 1.9, H.yFloor + 7.3), P(aF, rr - 1.9, H.yFloor + 7.3), CL.warmD, M.glowSoft, N);
   }
+  // 星门洞内壁（墙厚揭示）+ 门槛
+  doorReveal(b, aF, h.backA0 + dir * (B.wallT / 600), gate, CL.brass, M.brass);
+  b.quad(P(aF + dir * (B.wallT * 0.5 / 600), gate.r0, H.yFloor + 0.02),
+    P(aF + dir * (B.wallT * 0.5 / 600), gate.r1, H.yFloor + 0.02),
+    P(aF + dir * (B.wallT * 1.0 / 600), gate.r1, H.yFloor + 0.02),
+    P(aF + dir * (B.wallT * 1.0 / 600), gate.r0, H.yFloor + 0.02), CL.brassHi, M.brassHi, [0, 1, 0]);
 }
-
 // ---------------------------------------------------------------- 7. 柱列 / 结构
 function buildColumns(b, h) {
   const H = h.H;
@@ -933,17 +923,305 @@ function buildPropsFreight(b, h) {
   }
 }
 
+// ---------------------------------------------------------------- 6b. 后街（星门后面那条街，Round 22）
+// 截面比主厅小：r 574..636、净高 25.6 m（地面 −19.2 / 天花 +6.4），环向 ≈78.5 m。
+// 两侧店铺立面 + 中央水池 + 长椅/花池/灯柱 + 吊灯；尽头是星图龛；近端是星门洞（真通道）。
+function buildBackStreet(b, h) {
+  const B = h.rp.BACK;
+  const dir = h.dir;
+  const a0 = h.backA0, a1 = h.backA1;
+  const yF = B.yFloor, yC = B.yCeil;
+  const rI = B.rIn, rO = B.rOut, rM = (rI + rO) / 2;
+  const nT = 36;
+  // ---- 地面：深色石板 + 中央黄铜导流线 + 两侧边线
+  sweep(a0, a1, nT, (x0, x1, i) => {
+    for (const [r0, r1, c] of [[rI, rI + 8, mulc(CL.deck, 0.92)], [rI + 8, rO - 8, mulc(CL.deck, 1.12)], [rO - 8, rO, mulc(CL.deck, 0.92)]]) {
+      b.quad(P(x0, r0, yF), P(x1, r0, yF), P(x1, r1, yF), P(x0, r1, yF), mulc(c, 0.96 + 0.04 * (i % 2)), M.deck, [0, 1, 0]);
+    }
+  });
+  // 地面黄铜圆章（每 1/5 一枚，压在中央带；水平圆盘，法线朝上）
+  for (let k = 0; k < 5; k++) {
+    const a = backAngle(h, 0.1 + 0.2 * k);
+    const cx = Math.cos(a) * 601, cz = Math.sin(a) * 601;
+    for (let i = 0; i < 14; i++) {
+      const t0 = (TAU * i) / 14, t1 = (TAU * (i + 1)) / 14;
+      b.tri([cx, yF + 0.02, cz],
+        [cx + 1.5 * Math.cos(t0), yF + 0.02, cz + 1.5 * Math.sin(t0)],
+        [cx + 1.5 * Math.cos(t1), yF + 0.02, cz + 1.5 * Math.sin(t1)],
+        CL.brassD, M.brassD, [0, 1, 0], [0, 1, 0], [0, 1, 0]);
+    }
+  }
+  for (const [rr, col, m2] of [[rI + 1.4, CL.brassD, M.brassD], [601, CL.brass, M.brass], [rO - 1.4, CL.brassD, M.brassD]]) {
+    sweep(a0, a1, nT, (x0, x1) => revWall(b, x0, x1, rr, yF, yF + 0.05, col, m2, 0));
+  }
+  // ---- 天花：深色板 + 径向梁 + 两条环梁 + 中央暖光带
+  sweep(a0, a1, nT, (x0, x1, i) => b.quad(P(x0, rI, yC), P(x1, rI, yC), P(x1, rO, yC), P(x0, rO, yC),
+    mulc(CL.wallD, 0.86 + 0.05 * (i % 2)), M.beam, [0, -1, 0]));
+  for (let k = 1; k <= 4; k++) {
+    const a = backAngle(h, k / 5);
+    at(b, a, rM, yC - 0.35);
+    box(b, rO - rI - 1.6, 0.7, 0.95, CL.beam, M.beam, { bottomCol: CL.brassD });
+    b.pop();
+  }
+  for (const rr of [rI + 6, rO - 6]) {
+    sweep(a0, a1, 18, (x0, x1) => {
+      annulus(b, x0, x1, rr - 0.4, rr + 0.4, yC - 0.5, CL.beam, M.beam, -1);
+      revWall(b, x0, x1, rr - 0.4, yC - 0.5, yC, mulc(CL.wallD, 0.9), M.beam, -1);
+      revWall(b, x0, x1, rr + 0.4, yC - 0.5, yC, mulc(CL.wallD, 0.9), M.beam, 1);
+    });
+  }
+  sweep(a0, a1, 24, (x0, x1, i) => { if (!(i % 2)) annulus(b, x0, x1, 595, 607, yC - 0.03, i % 4 ? CL.warmD : CL.warm, M.panelGlow, -1); });
+  // ---- 两侧墙 + 墙裙/檐口 + 店铺立面（各 5 间）
+  for (const [rr, nr] of [[rI, 1], [rO, -1]]) {
+    sweep(a0, a1, nT, (x0, x1) => {
+      revWall(b, x0, x1, rr, yF, yC, rr === rI ? CL.wall : mulc(CL.wall, 0.97), M.wall, nr);
+      revWall(b, x0, x1, rr, yF, yF + 1.0, CL.brassD, M.brassD, nr);
+      revWall(b, x0, x1, rr, yC - 0.45, yC, CL.brass, M.brass, nr);
+    });
+    for (let k = 0; k < 5; k++) {
+      const u = 0.10 + (0.80 * k) / 4;
+      const a = backAngle(h, u);
+      const dA = 3.1 / rr;
+      const N = [nr, 0, 0];
+      const Nw = [Math.cos(a) * nr, 0, Math.sin(a) * nr];
+      b.quad(P(a - dA, rr + nr * 0.02, yF + 0.5), P(a + dA, rr + nr * 0.02, yF + 0.5),
+        P(a + dA, rr + nr * 0.02, yF + 7.2), P(a - dA, rr + nr * 0.02, yF + 7.2), CL.recess, M.recess, [nr, 0, 0]);
+      b.quad(P(a - dA * 0.84, rr + nr * 0.12, yF + 0.9), P(a + dA * 0.84, rr + nr * 0.12, yF + 0.9),
+        P(a + dA * 0.84, rr + nr * 0.12, yF + 6.7), P(a - dA * 0.84, rr + nr * 0.12, yF + 6.7),
+        k % 2 ? CL.warmD : CL.cyanD, M.win, Nw);
+      // 招牌 + 雨棚（黄铜杆 + 帆布）
+      b.quad(P(a - dA, rr + nr * 0.5, yF + 7.5), P(a + dA, rr + nr * 0.5, yF + 7.5),
+        P(a + dA, rr + nr * 0.5, yF + 8.3), P(a - dA, rr + nr * 0.5, yF + 8.3), k % 3 === 1 ? CL.cyan : CL.warm, M.glow, Nw);
+      at(b, a, rr + nr * 1.1, yF + 7.3);
+      box(b, 2.2, 0.12, 6.4, mulc(CL.wallD, 0.95), M.wallD);
+      b.pop();
+      at(b, a, rr + nr * 2.15, yF + 7.05);
+      box(b, 0.16, 0.3, 6.4, CL.brass, M.brass);
+      b.pop();
+      void N;
+    }
+  }
+  // ---- 中央水池（黄铜盆 + 发光水面 + 三层喷柱）
+  {
+    const a = backAngle(h, 0.46);
+    at(b, a, 601, yF + 0.45);
+    cylinder(b, 16, 4.2, 4.5, 0.9, CL.brassD, M.brassD, { caps: false });
+    b.pop();
+    at(b, a, 601, yF + 0.86);
+    cylinder(b, 16, 3.9, 3.9, 0.10, mulc(CL.cyanD, 1.05), M.glowSoft, { caps: true });
+    b.pop();
+    at(b, a, 601, yF + 2.0);
+    cylinder(b, 8, 0.7, 0.5, 2.6, CL.brass, M.brass, { caps: false });
+    b.pop();
+    for (const [dy, rr, ss] of [[2.7, 2.1, 0.9], [3.5, 1.4, 0.7], [4.2, 0.8, 0.5]]) {
+      at(b, a, 601, yF + dy);
+      cylinder(b, 12, rr, rr - 0.15, 0.16, CL.brassHi, M.brassHi, { caps: false });
+      b.pop();
+      at(b, a, 601, yF + dy + 0.55);
+      sphere(b, ss, mulc(CL.warm, 1.15), M.glow, { rings: 3, seg: 6, jitter: 0 });
+      b.pop();
+    }
+  }
+  // ---- 长椅 4（两侧交替）+ 花池 4 + 灯柱 6
+  for (let k = 0; k < 4; k++) {
+    const a = backAngle(h, 0.30 + 0.42 * (k / 3));
+    const rr = k % 2 ? 586 : 616;
+    at(b, a, rr, yF + 0.5);
+    box(b, 1.6, 0.16, 3.2, mulc(CL.velvet, 1.12), M.velvet, { topCol: CL.brassD });
+    b.pop();
+    at(b, a, rr + (k % 2 ? -0.7 : 0.7), yF + 1.0);
+    box(b, 0.16, 0.95, 3.2, CL.velvet, M.velvet, { topCol: CL.brass });
+    b.pop();
+    for (const s of [-1.2, 1.2]) {
+      at(b, a + s / rr, rr, yF + 0.26);
+      box(b, 1.4, 0.52, 0.14, CL.brassD, M.brassD);
+      b.pop();
+    }
+  }
+  for (let k = 0; k < 4; k++) {
+    const a = backAngle(h, 0.16 + 0.22 * k);
+    const rr = k % 2 ? 583 : 619;
+    at(b, a, rr, yF + 0.5);
+    cylinder(b, 8, 1.15, 1.3, 1.0, CL.brassD, M.brassD, { caps: false });
+    b.pop();
+    at(b, a, rr, yF + 4.0);
+    sphere(b, 0.9, k % 2 ? C.leaf : C.leafLight, M.wall, { rings: 3, seg: 6, jitter: 0.1 });
+    b.pop();
+  }
+  for (let k = 0; k < 6; k++) {
+    const u = 0.08 + 0.84 * (k / 5);
+    const a = backAngle(h, u);
+    const rr = k % 2 ? 579 : 623;
+    at(b, a, rr, yF + 2.6);
+    cylinder(b, 8, 0.24, 0.18, 5.2, CL.brassD, M.brassD, { y0: -2.6, caps: false });
+    b.pop();
+    at(b, a, rr, yF + 5.4);
+    sphere(b, 0.42, mulc(CL.warm, 1.3), M.glow, { rings: 3, seg: 6, jitter: 0 });
+    b.pop();
+    at(b, a, rr, yF + 6.0);
+    lathe(b, [[0.6, 0], [0.3, 0.5], [0.08, 0.95]], 8, CL.brassHi, M.brass, { smooth: false });
+    b.pop();
+  }
+  // ---- 吊灯 5 盏（横跨街道的吊杆 + 灯笼）
+  for (let k = 0; k < 5; k++) {
+    const u = 0.12 + 0.76 * (k / 4);
+    const a = backAngle(h, u);
+    at(b, a, 601, yC - 1.1);
+    box(b, 44, 0.12, 0.12, CL.brassD, M.brassD);
+    b.pop();
+    at(b, a, 601, yC - 2.2);
+    lathe(b, [[0.9, 0], [1.1, 0.35], [0.75, 0.9], [0.3, 1.3]], 10, CL.brass, M.brass, { smooth: false });
+    b.pop();
+    at(b, a, 601, yC - 3.2);
+    sphere(b, 0.4, mulc(CL.warm, 1.3), M.glow, { rings: 3, seg: 6, jitter: 0 });
+    b.pop();
+  }
+  // ---- 街面小摊 / 货箱 / 吊招牌（让后街不空）
+  for (let k = 0; k < 3; k++) {
+    const u = 0.24 + 0.26 * k;
+    const a = backAngle(h, u);
+    const rr = k % 2 ? 583 : 620;
+    at(b, a, rr, yF + 1.3);
+    box(b, 2.6, 2.6, 2.2, mulc(CL.market, 0.92 + 0.08 * (k % 2)), M.market, { topCol: CL.brass });
+    b.pop();
+    at(b, a, rr, yF + 2.9);
+    box(b, 3.2, 0.18, 2.8, k % 2 ? CL.warm : CL.cyan, M.glowSoft);
+    b.pop();
+    for (const s of [-0.8, 0.8]) {
+      at(b, a + s / rr, rr, yF + 0.3);
+      box(b, 0.5, 0.6, 0.5, CL.hatch, M.hatch);
+      b.pop();
+    }
+  }
+  for (let k = 0; k < 5; k++) {
+    const a = backAngle(h, 0.14 + 0.72 * (k / 4));
+    const rr = k % 2 ? 578 : 628;
+    at(b, a, rr, yF + 0.7);
+    box(b, 1.3, 1.4, 1.3, k % 2 ? CL.hatch : CL.tank, M.hatch, { topCol: CL.tank });
+    b.pop();
+  }
+  for (let k = 0; k < 3; k++) {
+    const a = backAngle(h, 0.3 + 0.2 * k);
+    at(b, a, 601, yC - 4.4);
+    box(b, 5.4, 1.2, 0.16, CL.hatch, M.hatch, { topCol: CL.warn });
+    b.pop();
+  }
+  // ---- 尽头墙：星图龛（星尘点 + 黄铜圆环 + 长椅）
+  const aEnd = a1 - dir * 0.0002;
+  radialFace(b, aEnd, rI, rO, yF, yC, CL.wall, M.wall, -dir, null);
+  for (const [rr, nc] of [[rI + 4, 1], [rO - 4, -1]]) {
+    at(b, aEnd + dir * 0.0006, rr, (yF + yC) / 2);
+    box(b, 1.0, yC - yF, 1.8, CL.wallD, M.wall, { topCol: CL.cornice });
+    b.pop();
+    void nc;
+  }
+  radialFace(b, aEnd + dir * 0.0006, rI, rO, yC - 1.6, yC - 1.15, CL.brass, M.brass, -dir, null);
+  radialFace(b, aEnd + dir * 0.0006, rI, rO, yF + 1.0, yF + 1.36, CL.brassD, M.brassD, -dir, null);
+  {
+    const N = mulc(TNG(aEnd), -dir);
+    const rc2 = 601, hw2 = 8.4, yb = yF + 1.8, ht2 = 12.4;
+    b.quad(P(aEnd, rc2 - hw2, yb), P(aEnd, rc2 + hw2, yb), P(aEnd, rc2 + hw2, yb + ht2), P(aEnd, rc2 - hw2, yb + ht2), mixc(CL.recess, C.cyanGlow, 0.12), M.recess, N);
+    // 黄铜边框
+    for (const [r0, r1, y0, y1] of [[rc2 - hw2 - 0.5, rc2 - hw2, yb, yb + ht2], [rc2 + hw2, rc2 + hw2 + 0.5, yb, yb + ht2],
+      [rc2 - hw2 - 0.5, rc2 + hw2 + 0.5, yb + ht2, yb + ht2 + 0.45], [rc2 - hw2 - 0.5, rc2 + hw2 + 0.5, yb - 0.45, yb]]) {
+      b.quad(P(aEnd - dir * 0.00025, r0, y0), P(aEnd - dir * 0.00025, r1, y0),
+        P(aEnd - dir * 0.00025, r1, y1), P(aEnd - dir * 0.00025, r0, y1), CL.brass, M.brass, N);
+    }
+    const g = mulberry32(SEED ^ 0x9e37);
+    for (let i = 0; i < 64; i++) {
+      const gx = rc2 - hw2 * 0.92 + g() * hw2 * 1.84;
+      const gy = yb + 0.6 + g() * (ht2 - 1.4);
+      const s = 0.07 + g() * 0.14;
+      b.quad(P(aEnd - dir * 0.0003, gx - s, gy - s), P(aEnd - dir * 0.0003, gx + s, gy - s),
+        P(aEnd - dir * 0.0003, gx + s, gy + s), P(aEnd - dir * 0.0003, gx - s, gy + s), i % 3 ? CL.cyan : CL.warm, i % 5 ? M.glow : M.win, N);
+    }
+    // 黄铜圆环（星图罗盘边）
+    for (let i = 0; i < 24; i++) {
+      const t0 = (TAU * i) / 24, t1 = (TAU * (i + 1)) / 24;
+      const R = 3.0;
+      const p0 = [rc2 + R * Math.cos(t0), yb + 4.8 + R * Math.sin(t0)];
+      const p1 = [rc2 + R * Math.cos(t1), yb + 4.8 + R * Math.sin(t1)];
+      b.quad(P(aEnd - dir * 0.0005, p0[0], p0[1]), P(aEnd - dir * 0.0005, p1[0], p1[1]),
+        P(aEnd - dir * 0.0005, p1[0], p1[1] + 0.18), P(aEnd - dir * 0.0005, p0[0], p0[1] + 0.18), CL.brass, M.brass, N);
+    }
+    // 龛前长椅
+    at(b, aEnd - dir * (1.6 / 600), 601, yF + 0.5);
+    box(b, 1.6, 0.16, 4.4, mulc(CL.velvet, 1.1), M.velvet, { topCol: CL.brassD });
+    b.pop();
+  }
+  // ---- 近端墙（后街一侧，带星门洞）
+  const aN = a0 + dir * (B.wallT / 600);
+  radialFace(b, aN, rI, rO, yF, yC, mulc(CL.wall, 0.97), M.wall, dir, { r0: B.gateR0, r1: B.gateR1, y0: B.gateY0, y1: B.gateY1 });
+  doorTrim(b, aN + dir * (0.06 / 600), { r0: B.gateR0, r1: B.gateR1, y0: B.gateY0, y1: B.gateY1 }, dir, 0.5, CL.brassHi, M.brassHi);
+}
+
 // ---------------------------------------------------------------- 9. 灯光 / 光斑
-function buildLighting(ctx, h) {
+// 点光预算：每座厅 3 盏 + 后街 1 盏 = 8（模块上限 8）。
+function buildHallLights(ctx, h) {
   const add = (t, r, y, col, range, int) => ctx.points.push({ p: hallPoint(h, t, r, y), col, range, int });
-  add(0.14, 592, 2.0, mulc(C.warmGlow, 0.95), 240, 0.72);
-  add(0.5, 601, 6.0, mulc(C.warmGlow, 0.9), 280, 0.78);
-  add(0.84, 596, 2.0, mulc(C.cyanGlow, 0.85), 240, 0.62);
-  add(0.5, h.H.rIn + 2.6, -8.0, mulc(C.amber, 0.9), 170, 0.55);
+  add(0.16, 592, 2.0, mulc(C.warmGlow, 0.95), 240, 0.72);
+  add(0.52, 601, 6.0, mulc(C.warmGlow, 0.9), 280, 0.80);
+  add(0.86, 596, 2.0, mulc(C.cyanGlow, 0.85), 240, 0.62);
   const lan = (t, r, y, size, col, alpha, shape = 1) => ctx.lanterns.push({ p: hallPoint(h, t, r, y), size, rot: 0, alpha, shape, col });
   for (let k = 0; k < 3; k++) lan(0.2 + 0.3 * k, 601, 10.6, 5.2, mulc(C.warmGlow, 1.1), 0.42);
   lan(0.06, 601, 0.2, 3.4, mulc(h.variant === 'grand' ? C.warmGlow : C.cyanGlow, 1.0), 0.38);
   lan(0.5, 601, 19.0, 8.0, mulc(C.warmGlow, 1.0), 0.22);
+}
+function buildBackLights(ctx, h) {
+  const B = h.rp.BACK;
+  const add = (u, r, y, col, range, int) => {
+    const a = backAngle(h, u);
+    ctx.points.push({ p: [Math.cos(a) * r, y, Math.sin(a) * r], col, range, int });
+  };
+  add(0.5, 601, -6.0, mulc(C.warmGlow, 0.92), 190, 0.60);
+  const lan = (u, r, y, size, col, alpha, shape = 1) => {
+    const a = backAngle(h, u);
+    ctx.lanterns.push({ p: [Math.cos(a) * r, y, Math.sin(a) * r], size, rot: 0, alpha, shape, col });
+  };
+  lan(0.24, 601, B.yCeil - 3.2, 3.0, mulc(C.warmGlow, 1.05), 0.36);
+  lan(0.5, 601, B.yCeil - 3.2, 3.4, mulc(C.warmGlow, 1.05), 0.38);
+  lan(0.76, 601, B.yCeil - 3.2, 3.0, mulc(C.warmGlow, 1.05), 0.36);
+  lan(0.92, 601, -12.0, 4.0, mulc(C.cyanGlow, 0.95), 0.26);
+}
+
+// ---------------------------------------------------------------- 9b. 室内浮尘（动态 billboard，Round 22）
+// 两座厅 + 后街里慢慢漂的暖/青小光点（和太空光尘同一套系统，但只在这个封闭空间里）。
+function buildDust(ctx, rp) {
+  if (!ctx.bbDyn) return;
+  const rnd = mulberry32(SEED ^ 0x5eed);
+  const motes = [];
+  for (const h of rp.HALLS) {
+    for (let i = 0; i < 230; i++) {
+      const inBack = i % 4 === 3;
+      const a = inBack ? backAngle(h, rnd()) : hallAngle(h, rnd());
+      const rin = inBack ? rp.BACK.rIn + 3 : rp.HALL.rIn + 4;
+      const rout = inBack ? rp.BACK.rOut - 3 : rp.HALL.rOut - 4;
+      const r = rin + rnd() * (rout - rin);
+      const yTop = inBack ? rp.BACK.yCeil - 2 : rp.HALL.yCeil - 2;
+      const y = rp.HALL.yFloor + 2.5 + rnd() * (yTop - rp.HALL.yFloor - 3);
+      motes.push({
+        x: Math.cos(a) * r, y, z: Math.sin(a) * r,
+        sz: 0.22 + rnd() * 0.55,
+        al: 0.10 + rnd() * 0.16,
+        w1: 0.02 + rnd() * 0.05, w2: 0.015 + rnd() * 0.04,
+        ph: rnd() * TAU,
+        a1: 0.5 + rnd() * 1.8, a2: 0.4 + rnd() * 1.4,
+        col: rnd() < 0.62 ? mulc(C.warmGlow, 1.0) : mulc(C.cyanGlow, 0.95),
+      });
+    }
+  }
+  ctx.bbDyn.push({
+    name: 'ringDust',
+    additive: true,
+    fill(t, bb) {
+      for (const m of motes) {
+        bb.add(m.x + Math.sin(t * m.w1 + m.ph) * m.a1,
+          m.y + Math.sin(t * m.w2 + m.ph * 1.7) * m.a2,
+          m.z + Math.cos(t * m.w1 * 0.83 + m.ph) * m.a1,
+          m.sz, m.ph, m.al, 0, m.col);
+      }
+    },
+  });
 }
 
 // ---------------------------------------------------------------- 10. 入口
@@ -952,7 +1230,8 @@ export function buildRingInterior(b, ctx) {
   const H = rp.HALL;
   for (const hh of rp.HALLS) {
     const h = { H, rp, key: hh.key, name: hh.name, side: hh.side, variant: hh.variant,
-      aDoor: hh.aDoor, aFar: hh.aFar, a0: hh.aDoor, a1: hh.aFar };
+      aDoor: hh.aDoor, aFar: hh.aFar, a0: hh.aDoor, a1: hh.aFar,
+      dir: hh.dir, backA0: hh.backA0, backA1: hh.backA1, backMid: hh.backMid, backHalfArc: hh.backHalfArc };
     const rnd = mulberry32(SEED ^ (h.side > 0 ? 0x2a : 0x35));
     buildFloor(b, h);
     buildCeiling(b, h);
@@ -960,9 +1239,12 @@ export function buildRingInterior(b, ctx) {
     buildOuterWall(b, h);
     buildPortal(b, h);
     buildFarWall(b, h);
+    buildBackStreet(b, h);
     buildColumns(b, h);
     if (h.variant === 'grand') buildPropsGrand(b, h); else buildPropsFreight(b, h);
-    buildLighting(ctx, h);
+    buildHallLights(ctx, h);
+    buildBackLights(ctx, h);
     void rnd;
   }
+  buildDust(ctx, rp);
 }

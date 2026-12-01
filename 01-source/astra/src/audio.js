@@ -31,7 +31,7 @@ import { ALL_ROOMS, roomEntry, gpt, ppt, GAL, PROM } from './interiors-plan.js';
 import { ST } from './layout.js';
 // Round 21：环带内部两座可飞入的站厅（主厅 / 内街）。几何与观景点的唯一真值在
 // ring-interior-plan.js —— 本文件只读 RP() / hallLocal()，不复制一套尺寸。
-import { RP, hallLocal } from './ring-interior-plan.js';
+import { RP, hallLocal, audioBoxes } from './ring-interior-plan.js';
 
 const midiToHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -87,15 +87,9 @@ const ROOMS = ALL_ROOMS.map((raw) => {
 // 注意：厅在整个环带外壳（r = R_OUT = 646）以内，所以 r 超出壳面就不再算"在厅里"——
 // 否则掠过环带外表面时会听到厅里的声音（SDF 在 rOut 一侧的 12 m 余量正好落在壳体外面）。
 const RING_OUTER = ST.ringR + ST.ringW / 2;
-const HALLS = (() => {
-  const rp = RP();
-  const H = rp.HALL;
-  return {
-    rIn: H.rIn, rOut: H.rOut, y0: H.yFloor, y1: H.yCeil,
-    // hallLocal() 只要 aMid / halfArc；key 就是分区名（= ROOM_SOUND 的键）
-    list: rp.HALLS.map((h) => ({ key: h.key, name: h.name, aMid: h.aMid, halfArc: h.halfArc })),
-  };
-})();
+// Round 22：每座厅 + 它后面的后街各一个盒子（后街沿用所属厅的 key，同一套房间声）。
+// audioBoxes() 给的是 { key, aMid, halfArc, rIn, rOut, yFloor, yCeil }，判定时逐盒用自己的截面。
+const HALLS = { list: audioBoxes() };
 
 // 世界点 → 房间局部坐标（正交基的转置 = 逆旋转）
 function roomLocal(r, p) {
@@ -312,8 +306,8 @@ export class SoundDirector {
       const [dArc, r, y] = hallLocal(h, p);
       const dOut = Math.hypot(
         Math.max(Math.abs(dArc) - h.halfArc, 0),
-        Math.max(r - HALLS.rOut, HALLS.y0 - y, y - HALLS.y1, 0),
-        Math.max(HALLS.rIn - r, 0),
+        Math.max(r - h.rOut, h.yFloor - y, y - h.yCeil, 0),
+        Math.max(h.rIn - r, 0),
       );
       // 厅在环带壳体以内：r 越过外表面（646）后的 1.2 m 内淡出到 0
       const v = falloff(dOut, 0, 12) * falloff(r, RING_OUTER, RING_OUTER + 1.2);
