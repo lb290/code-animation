@@ -4,12 +4,12 @@
 > 本页只写**现在**；每轮的历史在 [HANDOFF.md](HANDOFF.md)，每天的过程在 [05-daily/](05-daily/)。
 
 <!-- AUTO:START -->
-> 自动生成 · 2026-12-02 00:42 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
+> 自动生成 · 2026-12-02 00:45 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
 
 | 项 | 值 |
 |---|---|
-| 分支 / HEAD（生成时） | `main` @ `ba2df54` · chore(tools): 刷新 STATUS 事实块（R23 收尾 · 工作树干净 · 44 观景 / 16 体检 / 586.2 KB） |
-| 工作树 | 9 个改动（1-source/astra/src/audio.js、01-source/astra/tools/audio-check.mjs、03-notes/astra-round21-ring-interior-brief.md、04-output/ASTRA.html、HANDOFF.md、README.md …） |
+| 分支 / HEAD（生成时） | `main` @ `16d37fd` · docs(astra): 第二十四轮交接/日记/README + STATUS（586.6 KB / 652,318 tri / 44 观景） |
+| 工作树 | 干净 |
 | 成品 · 天空鲸城 | `04-output/CIELO.html` · 1061.4 KB |
 | 成品 · 天空之城 · 灯祭 | `04-output/CELESTIA.html` · 145.0 KB |
 | 成品 · 星鲸环（画中世界） | `04-output/ASTRA.html` · 586.6 KB |
