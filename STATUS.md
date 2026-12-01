@@ -79,21 +79,28 @@
 > **内拱廊背墙（I_CAV=560.5）只允许在这两个观景口范围开洞**——这是 station-ring 的第二类白名单口，
 > 改动必须同时跑 `ring-interior-check`（穿观景口射线 + 顶点范围）与 `station-ring-check`（外壳水密/窗口账目）。
 
-## 3. 下一步（≤5 条，按优先级）
+## 3. 下一步（下次开新会话从这里接，≤5 条）
 
-1. **发布核对**：`git push` → `gh api repos/lb290/code-animation/pages` 的 `status` 必须是 `built`，
-   再核对线上字节数 = 本地成品（第五轮起的老规矩；第十四轮踩过"push 成功但 Pages errored"）。
-2. **声音复听（戴耳机）**：`ringHall` / `ringStreet` 两个分区（现在后街也归它们）只做了仪器验收，
-   主厅是 warm pad、内街是低频货运噪声——内街低频别又变成"发动机味"（A2 配方断言只防波形不防比例）；
-   顺带复听太空 view1 / 穹顶 view5 / 水月宫 view28。要调只动 `audio.js` 的 `LEVEL` / L 表 / 慢呼吸。
-3. **环带内部再往深做**：现在每侧是「11.25° 主厅 + 7.5° 后街 + 1 个环心观景台」；下一步可以
-   ① 给后街加"人的痕迹"（告示牌 / 咖啡座 / 报刊架 / 行李车）；② 把后街接到临扇区做成整圈内街
-   （96 段条带、每段 3.75°）；③ 观景台再加一层（下层看台也开一个口，专看脊柱底部）。
-   P3「舷窗变真窗」仍要先改 `station-ring-check` 的水密断言（新开口白名单）并写进合同，**不能顺手破**。
-4. **产品改进 C「游客护照」**：CIELO 32 页 + ASTRA **44 景**，集齐出「通关证书」，复用明信片出片管线
-   （见 [03-notes/cielo-product-ideas.md](03-notes/cielo-product-ideas.md)）。
+> 第 21–23 轮把「环带内部」从零做成：两座可飞入站厅（117.8×80×45 m）+ 两条后街（78.5 m）+
+> 每厅一个环心观景台（阳台伸到 r=554，正对穹顶/辐条/脊柱），共 13 个新观景点（31..43）。
+> **这一条线已经完整闭环**（门洞 / 星门 / 观景口都是真开口，射线体检守住了），下一轮可以换方向，也可以继续加深。
+
+1. **声音复听（唯一没做的人耳环节）**：`ringHall` / `ringStreet` 两个分区（后街、观景台都归它们）
+   只做了仪器验收（分区/频谱/电平）——主厅 warm pad、内街低频货运噪声；内街低频别又变成"发动机味"
+   （A2 配方断言只防波形不防比例）。要调只动 `audio.js` 的 `LEVEL` / L 表 / 慢呼吸，**不要动 bloom/曝光**。
+2. **环带内部继续加深（美术方向已通）**：① 给后街/主厅加"人的痕迹"（告示牌 / 咖啡座 / 报刊架 / 行李车）；
+   ② 下层看台（y=−9）再开一个观景口看脊柱底部（照 `LOOK` 再加一段 y）；③ 后街接临扇区做成整圈内街
+   （96 段条带、每段 3.75°）。注意模块点光已用满 8 盏，再加要压主厅。
+3. **P3「舷窗变真窗」**（用户最初 P3 的尾巴）：目前外墙两排窗是贴面发光玻璃。要真看太空，必须把
+   `station-ring-check` 的「外壳水密」断言改成**新开口白名单**（照 `LOOK` 的做法写进合同），**不能顺手破**。
+4. **产品改进 C「游客护照」**（跨两个世界）：CIELO 32 页 + ASTRA **44 景**，集齐出「通关证书」，
+   复用明信片出片管线（见 [03-notes/cielo-product-ideas.md](03-notes/cielo-product-ideas.md)）。
 5. **静帧图集归档**：44 张终版静帧现在只在 `04-output/_r21/`（临时、不入库）；要出成片图集就照 CIELO 的
-   `final-stills` 流程把 42 张钉成 JSON 清单（Round 8 做法）。
+   `final-stills` 流程把 **44 张**钉成 JSON 清单（Round 8 做法）。
+
+> **每轮收尾例行**（别忘）：`checkall` + `audio-check` + `pwa-check` + `room-lum-check` + `mobile-check` 串行跑 →
+> `node tools/status.mjs --write` → 更新本页/HANDOFF/日记/README → `git push` → Pages `status=built` +
+> 线上字节数 = 本地成品。
 
 ## 4. 硬约束（违反会返工）
 
@@ -185,7 +192,7 @@ URL：`?view=` `?cam=` `?tod=day|dusk|night`（CIELO）`?freeze=` `?noui` `?q=lo
 | [HANDOFF.md](HANDOFF.md) | 每轮历史：现状 / 30 秒上手 / 已知遗留（只追加） |
 | [03-notes/worklog-format.md](03-notes/worklog-format.md) | **工作记录规范**（四层记录、模板、检查单、提交规范） |
 | [05-daily/](05-daily/) | 每日/每会话日记（六段，坑必写） |
-| [03-notes/astra-round21-ring-interior-brief.md](03-notes/astra-round21-ring-interior-brief.md) | **第二十一轮合同**：环带内部尺寸真值 / 门洞契约 / 文件所有权 / 预算 / 体检 / 8 机位 / 两个声音分区 / 循环 import 陷阱 |
+| [03-notes/astra-round21-ring-interior-brief.md](03-notes/astra-round21-ring-interior-brief.md) | **第二十一~二十三轮合同**：环带内部尺寸真值（HALL/BACK/LOOK）/ 门洞·星门·观景口三类白名单口 / 文件所有权 / 预算 / 体检 / 13 个新机位 / 声音分区 / 循环 import 陷阱 |
 | [03-notes/astra-round18-sound-brief.md](03-notes/astra-round18-sound-brief.md) | 第十八轮合同（历史）：声音分区表/过曝目标/PWA 契约/工具链/文件所有权（第十九轮没有新合同，只动 audio.js） |
 | [03-notes/astra-pwa.md](03-notes/astra-pwa.md) | ASTRA PWA 说明：manifest 注入原理 / 图标生成 / 换版本 / 手机安装 / 限制 |
 | [03-notes/astra-round17-promenade-brief.md](03-notes/astra-round17-promenade-brief.md) | 第十七轮合同：星海长廊四间房的坐标系/壳 API/预算/体检/截图 |
