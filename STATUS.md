@@ -4,12 +4,12 @@
 > 本页只写**现在**；每轮的历史在 [HANDOFF.md](HANDOFF.md)，每天的过程在 [05-daily/](05-daily/)。
 
 <!-- AUTO:START -->
-> 自动生成 · 2026-12-01 21:45 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
+> 自动生成 · 2026-12-01 21:47 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
 
 | 项 | 值 |
 |---|---|
-| 分支 / HEAD（生成时） | `main` @ `10065c6` · feat(astra): 环带内部再往深——星门真通道 + 两条后街 + 室内浮尘（R22） |
-| 工作树 | 4 个改动（5-daily/2026-12-01.md、HANDOFF.md、README.md、STATUS.md） |
+| 分支 / HEAD（生成时） | `main` @ `850acf0` · docs(astra): 第二十二轮交接/日记/README + STATUS 事实块（582.7 KB / 650,522 tri / 42 观景 / 16 体检） |
+| 工作树 | 3 个改动（5-daily/2026-12-01.md、HANDOFF.md、STATUS.md） |
 | 成品 · 天空鲸城 | `04-output/CIELO.html` · 1061.4 KB |
 | 成品 · 天空之城 · 灯祭 | `04-output/CELESTIA.html` · 145.0 KB |
 | 成品 · 星鲸环（画中世界） | `04-output/ASTRA.html` · 582.7 KB |
@@ -71,7 +71,7 @@
 | 8 | **PWA v22**：VERSION → `astra-v22.0-2026-12-01`，`pwa-check` 前缀同步 | ✅ |
 | 9 | 数字：`ASTRA.html` 588,975 → **596,707 B（582.7 KB）/ gzip 193,946**；世界静态 643,078 → **650,522 tri**（ringInterior 31,682 → 39,126）；观景 39 → **42**；模块 39,126 tri / 8 点光 / 18 billboard / 460 浮尘 | ✅ |
 | 10 | 验收（真跑、串行）：`checkall` **16/16**、`interior-clearance` **24/24**、`audio-check` **36/36**、`pwa-check` **65/65**、`room-lum-check` **4/4**、`mobile-check` **20/20** | ✅ |
-| 11 | 发布核对：`git push` 后 Pages `status=built`，线上 ASTRA.html 字节数 = 本地成品（数字见 HANDOFF 第二十二轮） | ⏳ 进行中 |
+| 11 | **发布核对（2026-12-01 21:46）**：`git push`（`850acf0`）后 Pages `status=built`（build commit = HEAD）；线上 ASTRA.html **Content-Length 596,707 B = 本地成品** | ✅ |
 
 > **契约（以后动环带内部必须守）**：尺寸只从 `ring-interior-plan.js` 的 `RP()` 读（`HALL` = 主厅 / `BACK` = 后街）；
 > 厅盒 r ∈ [562.5, 642.4]、y ∈ [−19.2, 25.8]，后街 r ∈ [574, 636]、y ∈ [−19.2, 6.4]；

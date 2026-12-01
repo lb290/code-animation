@@ -22,6 +22,8 @@
 - **观景点 39 → 42**（只追加）：39 后街入口 / 40 后街长街（主厅侧）/ 41 后街灯廊（内街侧）。
 - **声音**：`audioBoxes()` 让每座厅 + 它的后街各一个盒子（后街沿用所属厅的 key，同一套房间声）；
   `audio-check` EXPECT 补 39..41；点光重新分配为「每厅 3 + 每后街 1 = 8」（模块上限 8）。
+- **已发布（2026-12-01 21:46 核对）**：`git push` 后 Pages `status = built`（build commit `850acf0` = HEAD）；
+  线上 <https://lb290.github.io/code-animation/04-output/ASTRA.html> **Content-Length 596,707 B = 本地成品**。
 - **数字**：`ASTRA.html` 588,975 → **596,707 B（582.7 KB）/ gzip 193,946**；世界静态 643,078 → **650,522 tri**
   （ringInterior 31,682 → **39,126 tri**，+7,444 全是后街与星门）；观景点 **42**；模块 8 点光 / 18 billboard / 460 浮尘。
 - **验收（全部真跑、串行）**：`checkall` **16/16**、`interior-clearance-check` **24/24**、
