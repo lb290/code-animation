@@ -36,6 +36,10 @@
 > 声音盒扩到后街、PWA v22。
 > 第二十三轮（2026-12-01 深夜）把上夹层的内墙打穿成**环心观景台**：跨过内拱廊背墙（station-ring 的第二类白名单口），
 > 阳台伸到环带内沿 r=554，正对穹顶 / 41 根辐条 / 脊柱；观景点 42 → **44**，PWA v23。
+> 第二十四轮（2026-12-02 凌晨）**没有加几何**：把环境音从「只能仪器验收」推进到**能被人耳复听**——新工具 `tools/audio-render.mjs`
+> 在页面里用 OfflineAudioContext 把真实合成图离线渲染成 **22 段 WAV**（16 个分区 + 5 个额外地点，供试听页逐条听），
+> 并补上第十九轮留下的缺口：`audio-render --check` 的 **100 条比例断言**（低频占比 / 频谱质心 / 包络快起伏）
+> + `audio-check` 36 → **41 条**；环心观景台新增 `rim` 权重，站到环心边上时长混响顶上来（换空间感）。
 
 ## 在线体验（GitHub Pages）
 
@@ -58,6 +62,9 @@
 飞进穹顶变成大教堂式长混响 + 风铃，走到水月宫是水声和水滴、星花暖房是鸟鸣、星语阁是壁炉余烬——
 全部由 WebAudio 现场合成（振荡器 / 噪声 / 卷积混响），成品里**没有任何音频文件**。
 第十九轮把低音重调过：不再有 27.5/41.2/55 Hz 的打拍与三角波谐波，换成会呼吸的纯正弦低音（太空频谱质心 105 → 75 Hz）。
+第二十四轮把这套声音做成了**可离线复听的档案**：`node tools/audio-render.mjs` 在页面里用 OfflineAudioContext
+把 22 段环境音渲染成 WAV（试听页 `04-output/_r24/audio/index.html`，产物不入库），
+并用同一套指标给「低频占比」加了 100 条比例断言（`--check`）。
 **M** 键或 HUD「声音」开关，会记住你的选择。也可以把 ASTRA 装到主屏幕离线玩（它现在有自己的 PWA 壳）。
 
 都是**单个 HTML 文件**（内联全部 JS 与着色器，0.1–1.1 MB），下载后断网也能双击打开。
@@ -136,13 +143,16 @@ CIELO 支持触屏：左半屏按住拖动 = 摇杆飞行，右半屏拖动 = �
     src/room-{astral,prism,bloom,aqua}.js         星海长廊四间房 40.2k / 31.7k / 41.7k / 41.7k tri
     src/audio.js          **第十八轮：程序化环境音**（21 个分区 / 5 层合成器 / 2 条卷积混响 / 每区偶发点声；零音频文件）
                           第十九轮：低频去机械味（全 sine + 20–50 s 慢呼吸 + 慢速声像漂移；不再有 triangle/窄带/打拍）
+                          第二十四轮：环心观景台 rim 权重（长混响顶上来 = 换空间感）+ `stats().wet` 湿量给体检
     src/pwa.js            **第十八轮：PWA 装配**（只在 http(s) 注入 manifest + 注册 service worker）
     tools/             checkall（16 项）· astra-check（世界体检）· station-ring/core / ring-interior / space-props-check（模块体检）·
                        room-gallery-check / promenade-check（两条长廊的集成体检：门洞/窗洞射线+槽位+确定性）·
                        **interior-clearance-check（第二十轮：外壳三角 vs 室内空腔 SAT + 桥面外沿=房门墙契约）**·
                        **ring-interior-check（第二十一轮：门洞射线 / 厅内空腔射线 / 对接港穿港射线，合并汤）**·
                        room-{painter,tearoom,atelier,study,astral,prism,bloom,aqua}-check（每间房）·
-                       **audio-check（36 条声音体检，含 4 条「低频配方」断言）· pwa-check（65 条 PWA 体检）· room-lum-check（四机位亮度回归）**·
+                       **audio-check（41 条声音体检，含 4 条「低频配方」断言 + 观景台 rim/长短混响 4 条）**·
+                       **audio-render（第二十四轮：22 段环境音离线渲染成 WAV + 试听页 + `--check` 100 条比例断言）**·
+                       **pwa-check（65 条 PWA 体检）· room-lum-check（四机位亮度回归）**·
                        gen-astra-icons（主屏图标生成，可复现）· mobile-check（触屏+桌面回归）· views（44 观景点静帧）·
                        ?light=1 / ?flicker=1 / ?audio=0 页面内探针与开关
    cielo/              天空鲸城（实时 WebGL2 场景，零依赖，同一套引擎思路、美术全重写）

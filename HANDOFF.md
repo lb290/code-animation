@@ -1,3 +1,69 @@
+# 交接 · 星鲸环「ASTRA」（2026-12-02 凌晨，第二十四轮：环境音复听包 + 环心观景台换空间）
+
+> **2026-12-02 · 第二十四轮**：交接单里给的下一步优先级第一位就是「**声音人耳复听**（唯一没做的人耳环节，只调 audio.js）」。
+> 这一轮**没有加几何**：把声音从"只能仪器验收"推进到**能被人耳复听**（离线渲染 22 段 WAV + 试听页），
+> 补上第十九轮留下的「A2 只防波形、不防比例」的断言缺口，再给环心观景台加一档「从厅里走到环心边」的换空间混响。
+
+## 第二十四轮现状（先读这段）
+
+- **新工具 `tools/audio-render.mjs`**：把环境音的**真实合成图**离线渲染成 WAV——
+  页面里把 `window.AudioContext` 临时换成 `OfflineAudioContext`，`audio.js` 照常 `start()/update()`，
+  再 `startRendering()` 拿 PCM，在页面里编码成 16-bit WAV 用 fetch POST 回本进程（避免几 MB base64 走 CDP）。
+  - 覆盖 **16 个分区 + 环心观景台 / 夹层回廊 / 内街市集 / 后街灯廊 / 环心穹顶 5 个额外地点 = 22 段**，
+    每段 30 s / 48 kHz 单声道；前 5 s（4 s 淡入 + 分区滑音）不参与测量。
+  - 产物 `04-output/_r24/audio/`（gitignore）：22 个 WAV + `index.html` 试听页（按分区分组、内嵌实测指标）+ `manifest.json`；
+    A/B 参照在 `04-output/_r24/audio-before/`（改动前渲染的 42/43 两段）；
+    频谱对照图在 `04-output/_r24/audio-spectrum.png`（22 段 × log 频轴：深空族是底部实带 / 八间房是音高细线 / 内街是更低更厚的带）。
+  - 渲染前把 `_shotAt` 拉满**关掉偶发点声**：离线 ctx 在 `startRendering()` 前 `currentTime` 恒为 0，
+    点声会被全堆到 0 s。这里量的是**底噪层**（sub/drone/air/hum/pad/tex + 两条卷积混响 + 限幅），正是"像不像发动机"要看的东西。
+  - `--analyze-only` 只重测磁盘 WAV（改分析算法不用重渲染）；`--views=42,43` 只渲指定机位；`--check` 跑比例断言。
+- **补"比例"断言**（第十九轮的缺口：A2 只钉住低频波形/Q，没人量过占比）：
+  - 离线：`node tools/audio-render.mjs --check` → **100 PASS / 0 FAIL**
+    （深空/结构族 20–120 Hz ≥85% 且质心 ≤110 Hz；室内族 20–120 Hz ≤45%、质心 ≥110 Hz、包络快起伏 ≤22%；
+    每段不削波、RMS 在 −40..−18 dBFS）；
+  - 实时：`audio-check` **36 → 41 条**（+ 环心观景台 rim 权重、+ 观景台/中庭的长短混响切换 4 条）。
+  - **实测结论**：`ringHall` 20–120 Hz **4.7%**、质心 244 Hz——和八间房（4.5–8.7%、203–347 Hz）同一个家族；
+    `ringStreet` 31–42%、质心 148–159 Hz，是它**本来就低沉的 F 和弦**（F2 87 Hz + hum 49/98）＋ 260 Hz 宽噪声带，
+    但包络快起伏 10–11% 与八间房同族 —— **没有回到 R19 的"发动机"形态**（那次的根因是打拍 + 奇次谐波 + 窄带噪声，A2 仍守着）。
+- **环心观景台换空间（只动 `audio.js`）**：新增 `rim` 权重——从 `audioBoxes()` 的观景台盒子算
+  （`rIn 553 < 厅内墙 562.5`，阈值读契约 `RP().HALL.rIn`，不写死坐标），站上阳台 = 1、厅内/后街 = 0。
+  `_applyGains` 用它把 6.5 s 长混响 spaceWet **+0.30**、2.1 s 短混响 roomWet **×0.55**、air 漏 **0.018**：
+  总湿 ≈3.7 → 3.8（不会突然变响），只换尾巴。`stats().wet` 暴露 space/room 两个湿量给体检用。
+- **数字**：`ASTRA.html` 600,294 → **600,650 B（586.6 KB）/ gzip 195,109**；世界静态 **652,318 tri**、观景 **44**、
+  PWA 仍 v23（这轮没有几何/PWA 改动）。
+- **验收（全部真跑、串行）**：`checkall` **16/16**、`ring-interior-check` PASS、`interior-clearance` **24/24**、
+  `audio-check` **41/41**、`pwa-check` **65/65**、`room-lum-check` **4/4**、`mobile-check` **20/20**、
+  `audio-render --check` **100/100**。没有改 CIELO / CELESTIA / 共享引擎。
+
+## 第二十四轮 30 秒上手
+
+~~~powershell
+cd F:/AI/dsh/code-animation/01-source/astra
+node build.mjs && node tools/checkall.mjs       # 16/16（586.6 KB / 652,318 tri / 44 观景）
+node tools/audio-check.mjs                      # 41 条（A2 配方 + B 实时分区/混响切换/电平）
+node tools/audio-render.mjs --analyze-only      # 只重测已有的 22 段 WAV（秒回，不启 Chrome）
+node tools/audio-render.mjs                     # 重渲染 22 段（约 6 分钟，每段一次 headless Chrome）
+node tools/audio-render.mjs --check             # 比例断言 100/100（读磁盘 WAV，不启 Chrome）
+~~~
+
+听：打开 `04-output/_r24/audio/index.html`（双击即可，逐条试听 22 段）。
+A/B：`04-output/_r24/audio-before/` 里是改动前的 42（环心观景台）/43（环心穹顶）。
+
+## 第二十四轮已知遗留 / 注意
+
+1. **复听包是给人耳的**：比例断言只能证明"没有发动机形态"，证明不了"好听"。用户听完若要调，
+   只动 `audio.js`（`ROOM_SOUND.ringStreet` 的 tex/padCut/chord 或 `L` 表），**别动视觉**；
+   改完必须重渲染再 `--check`，并串行重跑 `audio-check`。
+2. **ringStreet 是最暗的一条**（低频占比 31–42%、质心 148–159 Hz）。数据上它是"低和弦"不是"机械噪声"，
+   但听感可能偏闷；若要提亮，最安全的做法是 `tex` 中心 260 → 420 Hz、Q 保持 1.0（宽噪声不会变回窄带机械味）。
+3. **离线渲染没有偶发点声**（钟 / 鲸鸣 / 金属响）：它们按 `ctx.currentTime` 排期，离线渲染前 currentTime 不前进。
+   要连点声一起听只能用实时录制（MediaRecorder），目前没做，也不必要（audio-check 有实时用例）。
+4. **`rim` 目前只对应上夹层那一层观景口**：下层看台（y=−9）还没开（见 STATUS §3）；以后加第二个 `LOOK` 时，
+   `audioBoxes()` 会多一个观景台盒，rim 自动跟上（判定仍是 `rIn < RP().HALL.rIn`）。
+5. 试听页 / WAV 都在 `_r24/`（gitignore，不入库）；要长期归档就把 `manifest.json`（几十 KB）复制进 `03-notes/`。
+
+---
+
 # 交接 · 星鲸环「ASTRA」（2026-12-01 深夜，第二十三轮：环心观景台——站上环带内沿正对穹顶）
 
 > **2026-12-01 · 第二十三轮**：用户「**继续做吧**」「**做好之后提交推送代码**」（承接第二十一/二十二轮的环带内部）。
