@@ -5,6 +5,7 @@ import { B } from './engine.js';
 import { meshChunked } from '../../cielo/src/gl.js';
 import { buildStationRing } from './station-ring.js';
 import { buildRingInterior } from './ring-interior.js';
+import { buildRingArcade } from './ring-arcade.js';
 import { buildStationCore } from './station-core.js';
 import { buildGalleryShell, galleryLights, galleryLanterns } from './room-gallery.js';
 import { galleryFrame, promShellFrame } from './interiors-plan.js';
@@ -62,6 +63,8 @@ export function buildWorld(gl) {
   tag('stationRing', () => buildStationRing(b, ctx));
   // Round 21：环带内部两座站厅（世界坐标直接建模，与 station-ring 同一套 P(a,r,y)）
   tag('ringInterior', () => buildRingInterior(b, ctx));
+  // Round 25：后街内侧的 8 间可进入店铺（每间一个房间声 + 1 盏点光）
+  tag('ringArcade', () => buildRingArcade(b, ctx));
   tag('stationCore', () => buildStationCore(b, ctx));
   tag('roomGallery', () => {
     b.push(galleryFrame());       // 画廊局部系 → 世界（环带下沿、方位 250°）

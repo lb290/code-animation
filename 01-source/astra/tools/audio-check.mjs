@@ -66,10 +66,13 @@ const EXPECT = {
   39: 'ringHall', 40: 'ringHall', 41: 'ringStreet',
   // Round 23：42/43 环心观景台（阳台在内拱廊里，归所属厅的分区）
   42: 'ringHall', 43: 'ringStreet',
+  // Round 25：环带内街的 8 间店铺（后街内侧门后）——每间一套房间声（ROOM_SOUND）
+  44: 'shopBook', 45: 'shopCafe', 46: 'shopClock', 47: 'shopBloom',
+  48: 'shopOffice', 49: 'shopNoodle', 50: 'shopParts', 51: 'shopTailor',
 };
 
 const dir = new SoundDirector({ quiet: true });
-ok(VIEWS.length === 44, '观景点 44 个（与 astra-check / layout.js L.views 一致）', VIEWS.length);
+ok(VIEWS.length === 52, '观景点 52 个（与 astra-check / layout.js L.views 一致）', VIEWS.length);
 
 let zoneBad = [];
 for (let i = 0; i < VIEWS.length; i++) {

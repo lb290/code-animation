@@ -143,6 +143,48 @@ export function RP() {
     h.lookHalf = LOOK.halfArc / 600;
   }
 
+  // ---------------------------------------------------------------- Round 25 · 环带店铺（ARCADE）
+  // 后街朝 hub 的那面墙（r = BACK.rIn = 574）上开 4 道门洞，门后各是一间**可进入的小房间**：
+  // 两座厅的后街各 4 间，共 8 间。房间夹在后街内墙（574）与一条新内墙（562.5）之间，
+  // 尺寸：环向 ≈11.3 m × 径向 11.5 m × 净高 9.6 m —— 是"街边小店"的尺度，不是又一座大厅。
+  // 门洞下沿 = 后街地面（−19.2），没有门槛，从街上直接飞/走进去。
+  const ARCADE = {
+    rIn: HALL.rIn,              // 562.5：房间内墙（= 厅内墙半径；离内拱廊背墙 560.5 还有 2 m）
+    rOut: BACK.rIn,             // 574.0：房间外墙 = 后街内墙（门开在它上面）
+    yFloor: BACK.yFloor,        // -19.2：与后街地面同高
+    yCeil: BACK.yFloor + 8.4,   // -10.8：净高 8.4 m（街边小店的尺度，不是大厅）
+    halfU: 0.075,               // 环向半宽（u 单位）：0.15 × 7.5° = 1.125° → r=574 处约 11.3 m 宽
+    doorHw: 2.0,                // 门半宽（4.0 m 宽）
+    doorH: 6.4,                 // 门高（从地面起 6.4 m，上沿 −12.8）
+    wallT: 0.45,                // 房间侧墙厚（相邻两间之间是约 3.8 m 的墙墩）
+    // 机位（room-local）：站在门内侧偏左、斜看整间店——能看到侧墙陈设 + 内墙 + 天花板。
+    // du0/du1 是相对房间宽度的角度偏移（-0.5..0.5），pos/look 的 [r, y] 是半径与高度。
+    view: { du0: -0.30, du1: 0.20, pos: [571.4, -15.0], look: [563.0, -14.6], fov: 72 },
+    // 8 间房：两座厅的后街各 4 间，u = 沿后街的位置（0.2 / 0.4 / 0.6 / 0.8，门开在店铺立面之间）。
+    rooms: [
+      { hall: 0, u: 0.20, key: 'shopBook', name: '星图书店', en: 'THE STARBOOK SHOP', theme: 'book' },
+      { hall: 0, u: 0.40, key: 'shopCafe', name: '环心咖啡', en: 'THE RING CAFÉ', theme: 'cafe' },
+      { hall: 0, u: 0.60, key: 'shopClock', name: '钟表铺', en: 'THE CLOCKWRIGHT', theme: 'clock' },
+      { hall: 0, u: 0.80, key: 'shopBloom', name: '花房', en: 'THE FLORIST', theme: 'bloom' },
+      { hall: 1, u: 0.20, key: 'shopOffice', name: '调度室', en: 'THE DISPATCH OFFICE', theme: 'office' },
+      { hall: 1, u: 0.40, key: 'shopNoodle', name: '热食摊', en: 'THE NOODLE COUNTER', theme: 'noodle' },
+      { hall: 1, u: 0.60, key: 'shopParts', name: '零件铺', en: 'THE PARTS SHOP', theme: 'parts' },
+      { hall: 1, u: 0.80, key: 'shopTailor', name: '织补铺', en: 'THE TAILOR', theme: 'tailor' },
+    ],
+  };
+  // 每间房补上世界角度 / 弧长（ringViewList / audioBoxes / 门洞三处共读，不各算一份）
+  for (const room of ARCADE.rooms) {
+    const h = HALLS[room.hall];
+    room.hallKey = h.key;                                     // 给 ring-interior / 体检按厅筛门洞用
+    room.angle = h.backA0 + (h.backA1 - h.backA0) * room.u;   // 房间中心角
+    room.halfAngle = ARCADE.halfU * BACK.spanRad;             // 房间环向半角（rad）
+    room.doorHalf = ARCADE.doorHw / ARCADE.rOut;              // 门环向半角（rad）
+    room.a0 = room.angle - room.halfAngle;
+    room.a1 = room.angle + room.halfAngle;
+    room.d0 = room.angle - room.doorHalf;
+    room.d1 = room.angle + room.doorHalf;
+  }
+
   // 观景点 31..38（只追加在 layout.js L.views 末尾）。
   // 坐标用 t/r/y 写，ringViewList() 翻成世界坐标；改机位只改这张表。
   const VIEWS = [
@@ -178,11 +220,21 @@ export function RP() {
       pos: [557.5, 7.2], lookWorld: [0, 45, 0] },
     { hall: 1, lookout: true, name: '环心穹顶', en: 'THE HUB DOME', fov: 82,
       pos: [556.0, 5.4], lookWorld: [0, 120, 0] },
+    // ---- Round 25 · 环带店铺 8 间（44..51）：后街内墙上的店门进去后的第一个画面。
+    // arcade: i 表示第 i 间房；pos/look 是 room-local 的 [r, y]（角度取房间中心角）。
+    { arcade: 0, name: '星图书店', en: 'THE STARBOOK SHOP', fov: 76 },
+    { arcade: 1, name: '环心咖啡', en: 'THE RING CAFÉ', fov: 76 },
+    { arcade: 2, name: '钟表铺', en: 'THE CLOCKWRIGHT', fov: 76 },
+    { arcade: 3, name: '花房', en: 'THE FLORIST', fov: 76 },
+    { arcade: 4, name: '调度室', en: 'THE DISPATCH OFFICE', fov: 76 },
+    { arcade: 5, name: '热食摊', en: 'THE NOODLE COUNTER', fov: 76 },
+    { arcade: 6, name: '零件铺', en: 'THE PARTS SHOP', fov: 76 },
+    { arcade: 7, name: '织补铺', en: 'THE TAILOR', fov: 76 },
   ];
 
   return { DEG, PI, TAU, RING_R, HALF_W, HALF_H, R_OUT, R_IN,
     DOCK: { A: DOCK_A, A0, A1, HA: DOCK_HA, HW: PORT_HW, HH: PORT_HH },
-    HALL, BACK, LOOK, HALLS, VIEWS };
+    HALL, BACK, LOOK, ARCADE, HALLS, VIEWS };
 }
 
 // ---------------------------------------------------------------- 厅内坐标
@@ -223,6 +275,18 @@ export function ringViewList() {
   const rp = RP();
   const out = [];
   for (const v of rp.VIEWS) {
+    if (v.arcade != null) {
+      const room = rp.ARCADE.rooms[v.arcade];
+      const a = room.angle, w = room.a1 - room.a0;
+      const V = rp.ARCADE.view;
+      const ap = a + w * V.du0, al = a + w * V.du1;
+      out.push({
+        name: v.name, en: v.en, fov: v.fov,
+        pos: [Math.cos(ap) * V.pos[0], V.pos[1], Math.sin(ap) * V.pos[0]],
+        look: [Math.cos(al) * V.look[0], V.look[1], Math.sin(al) * V.look[0]],
+      });
+      continue;
+    }
     const h = rp.HALLS[v.hall];
     if (v.lookout) {
       const a = h.lookA;
@@ -249,13 +313,19 @@ export function audioBoxes() {
   const rp = RP();
   const out = [];
   for (const h of rp.HALLS) {
-    out.push({ key: h.key, aMid: h.aMid, halfArc: h.halfArc,
+    out.push({ key: h.key, kind: 'hall', aMid: h.aMid, halfArc: h.halfArc,
       rIn: rp.HALL.rIn, rOut: rp.HALL.rOut, yFloor: rp.HALL.yFloor, yCeil: rp.HALL.yCeil });
-    out.push({ key: h.key, aMid: h.backMid, halfArc: h.backHalfArc,
+    out.push({ key: h.key, kind: 'back', aMid: h.backMid, halfArc: h.backHalfArc,
       rIn: rp.BACK.rIn, rOut: rp.BACK.rOut, yFloor: rp.BACK.yFloor, yCeil: rp.BACK.yCeil });
     // Round 23：环心观景台（阳台伸进内拱廊 8.5 m，比分厅盒子更靠内）
-    out.push({ key: h.key, aMid: h.lookA, halfArc: rp.LOOK.halfArc + 3,
+    out.push({ key: h.key, kind: 'look', aMid: h.lookA, halfArc: rp.LOOK.halfArc + 3,
       rIn: rp.LOOK.rMouth - 1, rOut: rp.LOOK.rWall + 1, yFloor: rp.LOOK.y0 - 1, yCeil: rp.LOOK.y1 + 1 });
+  }
+  // Round 25：每间店铺一个盒子（各自一套房间声）；halfArc 用 r=600 处的弧长，和厅盒同一量纲
+  for (const room of rp.ARCADE.rooms) {
+    const A = rp.ARCADE;
+    out.push({ key: room.key, kind: 'room', aMid: room.angle, halfArc: room.halfAngle * rp.RING_R,
+      rIn: A.rIn - 0.5, rOut: A.rOut + 0.6, yFloor: A.yFloor - 0.2, yCeil: A.yCeil + 0.2 });
   }
   return out;
 }

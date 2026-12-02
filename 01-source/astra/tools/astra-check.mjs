@@ -10,6 +10,7 @@ import { B } from '../src/engine.js';
 import { mulberry32 } from '../src/engine.js';
 import { buildStationRing } from '../src/station-ring.js';
 import { buildRingInterior } from '../src/ring-interior.js';
+import { buildRingArcade } from '../src/ring-arcade.js';
 import { buildStationCore } from '../src/station-core.js';
 import { buildSpaceProps } from '../src/space-props.js';
 import { buildGalleryShell, galleryLights, galleryLanterns } from '../src/room-gallery.js';
@@ -33,6 +34,8 @@ const MODULES = [
   { name: 'stationRing', fn: buildStationRing, min: 30000, max: 220000 },
   // Round 21 · 环带内部两座可飞入的站厅（主厅 / 内街；门洞开在隧道切面上）
   { name: 'ringInterior', fn: buildRingInterior, min: 20000, max: 150000 },
+  // Round 25 · 环带内街 8 间可进入店铺（后街内侧门后；每间一个房间声 + 1 盏点光）
+  { name: 'ringArcade', fn: buildRingArcade, min: 10000, max: 60000 },
   { name: 'stationCore', fn: buildStationCore, min: 40000, max: 200000 },
   // Round 16 · 悬灯画廊 + 四间可进入的室内（画廊壳 ~7k，每间 14k..42k 是房间作者的预算）
   // Round 17 · 星海长廊 + 四间新室内（长廊壳 ~10k）
@@ -123,7 +126,7 @@ for (const m of MODULES) {
 console.log('\n[世界]');
 ok(total.tris <= WORLD_MAX, '世界静态三角 ' + fmt(total.tris) + ' ≤ ' + fmt(WORLD_MAX) + '（软上限）');
 ok(Number.isFinite(ST.ringR) && ST.ringR === 600, '契约 ST.ringR=600（layout.js 单一事实源）');
-ok(L.views.length === 44, '观景点 ' + L.views.length + ' 个（URL ?view= 与截图计划引用；R21 31..38 / R22 后街 39..41 / R23 观景台 42..43）');
+ok(L.views.length === 52, '观景点 ' + L.views.length + ' 个（URL ?view= 与截图计划引用；R21 31..38 / R22 后街 39..41 / R23 观景台 42..43 / R25 店铺 44..51）');
 let badView = 0;
 for (const v of L.views) {
   const d = Math.hypot(v.pos[0], v.pos[1], v.pos[2]);

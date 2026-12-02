@@ -98,9 +98,8 @@ const RING_OUTER = ST.ringR + ST.ringW / 2;
 // Round 22：每座厅 + 它后面的后街各一个盒子（后街沿用所属厅的 key，同一套房间声）。
 // audioBoxes() 给的是 { key, aMid, halfArc, rIn, rOut, yFloor, yCeil }，判定时逐盒用自己的截面。
 const HALLS = { list: audioBoxes() };
-// Round 24：观景台盒子的判别阈值 = 厅内墙半径（契约 ring-interior-plan.js 的 HALL.rIn = 562.5）。
-// audioBoxes() 每座厅给三个盒子：大厅 / 后街 / 环心观景台；只有观景台盒的 rIn 比它更靠内。
-const HALL_RIN = RP().HALL.rIn;
+// Round 24/25：audioBoxes() 每个盒子带 kind（hall / back / look / room）。
+// 环心观景台的换空间权重只认 kind === 'look'（R25 的店铺盒子 rIn 也 < 厅内墙，不能按半径猜）。
 
 // 世界点 → 房间局部坐标（正交基的转置 = 逆旋转）
 function roomLocal(r, p) {
@@ -129,6 +128,16 @@ const ROOM_SOUND = {
   // 内街是货运内街：pad 更低更暗（F2/C3/F3/C4，低通 700 Hz），但仍然是 sine 垫；
   // 材质噪声取**宽**一点的低频带（Q1.0 ≤ 1.5，不做窄带机械噪声），偶发起重机的金属闷响。
   ringStreet: { chord: [41, 48, 53, 60], padCut: 700, tex: [260, 1.0, 0.9], shots: [['clank', 14, 34]] },
+  // Round 25：环带内街的 8 间店铺（后街内侧的门后小房间）——每间一套"房间声"，
+  // 让"走进去"和"走在街上"听得出差别；量级沿用八间房（pad 0.05 + 短混响）。
+  shopBook:   { chord: [53, 57, 60, 64], padCut: 1350, tex: [2100, 1.5, 0.80], shots: [['page', 6, 16]] },
+  shopCafe:   { chord: [55, 59, 62, 67], padCut: 1250, tex: [1100, 0.9, 0.95], shots: [['porcelain', 7, 18], ['glass', 11, 26]] },
+  shopClock:  { chord: [48, 55, 60, 64], padCut: 1300, tex: [2500, 2.0, 0.70], shots: [['tick', 3, 9]] },
+  shopBloom:  { chord: [55, 59, 62, 67], padCut: 1750, tex: [2600, 1.6, 0.90], shots: [['bird', 5, 14], ['drip', 12, 28]] },
+  shopOffice: { chord: [41, 48, 53, 60], padCut: 900,  tex: [520, 1.0, 0.95], shots: [['tick', 6, 16], ['clank', 16, 36]] },
+  shopNoodle: { chord: [50, 54, 57, 61], padCut: 1100, tex: [880, 0.8, 1.00], shots: [['porcelain', 6, 16], ['splash', 14, 32]] },
+  shopParts:  { chord: [43, 50, 55, 62], padCut: 1000, tex: [720, 1.0, 0.90], shots: [['clank', 10, 26]] },
+  shopTailor: { chord: [53, 57, 60, 65], padCut: 1250, tex: [1800, 1.3, 0.85], shots: [['page', 9, 22], ['tick', 7, 18]] },
 };
 
 // 房间之外的区域：pad 只给穹顶/廊桥（太空里要的是 drone 不是和弦）
@@ -334,7 +343,7 @@ export class SoundDirector {
     // 再漏一点星际风——听感上是"从厅里走到环心边上，空间突然变大"。
     let rim = 0;
     for (const h of HALLS.list) {
-      if (h.rIn >= HALL_RIN) continue;                 // 只认观景台盒子（比厅内墙更靠内）
+      if (h.kind !== 'look') continue;                 // 只认观景台盒子（R25 起用 kind 标记，店铺盒子也是 rIn < 厅内墙）
       const [dArc, r, y] = hallLocal(h, p);
       const dOut = Math.hypot(
         Math.max(Math.abs(dArc) - h.halfArc, 0),

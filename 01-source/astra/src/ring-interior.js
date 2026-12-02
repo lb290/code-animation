@@ -1078,12 +1078,57 @@ function buildBackStreet(b, h) {
   }
   sweep(a0, a1, 24, (x0, x1, i) => { if (!(i % 2)) annulus(b, x0, x1, 595, 607, yC - 0.03, i % 4 ? CL.warmD : CL.warm, M.panelGlow, -1); });
   // ---- 两侧墙 + 墙裙/檐口 + 店铺立面（各 5 间）
+  // Round 25：后街朝 hub 的内墙（r=rI=574）在 4 个店铺位置开 **4.0 m × 6.4 m 真门洞**，
+  // 门后是 ring-arcade 模块建的 8 间可进入店铺。墙/墙裙按洞分段建，洞上方补门楣 + 黄铜门套 + 招牌 + 雨棚；
+  // 外墙（r=rO）不动。门洞尺寸/位置只从 ring-interior-plan 的 ARCADE 读（ring-arcade-check 会打穿门射线验证）。
+  const ARC = h.rp.ARCADE;
+  const shops = ARC.rooms.filter((r) => r.hallKey === h.key);
   for (const [rr, nr] of [[rI, 1], [rO, -1]]) {
-    sweep(a0, a1, nT, (x0, x1) => {
-      revWall(b, x0, x1, rr, yF, yC, rr === rI ? CL.wall : mulc(CL.wall, 0.97), M.wall, nr);
-      revWall(b, x0, x1, rr, yF, yF + 1.0, CL.brassD, M.brassD, nr);
-      revWall(b, x0, x1, rr, yC - 0.45, yC, CL.brass, M.brass, nr);
-    });
+    const cut = rr === rI && shops.length > 0;
+    const segs = [];
+    if (cut) {
+      let a = a0;
+      for (const r of shops) { if (r.d0 > a) segs.push([a, r.d0]); a = r.d1; }
+      if (a < a1) segs.push([a, a1]);
+    } else segs.push([a0, a1]);
+    for (const [s0, s1] of segs) {
+      const n = Math.max(2, Math.ceil(Math.abs(s1 - s0) / (0.20 * PI / 180)));
+      sweep(s0, s1, n, (x0, x1) => {
+        revWall(b, x0, x1, rr, yF, yC, rr === rI ? CL.wall : mulc(CL.wall, 0.97), M.wall, nr);
+        revWall(b, x0, x1, rr, yF, yF + 1.0, CL.brassD, M.brassD, nr);
+        revWall(b, x0, x1, rr, yC - 0.45, yC, CL.brass, M.brass, nr);
+      });
+    }
+    if (cut) {
+      const yy1 = yF + ARC.doorH;                 // 门楣下沿（地面 + 6.4 m）
+      for (const r of shops) {
+        // 洞上方：门楣整面墙 + 檐口继续
+        revWall(b, r.d0, r.d1, rr, yy1, yC, CL.wall, M.wall, nr);
+        revWall(b, r.d0, r.d1, rr, yC - 0.45, yC, CL.brass, M.brass, nr);
+        // 黄铜门套（贴街面，不侵入洞口）
+        const w = 0.36 / rr;
+        revWall(b, r.d0 - w, r.d0, rr + 0.03, yF, yy1 + 0.36, CL.brassHi, M.brassHi, nr);
+        revWall(b, r.d1, r.d1 + w, rr + 0.03, yF, yy1 + 0.36, CL.brassHi, M.brassHi, nr);
+        revWall(b, r.d0 - w, r.d1 + w, rr + 0.03, yy1, yy1 + 0.36, CL.brassHi, M.brassHi, nr);
+        // 门槛（黄铜条，与地面齐平）
+        b.quad(P(r.d0, rr - 0.45, yF + 0.02), P(r.d1, rr - 0.45, yF + 0.02),
+          P(r.d1, rr + 0.45, yF + 0.02), P(r.d0, rr + 0.45, yF + 0.02), CL.brassD, M.brassD, [0, 1, 0]);
+        // 门楣上的发光招牌（颜色按店铺主题：货运侧偏青、主厅侧偏暖）
+        const sA = (r.d0 + r.d1) / 2;
+        const sHw = (r.d1 - r.d0) * 1.12;
+        const signCol = r.theme === 'office' || r.theme === 'parts' ? CL.cyan : CL.warm;
+        b.quad(P(sA - sHw, rr + 0.06, yy1 + 0.8), P(sA + sHw, rr + 0.06, yy1 + 0.8),
+          P(sA + sHw, rr + 0.06, yy1 + 2.2), P(sA - sHw, rr + 0.06, yy1 + 2.2), signCol, M.win,
+          [Math.cos(sA) * nr, 0, Math.sin(sA) * nr]);
+        // 雨棚（黄铜杆 + 帆布）
+        at(b, sA, rr + nr * 1.5, yy1 + 2.75);
+        box(b, 2.4, 0.14, 5.2, mulc(CL.wallD, 0.95), M.wallD, { topCol: CL.brass });
+        b.pop();
+        at(b, sA, rr + nr * 2.35, yy1 + 2.55);
+        box(b, 0.14, 0.26, 5.2, CL.brass, M.brass);
+        b.pop();
+      }
+    }
     for (let k = 0; k < 5; k++) {
       const u = 0.10 + (0.80 * k) / 4;
       const a = backAngle(h, u);
