@@ -14,6 +14,7 @@ import { Billboards, staticBillboards } from '../../cielo/src/fx.js';
 import { InstActor } from '../../cielo/src/actor.js';
 import { detectTouch, createTouch } from '../../cielo/src/touch.js';
 import { SoundDirector } from './audio.js';   // Round 18 · 程序化环境音
+import { SceneMusic } from './scene-music.js';  // R26 · 场景配乐层（只在 ASTRA-music 变体启用）
 import { installPWA } from './pwa.js';         // Round 18 · PWA（manifest + service worker，只在 http(s) 生效）
 
 const canvas = document.getElementById('c');
@@ -48,6 +49,14 @@ const TOUCH = FORCED_TOUCH !== null ? FORCED_TOUCH : detectTouch();
 // Round 18 · 环境音：?audio=0 / ?audio=off 强制静音（自动化截图用，不写 localStorage）
 const AUDIO_QUIET = params.get('audio') === '0' || params.get('audio') === 'off';
 const ambience = new SoundDirector({ quiet: AUDIO_QUIET });
+// R26 · 配乐层：构建时注入过 window.__ASTRA_MUSIC 就只放配乐（程序化环境音不再启动）；
+// 默认的 ASTRA.html 没有这份数据，music.enabled === false，整条路径退回原来的环境音。
+const music = new SceneMusic({
+  data: (typeof window !== 'undefined' && window.__ASTRA_MUSIC) || null,
+  quiet: AUDIO_QUIET,
+  classify: (p) => ambience.classify(p),
+});
+const MUSIC_ONLY = music.enabled;
 
 // ---- 质量三档：太空世界几何比 CIELO 少一个数量级，像素预算给得更高 -------------
 const TIERS = {
@@ -351,14 +360,14 @@ function goPaiting() { location.href = 'CIELO.html?at=easel'; }
 
 // Round 18 · 声音开关（M 键 / HUD「声音」/ 触屏动作条三处同一个状态）
 function syncAudioUi() {
-  const on = !ambience.muted;
+  const on = !(MUSIC_ONLY ? music.muted : ambience.muted);
   const btn = document.getElementById('btn-audio');
   if (btn) { btn.textContent = on ? '声音' : '静音'; btn.classList.toggle('off', !on); }
   const tb = document.querySelector('#tu-actions [data-act="audio"]');
   if (tb) tb.textContent = on ? '声音' : '静音';
 }
 function toggleAudio() {
-  const on = ambience.toggle();
+  const on = MUSIC_ONLY ? music.toggle() : ambience.toggle();
   syncAudioUi();
   toast(on ? '声音 · 开' : '声音 · 关', 1600);
   return on;
@@ -455,7 +464,16 @@ function showDiag(extra) {
     '点光 ' + ctx.points.length + ' · 静 billboard ' + (ctx.lanterns || []).length + ' · 批 ' + world.meshes.length,
     'JS 堆 ' + (st.heapMB >= 0 ? st.heapMB + ' MB' : '—') + ' · 观景点 ' + VIEWS.length,
     // Round 18：声音分区 / 静音 / PWA 装配状态（音频出问题时第一眼看这里）
-    (() => { try { const p = window.__astra.pwa ? window.__astra.pwa() : null; return '声音 ' + (ambience.muted ? '关' : '开') + ' · 分区 ' + ambience.zone + ' · ' + (ambience.ready ? '引擎就绪' : '引擎未启动') + ' · PWA ' + (p ? (p.manifest ? 'manifest✓' : 'manifest✗') + (p.sw ? ' sw✓' : ' sw✗') : '—'); } catch (e) { return '声音 ' + (ambience.muted ? '关' : '开'); } })(),
+    (() => {
+      try {
+        const p = window.__astra.pwa ? window.__astra.pwa() : null;
+        const on = !(MUSIC_ONLY ? music.muted : ambience.muted);
+        const sound = MUSIC_ONLY
+          ? '配乐 ' + (music.cue || '—') + ' · ' + (music.ready ? (music.stats().paused ? '未播放' : '播放中 ' + music.stats().time + 's') : '未启动')
+          : '分区 ' + ambience.zone + ' · ' + (ambience.ready ? '引擎就绪' : '引擎未启动');
+        return '声音 ' + (on ? '开' : '关') + ' · ' + sound + ' · PWA ' + (p ? (p.manifest ? 'manifest✓' : 'manifest✗') + (p.sw ? ' sw✓' : ' sw✗') : '—');
+      } catch (e) { return '声音 ' + (ambience.muted ? '关' : '开'); }
+    })(),
     ctx.failures && ctx.failures.length ? '失败: ' + JSON.stringify(ctx.failures) : '失败: 无',
     extra || '',
   ].join('\n');
@@ -480,10 +498,12 @@ window.__astra = {
   backUrl: () => 'CIELO.html?at=easel',
   // Round 18 · 声音（体检：分区 / 静音 / 电平）
   audio: () => ambience.stats(),
-  audioStart: () => { const r = ambience.start(); syncAudioUi(); return r; },
+  audioStart: () => { const r = MUSIC_ONLY ? music.start() : ambience.start(); syncAudioUi(); return r; },
   audioToggle: () => toggleAudio(),
   audioZone: (p) => ambience.classify(p || cam.pos),
   audioDoctor: ambience,
+  music: () => music.stats(),
+  musicDoctor: music,
   // Round 18 · PWA 状态（体检用：manifest 是否注入 / SW 是否注册）
   pwa: () => installPWA(),
   // Round 16 调试：把房间 / 画廊局部坐标换成世界坐标（房间作者摆机位、查灯光时用）
@@ -618,7 +638,8 @@ function drawFrame(now) {
   const c0 = performance.now();
   cam.update(FREEZE >= 0 ? 0 : dt);
   // Round 18 · 按机位驱动的环境音。声音出任何问题都不许拖垮渲染：捕获一次并关掉音频引擎。
-  if (ambience.ready) { try { ambience.update(FREEZE >= 0 ? 0 : dt, cam.pos); } catch (e) { console.warn('audio halted', e); ambience.ready = false; } }
+  if (MUSIC_ONLY) { try { music.update(FREEZE >= 0 ? 0 : dt, cam.pos); } catch (e) { console.warn('music halted', e); music.stop(); } }
+  else if (ambience.ready) { try { ambience.update(FREEZE >= 0 ? 0 : dt, cam.pos); } catch (e) { console.warn('audio halted', e); ambience.ready = false; } }
   const aspect = W.srcW / W.srcH;
   proj.set(m4.perspective((cam.fov * Math.PI) / 180, aspect, 1.0, 9000));
   view.set(m4.lookAt(cam.pos, add(cam.pos, cam.forward), [0, 1, 0]));
@@ -882,7 +903,7 @@ function arriveFlash() {
 function startExperience() {
   started = true;
   arriveFlash();
-  try { ambience.start(); syncAudioUi(); } catch (e) { console.warn('audio', e); }
+  try { if (MUSIC_ONLY) music.start(); else ambience.start(); syncAudioUi(); } catch (e) { console.warn('audio', e); }
   // 从画里坠入：先站得远、高一点，再过渡到主构图
   cam.setCam([470, 430, 2180], [0, 70, 0], 58);
   setView(0);
@@ -906,6 +927,16 @@ if (NOUI) {
   hud?.classList.add('show');
   started = true;
 }
+// R26 调试：?musicdebug=1 左上角实时显示配乐状态（没有 eval 的验收脚本靠它读选曲/淡化）
+  if (MUSIC_ONLY && params.has('musicdebug')) {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:12px;top:12px;z-index:98;padding:8px 10px;background:rgba(6,10,26,.86);color:#dbe6ff;border:1px solid rgba(150,190,255,.35);border-radius:8px;font:12px/1.6 ui-monospace,Menlo,monospace;white-space:pre';
+    document.body.appendChild(d);
+    setInterval(() => {
+      const s = music.stats();
+      d.textContent = 'MUSIC ' + (s.cue || '—') + ' · ' + (s.paused ? 'paused' : s.time.toFixed(1) + '/' + s.duration.toFixed(1)) + ' · gains ' + s.gains.join('/') + ' · sw ' + s.switches + ' · muted ' + s.muted;
+    }, 250);
+  }
 // Round 18 · PWA：只在 http(s) 页面注入 manifest 并注册 service worker（file:// 静默返回）
 try { installPWA(); } catch (e) { console.warn('pwa', e); }
 ready();

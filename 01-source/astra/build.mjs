@@ -15,6 +15,9 @@ import { createRequire } from 'node:module';
 
 const here = path.dirname(url.fileURLToPath(import.meta.url));
 const dev = process.argv.includes('--dev');
+// R26 · --music：把 3 段场景配乐（80/128 kbps mp3）base64 内联成 window.__ASTRA_MUSIC，
+// 构建出 ASTRA-music 变体；默认构建不带任何音频数据，仍是原来的程序化环境音版本。
+const withMusic = process.argv.includes('--music');
 const asArg = process.argv.find((a) => a.startsWith('--as='));
 const suffix = asArg ? '.' + asArg.slice(5).replace(/[^a-zA-Z0-9_-]/g, '') : '';
 const outDir = path.resolve(here, '../../04-output');
@@ -80,7 +83,22 @@ const gitShort = (() => {
 })();
 const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' · ' + gitShort;
 const tpl = fs.readFileSync(path.join(here, 'template.html'), 'utf8');
-const html = tpl.replace('/*__SCRIPT__*/', () => js).replaceAll('__BUILD_STAMP__', stamp);
+// ---- 场景配乐（R26）：--music 时把 3 段 mp3 内联进 HTML --------------------------
+let musicTag = '';
+if (withMusic) {
+  const musicDir = path.join(here, '..', 'scene-audio', 'music');
+  const map = { space: '01-astra-space.mp3', dome: '02-astra-dome.mp3', tearoom: '03-astra-tearoom.mp3' };
+  const tracks = {};
+  let bytes = 0;
+  for (const [cue, file] of Object.entries(map)) {
+    const raw = fs.readFileSync(path.join(musicDir, file));
+    bytes += raw.length;
+    tracks[cue] = 'data:audio/mpeg;base64,' + raw.toString('base64');
+  }
+  musicTag = '<script>window.__ASTRA_MUSIC=' + JSON.stringify({ tracks, bytes, bitrate: '128k', source: '01-source/scene-audio' }) + '</script>';
+  console.log('music: ' + Object.keys(tracks).length + ' cues · ' + (bytes / 1024).toFixed(0) + ' KB mp3 → ' + (bytes * 4 / 3 / 1024 / 1024).toFixed(2) + ' MB base64');
+}
+const html = tpl.replace('/*__MUSIC_DATA__*/', () => musicTag).replace('/*__SCRIPT__*/', () => js).replaceAll('__BUILD_STAMP__', stamp);
 
 const name = 'ASTRA' + suffix + (dev ? '.dev' : '') + '.html';
 const out = path.join(outDir, name);

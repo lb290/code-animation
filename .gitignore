@@ -15,6 +15,9 @@ __pycache__/
 # ---- 第三方参考仓库（别人的，clone 来的，370 MB）----
 02-refs/
 
+# ---- 场景配乐的游戏用 mp3（由 loops/*.wav 转码生成，构建时内联进 ASTRA.music.html）----
+01-source/scene-audio/music/
+
 # ---- AnyAudio 音频工程缓存（素材副本，241 MB）----
 .anyaudio/
 
