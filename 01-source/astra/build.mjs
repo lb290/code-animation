@@ -15,9 +15,9 @@ import { createRequire } from 'node:module';
 
 const here = path.dirname(url.fileURLToPath(import.meta.url));
 const dev = process.argv.includes('--dev');
-// R26 · --music：把 3 段场景配乐（80/128 kbps mp3）base64 内联成 window.__ASTRA_MUSIC，
-// 构建出 ASTRA-music 变体；默认构建不带任何音频数据，仍是原来的程序化环境音版本。
-const withMusic = process.argv.includes('--music');
+// R26 · 场景配乐：默认把 3 段 mp3（128 kbps）base64 内联成 window.__ASTRA_MUSIC。
+// 程序化环境音 R26 起不再使用；--no-music 只在调试「没有音频数据时页面是否正常」时用。
+const withMusic = !process.argv.includes('--no-music');
 const asArg = process.argv.find((a) => a.startsWith('--as='));
 const suffix = asArg ? '.' + asArg.slice(5).replace(/[^a-zA-Z0-9_-]/g, '') : '';
 const outDir = path.resolve(here, '../../04-output');

@@ -5,7 +5,7 @@
 //   2. 起静态服务器（仓库根：--root=../../..，自己找空闲端口，默认从 8130 起）
 //   3. 用 ../cielo/tools/shot.mjs（CDP）打开 ASTRA.pwa.dev.html?noui=1，在真实页面里：
 //        · 注册 04-output/astra-sw.js（scope 04-output/），等 active，验证 caches 里有
-//          astra-v24 前缀的缓存、且 match('./ASTRA.html') 命中
+//          astra-v26 前缀的缓存、且 match('./ASTRA.html') 命中
 //        · 收集页面 exception / console error
 //        · 如果 lead 已把 src/pwa.js 接进 main.js（window.__astraPWA 存在），
 //          额外断言 installPWA() 返回 {manifest:true, sw:true}；没接就打印 SKIP，不算失败
@@ -190,7 +190,7 @@ try {
   const swRes = await fetch('http://127.0.0.1:' + PORT + '/04-output/astra-sw.js');
   ok(swRes.status === 200, 'sw：HTTP 200');
   const swSrc = await swRes.text();
-  ok(swSrc.includes("VERSION = 'astra-v24.0-2026-12-02'"), 'sw：VERSION = astra-v24.0-2026-12-02');
+  ok(swSrc.includes("VERSION = 'astra-v26.0-2026-12-02'"), 'sw：VERSION = astra-v26.0-2026-12-02');
   for (const core of ['./ASTRA.html', './astra.webmanifest', '../assets/pwa/astra-192.png', '../assets/pwa/astra-512.png', '../assets/pwa/astra-maskable-512.png']) {
     ok(swSrc.includes("'" + core + "'"), 'sw：CORE 含 ' + core);
   }
@@ -221,7 +221,7 @@ try {
     'wait:7000',
     'log:JSON.stringify({url:location.href,secure:window.isSecureContext,hasSW:!!navigator.serviceWorker,manifestLink:!!document.querySelector("link[rel=manifest]")})',
     // 注册离线壳并等到 active；然后看缓存里有没有 ASTRA.html
-    'log:(async()=>{try{const swUrl=new URL("astra-sw.js",location.href).href;const scope=new URL("./",location.href).href;const reg=await navigator.serviceWorker.register(swUrl,{scope});await navigator.serviceWorker.ready;const t0=Date.now();let w=reg.installing||reg.waiting||reg.active;while(w&&w.state!=="activated"&&Date.now()-t0<20000){await new Promise((res)=>{w.addEventListener("statechange",res,{once:true});setTimeout(res,300);});w=reg.installing||reg.waiting||reg.active;}const keys=await caches.keys();const astraKeys=keys.filter((k)=>k.startsWith("astra-v24"));let hit=false;if(astraKeys.length){const c=await caches.open(astraKeys[0]);hit=!!(await c.match("./ASTRA.html"));}return JSON.stringify({swUrl,scope,registered:!!reg,active:!!(reg&&reg.active),state:(reg&&reg.active&&reg.active.state)||null,keys,astraKeys,hit});}catch(e){return JSON.stringify({error:String((e&&e.message)||e)});}})()',
+    'log:(async()=>{try{const swUrl=new URL("astra-sw.js",location.href).href;const scope=new URL("./",location.href).href;const reg=await navigator.serviceWorker.register(swUrl,{scope});await navigator.serviceWorker.ready;const t0=Date.now();let w=reg.installing||reg.waiting||reg.active;while(w&&w.state!=="activated"&&Date.now()-t0<20000){await new Promise((res)=>{w.addEventListener("statechange",res,{once:true});setTimeout(res,300);});w=reg.installing||reg.waiting||reg.active;}const keys=await caches.keys();const astraKeys=keys.filter((k)=>k.startsWith("astra-v26"));let hit=false;if(astraKeys.length){const c=await caches.open(astraKeys[0]);hit=!!(await c.match("./ASTRA.html"));}return JSON.stringify({swUrl,scope,registered:!!reg,active:!!(reg&&reg.active),state:(reg&&reg.active&&reg.active.state)||null,keys,astraKeys,hit});}catch(e){return JSON.stringify({error:String((e&&e.message)||e)});}})()',
     'wait:1200',
     'log:JSON.stringify({controller:!!(navigator.serviceWorker&&navigator.serviceWorker.controller)})',
     // __astraPWA：lead 集成后才存在；不存在不算失败，集成后必须真的能装配
@@ -242,7 +242,7 @@ try {
   } else {
     ok(sw.registered === true, 'sw：页面里注册成功');
     ok(sw.active === true && sw.state === 'activated', 'sw：已激活（state=' + sw.state + '）');
-    ok(Array.isArray(sw.astraKeys) && sw.astraKeys.length >= 1, 'sw：caches 有 astra-v24 前缀的缓存（' + JSON.stringify(sw.keys) + '）');
+    ok(Array.isArray(sw.astraKeys) && sw.astraKeys.length >= 1, 'sw：caches 有 astra-v26 前缀的缓存（' + JSON.stringify(sw.keys) + '）');
     ok(sw.hit === true, 'sw：缓存里 match 到 ./ASTRA.html（离线可用）');
   }
   ok(ctl.controller === true, 'page：service worker 已接管本页（clients.claim）');

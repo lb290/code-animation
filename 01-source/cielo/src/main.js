@@ -8,7 +8,8 @@ import { LOOK } from './palette.js';
 import { rgb } from './geo.js';
 import { InstActor, INST_FLOATS } from './actor.js';
 import { Billboards, staticBillboards } from './fx.js';
-import { Ambience } from './audio.js';
+// R26 · 场景配乐层（取代 src/audio.js 的程序化环境音；构建时把 3 段真实音源 mp3 内联进 HTML）
+import { SceneMusic } from '../../shared/scene-music.js';
 import { DayNight } from './daynight.js';
 import { buildNightLights } from './night-lights.js';
 import { makeFireworks } from './fireworks.js';
@@ -48,6 +49,8 @@ const TOD = params.has('tod') ? String(params.get('tod')).toLowerCase() : 'day';
 const FW = params.has('fw') ? Number(params.get('fw')) : null;
 // Round 15 画中世界：?at=easel 从 ASTRA 归来，开局落在画架前（见 boot 段 returnFromPainting）
 const AT_EASEL = params.get('at') === 'easel';
+// R26 · 场景配乐：?audio=0 / ?audio=off 强制静音（自动化截图/验收用，不写 localStorage）
+const AUDIO_QUIET = params.get('audio') === '0' || params.get('audio') === 'off';
 
 // ---------------------------------------------------------------- round 11/13: touch + quality
 // 第十三轮把画质档从「CSS 像素的百分数」改成**像素预算**——用户反馈手机端"不卡了但建筑很粗糙"，
@@ -424,8 +427,32 @@ function pass(prog, target, uniforms) {
 
 const IDENT = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
 
-// ---------------------------------------------------------------- audio
-const ambience = new Ambience();
+// ---------------------------------------------------------------- audio (R26 · 场景配乐)
+// R26：程序化环境音（src/audio.js）不再使用，改为 3 段由真实音源渲染的场景配乐：
+//   露台/城区 → terrace（04）、云上/鲸背（y > 260）→ whale（05）、玻璃宫一带 → glass（06）。
+// 数据由 build.mjs 内联成 window.__CIELO_MUSIC（--no-music 时不内联，enabled=false）。
+// 交叉淡化、循环接缝、静音持久化都在 shared/scene-music.js 里，这里只负责「位置 → 曲子」。
+const GLASS_XZ = [104, 19];   // 玻璃宫穹中心（x≈104, z≈19）
+const GLASS_R = 130;          // 玻璃宫 + 温室群的水平半径
+// 露台/画架一带（x≈3, z≈88）是入口机位。玻璃宫那圈 130 半径在平面上会罩住露台
+// （露台到玻璃宫中心 122.6 < 130），不先判露台的话「露台初见」站定后会切到玻璃宫的曲子。
+// 所以露台优先：只有离露台中心 26 以内、且还在城市低空时才归 terrace（玻璃宫所有机位都在 x ≥ 82，
+// 离露台中心 ≥ 79，不会被这条抢走）。
+const TERRACE_XZ = [3, 88];
+const TERRACE_R = 26;
+function classifyScene(p) {
+  const x = p[0] || 0, y = p[1] || 0, z = p[2] || 0;
+  if (y < 60 && Math.hypot(x - TERRACE_XZ[0], z - TERRACE_XZ[1]) < TERRACE_R) return { zone: 'terrace' };
+  if (y < 120 && Math.hypot(x - GLASS_XZ[0], z - GLASS_XZ[1]) < GLASS_R) return { zone: 'glass' };
+  if (y > 260) return { zone: 'whale' };
+  return { zone: 'terrace' };
+}
+const music = new SceneMusic({
+  data: (typeof window !== 'undefined' && window.__CIELO_MUSIC) || null,
+  quiet: AUDIO_QUIET,
+  classify: (p) => classifyScene(p),
+});
+const MUSIC_ONLY = music.enabled;
 
 // ---------------------------------------------------------------- HUD / UI
 const hud = document.getElementById('hud');
@@ -774,7 +801,7 @@ window.addEventListener('keydown', (e) => {
   } else if (e.code === 'KeyR') {
     cam.setView(0);
   } else if (e.code === 'KeyM') {
-    const on = ambience.toggle();
+    const on = music.toggle();
     toast(on ? '声音开' : '声音关');
   } else if (e.code === 'KeyN') {
     cycleTod();
@@ -845,6 +872,11 @@ window.__cielo = {
   touch,
   // 第十五轮：画中世界（自动化测试用；enter({dry:true}) 只跑状态机、不跳转）
   portal,
+  // R26 · 场景配乐（体检：选曲 / 交叉淡化增益 / 循环次数 / 静音）
+  music: () => music.stats(),
+  musicDoctor: music,
+  audioToggle: () => music.toggle(),
+  audioStart: () => music.start(),
   build: BUILD,
   diag: showDiag,
   isTouch: TOUCH,
@@ -886,7 +918,8 @@ function drawFrame(now) {
   portal.update(dtRaw);
   // 冻结帧（截图 / ?freeze=）时 dt 恒为 0，抵达检测用一个固定步长，卡片才会出现
   if (started) guide.update(cam.pos, FREEZE >= 0 ? 0.24 : dt);
-  ambience.camPos = cam.pos;
+  // R26 · 场景配乐：按机位选曲、推进交叉淡化、接循环接缝。声音出任何问题都不许拖垮渲染。
+  if (MUSIC_ONLY) { try { music.update(FREEZE >= 0 ? 0 : dt, cam.pos); } catch (e) { console.warn('music halted', e); music.stop(); } }
   const aspect = W.srcW / W.srcH;
   const p = m4.perspective((cam.fov * Math.PI) / 180, aspect, 0.4, 4200);
   proj.set(p);
@@ -1216,7 +1249,7 @@ function ready() {
 }
 function startExperience() {
   started = true;
-  try { ambience.start(); } catch (e) { console.warn('audio', e); }
+  try { music.start(); } catch (e) { console.warn('audio', e); }
   // Round 15 画中世界：从画中归来时保留画架前的落位，不再推镜回露台全景
   if (AT_EASEL) {
     cam.setCam(RETURN_POSE.pos, RETURN_POSE.look, RETURN_POSE.fov);
@@ -1272,6 +1305,21 @@ if (!params.has('sw0') && (location.protocol === 'https:' || location.hostname =
 
 // ?route=<id>：直接启程一条主题航线（验收截图 / 演示用，可配合 ?freeze= 定住第一站）
 if (params.has('route')) startRoute(params.get('route'));
+
+// R26 调试：?musicdebug=1 左上角固定显示配乐状态（验收脚本不 eval 也能读到选曲/淡化/静音）
+if (MUSIC_ONLY && params.has('musicdebug')) {
+  const d = document.createElement('div');
+  d.id = 'musicdebug';
+  d.style.cssText = 'position:fixed;left:12px;top:12px;z-index:98;padding:8px 10px;background:rgba(6,16,34,.86);' +
+    'color:#dbe6ff;border:1px solid rgba(160,200,255,.35);border-radius:8px;font:12px/1.6 ui-monospace,Menlo,monospace;' +
+    'white-space:pre;pointer-events:none';
+  document.body.appendChild(d);
+  setInterval(() => {
+    const s = music.stats();
+    d.textContent = 'MUSIC ' + (s.cue || '—') + ' · ' + s.time.toFixed(1) + '/' + s.duration.toFixed(1) +
+      ' · gains ' + s.gains.join('/') + ' · sw ' + s.switches + ' · muted ' + s.muted + (s.paused ? ' · paused' : '');
+  }, 250);
+}
 
 requestAnimationFrame((n) => {
   last = n;

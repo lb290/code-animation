@@ -1,10 +1,10 @@
 // astra-sw.js — 第十八轮 PWA 离线壳（结构照 cielo-sw.js）。
 // 只缓存星鲸环这一页（单文件 HTML + manifest + 三枚图标），装到主屏后断网也能打开。
-// ASTRA.html 是 540 KB 的单文件，缓存它就够，不缓存任何其他资源。
+// ASTRA.html 是约 3.1 MB 的单文件（R26 起内联了 3 段场景配乐），缓存它就够，不缓存任何其他资源。
 //
 // 换版本时把 VERSION 的日期/版本号改掉：activate 会清掉所有 astra- 前缀的旧缓存。
 // 注意：改完必须重新构建 04-output/ASTRA.html 并推送，Pages 上才看得到新版本。
-const VERSION = 'astra-v24.0-2026-12-02';   // Round 25：环带内街 8 间店铺
+const VERSION = 'astra-v26.0-2026-12-02';   // Round 26：场景配乐（程序化环境音停用）
 const CORE = [
   './ASTRA.html',
   './astra.webmanifest',

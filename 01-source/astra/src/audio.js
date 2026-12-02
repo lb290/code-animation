@@ -1,3 +1,5 @@
+// [R26 退役] 程序化环境音 R26 起不再被打包（被真实音源场景配乐替代）。保留此文件供历史对照；
+// 分区判定已抽到 scene-zone.js，体检见 tools/audio-check.mjs。
 // audio.js — ASTRA 第十八轮：程序化环境音（No audio files · everything synthesised）
 //            第十九轮：低频"去发动机味"（用户戴耳机听过后反馈背景音像发动机在转）
 //

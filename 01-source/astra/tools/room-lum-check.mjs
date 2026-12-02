@@ -41,7 +41,7 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => {
   return m ? [m[1], m[2]] : [a.replace(/^--/, ''), true];
 }));
 const FILE = args.file || 'ASTRA.html';
-const WAIT = Number(args.wait || 15000);        // 探针在第 3 帧落日志；机器忙时要多等
+const WAIT = Number(args.wait || 40000);        // 探针在第 3 帧落日志；R26 起成品内联 3 MB 音频，swiftshader 下首帧要 ~20 s，机器忙时再多等
 
 // ---- 断言口径 ----------------------------------------------------------------
 const BASE = {                                 // Round 20 重新基线（见文件头注释）

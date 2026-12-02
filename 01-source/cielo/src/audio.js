@@ -1,3 +1,4 @@
+// [R26 退役] R26 起不再使用（被场景配乐替代），保留供历史对照。
 // Procedural ambience for CIELO — no audio files, everything is synthesised.
 // Layers: high wind, airy harmonic pad, distant church bells, a whale call,
 // steam-train whistle, and doves. All routed through a synthesised reverb.

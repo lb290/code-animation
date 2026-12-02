@@ -1,3 +1,49 @@
+# 交接 · 两个世界（2026-12-02 深夜 / 跨零点，第二十六轮：真实音源场景配乐——程序化环境音全部停用）
+
+> **2026-12-02 · 第二十六轮**：用户原话「**实际试听了，制作的好听。实际应用上去吧，提交推送。天空鲸城原来的代码背景音也去掉吧**」
+> （前半段用户原话：「**能否用 dsh-any-audio 这个插件，制作一些背景音，作为游览时候不同场景的背景音呢？**」，
+> 听完试听页后又补了「**星鲸环的环境音太难听了，去掉。就用制作的背景音。**」）。
+
+## 第二十六轮现状（先读这段）
+
+- **6 段场景配乐**（`01-source/scene-audio/`，dsh-any-audio 的 `anyaudio_music` 用 GeneralUser GS SoundFont 按音符渲染）：
+  ASTRA 星海 / 穹顶中庭 / 丝绒茶厅；CIELO 露台初见 / 云上鲸背 / 玻璃宫穹。每段 42 s 渲染 → 尾部 2.5 s 等功率折回头部
+  → **39.5 s 无缝循环**；六段统一 −18.5 dBFS RMS、峰值 ≤ −1.5。谱子 6 个 JSON（426 音符），改完 `make-scores.mjs` + `make-loops.mjs` 可重做。
+- **共享播放层 `01-source/shared/scene-music.js`**：两个 `<audio>` 交替、3 s 等功率交叉淡化（换场景与循环接缝共用）；
+  用 `<audio>` 而非 `decodeAudioData`（省 ~30 MB 解码内存）；静音沿用 `astra.audio.v1`；`?audio=0` 强制静音。
+- **ASTRA**：分区判定从旧引擎抽成 `src/scene-zone.js`（纯函数，与旧实现 **652 点逐点等价**）；`main.js` 去掉 `SoundDirector`，
+  按分区选 3 段曲子（太空/环带/港口/脊柱 → 星海；穹顶/廊桥/站厅/其余房间 → 穹顶；丝绒茶厅 → 茶厅）；`?musicdebug=1` 左上角调试。
+- **CIELO**：去掉 `Ambience`，位置规则选 3 段（露台优先 → 玻璃宫 → y>260 高空）；`cielo-sw.js` → `cielo-v26.0-2026-12-02`。
+- **内联进单文件**：`ASTRA.html` 612 KB → **3,074.0 KB**（3,147,739 B）、`CIELO.html` 1,061.4 KB → **3,536.4 KB**（3,621,306 B），
+  仍然零外部请求；构建默认内联（`--no-music` 调试用）。`astra-sw.js` → `astra-v26.0-2026-12-02`。
+- **旧代码退役**：两边 `src/audio.js` 保留源码供对照、**不再打包**（成品里搜不到 `SoundDirector`/`spaceVerb`）；`tools/audio-render.mjs` 删除。
+- **`audio-check` 重写（41 条）**：52 观景点分区→选曲合同 / 24 分区映射 / 652 点等价 / 环带两厅·隧道·rim 老合同 /
+  成品静态（3 段内联、无旧引擎痕迹、体积预算）/ headless 真实播放（开场选曲、换曲、淡化中间态、循环接缝、静音记忆、`?audio=0`、HUD 入口）。
+- **验收（真跑、串行）**：ASTRA `checkall` 17/17、`audio-check` **41/41**、`pwa-check` **65/65**（v26）、`room-lum-check` 4/4、`mobile-check` **20/20**；
+  CIELO `checkall` **31/31**、`mobile-check` PASS。世界几何零改动（671,362 tri / 52 观景、2,163,136 tri / 84 观景不变）。
+
+## 第二十六轮 30 秒上手
+
+~~~powershell
+cd F:/AI/dsh/code-animation/01-source/astra
+node build.mjs && node tools/audio-check.mjs      # 41 条（分区→选曲 + 真实播放）
+cd ../cielo && node build.mjs && node tools/checkall.mjs   # 31/31
+~~~
+试听：`04-output/_r26/scene-audio/index.html`；进世界按 `M` 开关声音，`?musicdebug=1` 看当前曲子。
+
+## 第二十六轮已知遗留 / 注意
+
+1. **曲子不够**：ASTRA 24 个分区只有 3 段曲子可归类（水月宫/星语阁/环带内街/8 间店铺共用「穹顶」）；CIELO 全城 3 段。要「一区一曲」得补谱（`make-scores.mjs` 加段 → 重渲 → 重建）。
+2. **体积/首屏**：单文件 3.0–3.5 MB，swiftshader 下首帧 ~20 s、真实 GPU headless 7.85 s；`room-lum-check` 的探针等待因此从 15 s 提到 **40 s**（改的是页面加载时间，不是亮度）。
+3. **CIELO 没有独立声音体检**：只有构建 + 手工 CDP 实测；照 ASTRA 的 `audio-check` 补一份是下一步。
+4. **CIELO 选曲是坐标规则**：露台优先（y<60 且离露台中心 <26 m）→ 玻璃宫（到 (104,19) <130 m）→ y>260 高空 → 其余露台曲；玻璃宫与城中切换是硬边界。
+5. **交叉淡化边界**：`scene-music.js` 在「旧淡化未走完又换 cue」（<3 s 内连换两景）时 gains 不互补、有短暂音量下凹；正常 3 s 稳定后换景是等功率的。
+6. **PWA**：两个 SW 都会缓存 3 MB+ 的 HTML，真机装主屏首次下载要验；`pwa-check` 65/65 只覆盖 ASTRA。
+7. **构建默认内联**：`node build.mjs` 不带参数就内联配乐；只想验几何时用 `--no-music`（产物 ~1.0 MB，无音频数据）。
+8. **CIELO 的 `?audio=0`** 是本轮新加的（和 ASTRA 对齐），`?musicdebug=1` 也是。
+
+---
+
 # 交接 · 星鲸环「ASTRA」（2026-12-02 晚，第二十五轮：环带内街的 8 间可进入店铺）
 
 > **2026-12-02 · 第二十五轮**：用户原话「**把环形可以进入的房间增加更多**」。

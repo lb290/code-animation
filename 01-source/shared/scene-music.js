@@ -1,4 +1,4 @@
-// scene-music.js — R26：场景配乐层（只在 ASTRA-music 变体里启用）
+// scene-music.js — R26：两个世界共用的场景配乐层（ASTRA / CIELO 都 import 它）
 //
 // 为什么存在：用户听过之后决定——ASTRA 原有的程序化环境音（24 分区）不再使用，
 // 游览时只放这套由真实音源（GeneralUser GS SoundFont）渲染的场景配乐。
@@ -13,8 +13,8 @@
 // 这里不依赖 <audio loop>（MP3 编码器的 padding 可能让接缝多出几十毫秒静音），而是在
 // 播放到 duration − XFADE 时用第二个 <audio> 接同一段并交叉淡化——接缝被淡化完全盖住。
 
-const XFADE = 3.0;      // 交叉淡化长度（秒）：换场景和循环接缝都用它
-const VOLUME = 0.55;    // 音乐层目标音量（元素音量 0..1）。配乐已归一化到 −18.5 dBFS RMS，
+export const XFADE = 3.0;      // 交叉淡化长度（秒）：换场景和循环接缝都用它
+export const VOLUME = 0.55;    // 音乐层目标音量（元素音量 0..1）。配乐已归一化到 −18.5 dBFS RMS，
                         // 0.55 约等于 −23.7 dBFS RMS，低于画面、高于原来的环境音底噪。
 const Q_KEY = 'astra.audio.v1';
 
@@ -34,6 +34,7 @@ export class SceneMusic {
     this.muted = this.quiet;
     this.ready = false;
     this.cue = null;
+    this.zone = null;
     this.volume = VOLUME;
     this.xfade = XFADE;
     this._els = [];
@@ -102,6 +103,7 @@ export class SceneMusic {
   _cueAt(pos) {
     let zone = 'space';
     try { const r = this.classify(pos); zone = (r && r.zone) || 'space'; } catch (e) { /* 保持默认 */ }
+    this.zone = zone;
     if (this.tracks[zone]) return zone;
     if (ZONE_CUE[zone]) return ZONE_CUE[zone];
     // 其余都是房间 key（painter / atelier / study / astral / prism / bloom / aqua / shopX / ringHall / ringStreet）
@@ -164,6 +166,7 @@ export class SceneMusic {
       enabled: this.enabled,
       ready: this.ready,
       cue: this.cue,
+      zone: this.zone,
       muted: this.muted,
       volume: this.volume,
       gains: this._gain.map((g) => Math.round(g * 1000) / 1000),

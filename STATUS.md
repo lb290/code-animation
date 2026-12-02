@@ -4,15 +4,15 @@
 > 本页只写**现在**；每轮的历史在 [HANDOFF.md](HANDOFF.md)，每天的过程在 [05-daily/](05-daily/)。
 
 <!-- AUTO:START -->
-> 自动生成 · 2026-12-02 22:00 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
+> 自动生成 · 2026-12-03 00:18 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
 
 | 项 | 值 |
 |---|---|
-| 分支 / HEAD（生成时） | `main` @ `4feb765` · docs(astra): 第二十五轮交接/日记/README + STATUS（611.9 KB / 671,362 tri / 52 观景 / 8 间店铺） |
-| 工作树 | 干净 |
-| 成品 · 天空鲸城 | `04-output/CIELO.html` · 1061.4 KB |
+| 分支 / HEAD（生成时） | `main` @ `a83adb0` · feat(astra): R26 场景配乐——6 段场景曲 + ASTRA.music 对照版（方案 A，环境音停用） |
+| 工作树 | 23 个改动（1-source/astra/build.mjs、01-source/astra/src/audio.js、01-source/astra/src/main.js、01-source/astra/src/scene-music.js、01-source/astra/tools/audio-check.mjs、01-source/astra/tools/audio-render.mjs …） |
+| 成品 · 天空鲸城 | `04-output/CIELO.html` · 3536.4 KB |
 | 成品 · 天空之城 · 灯祭 | `04-output/CELESTIA.html` · 145.0 KB |
-| 成品 · 星鲸环（画中世界） | `04-output/ASTRA.html` · 611.9 KB |
+| 成品 · 星鲸环（画中世界） | `04-output/ASTRA.html` · 3074.0 KB |
 | 几何体检 | CIELO 31 项 · ASTRA 17 项 |
 | 内容规模 | 观景点 天空鲸城 84 · 星鲸环 52 ；抄本 32 页 |
 | 最近日记 | `05-daily/2026-12-02.md` |
@@ -28,12 +28,11 @@
 （星语阁 / 琉璃海阁 / 星花暖房 / 水月宫）；**环带内部**（2026-12-01 第二十一/二十二轮）从对接港隧道两侧开了两道真门洞，
 进去是两座 117.8×80×45 m 的可飞入站厅（环带主厅 / 环带内街），星门后面还各接一条 78.5 m 的**后街**；
 上夹层的内墙打穿成**环心观景台**——阳台伸到内拱廊口，正对穹顶与 41 根辐条，共 **44 个观景点**）。
-**ASTRA 现在是有声的**（2026-11-29 第十八轮）：一套全程序化的 WebAudio 环境音按机位分 **21 个区**（太空 / 环带 / 港口 / 穹顶 /
-两条廊桥 / 八间房各自的房间声 / 环带内部两座站厅），**没有一个音频文件**；第十九轮又按用户听感把低频的「发动机味」拆掉
-（低频全 sine + 20–50 s 慢呼吸 + 慢速声像漂移，体检加了 4 条防复发断言）；第二十五轮又给两条后街各开了 4 道店门，
-8 间可进入的店铺（书店 / 咖啡 / 钟表 / 花房 / 调度 / 热食 / 零件 / 织补）让环带里能进的房间变成 10 个。**声音现在还能离线复听**（2026-12-02 第二十四轮）：`tools/audio-render.mjs` 把 22 段环境音渲染成 WAV（试听页 `04-output/_r24/audio/index.html`），
-给「低频占比」补了 100 条比例断言（`audio-check` 41 条），环心观景台还多了一档「从厅里走到环心边」的长混响。
-两个世界都能装到主屏幕离线玩（各有自己的 PWA 壳）。
+**两个世界现在都有场景配乐**（2026-12-02 第二十六轮）：6 段由 dsh-any-audio 用真实音源（GeneralUser GS SoundFont）
+按音符渲染的 39.5 s 无缝循环——ASTRA 按分区选曲（星海 / 穹顶中庭 / 丝绒茶厅），CIELO 按位置选曲（露台初见 /
+云上鲸背 / 玻璃宫穹），两个 `<audio>` 做 3 s 等功率交叉淡化；音频 base64 内联进单文件，仍然零外部请求。
+第十八~二十五轮的程序化 WebAudio 环境音**已全部停用**（`src/audio.js` 保留源码供对照，不打包）。
+两个世界都能装到主屏幕离线玩（各有自己的 PWA 壳，v26）。
 两个世界各自是**单个 HTML 文件**（内联全部 JS 与着色器），桌面与安卓平板/手机都能玩；
 另有夜景灯市「天空之城 · 灯祭 CELESTIA」。
 
@@ -41,8 +40,8 @@
 
 | 入口 | 地址 | 说明 |
 |---|---|---|
-| 天空鲸城 CIELO | <https://lb290.github.io/code-animation/04-output/CIELO.html> | 主成品（1,061.4 KB / 2,163,136 tri / 84 观景 / 32 页抄本） |
-| **星鲸环 ASTRA** | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | 画中太空世界（611.9 KB / 671,362 tri / **52 观景：两条长廊八间房 + 环带内部两座站厅 + 两条后街 + 环心观景台 + 8 间店铺** / **有声**（24 个分区） / PWA v24 可装主屏离线玩） |
+| 天空鲸城 CIELO | <https://lb290.github.io/code-animation/04-output/CIELO.html> | 主成品（3,536.4 KB / 2,163,136 tri / 84 观景 / 32 页抄本 / **有配乐** / PWA v26） |
+| **星鲸环 ASTRA** | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | 画中太空世界（3,074.0 KB / 671,362 tri / **52 观景：两条长廊八间房 + 环带内部两座站厅 + 两条后街 + 环心观景台 + 8 间店铺** / **有配乐**（3 段按分区切换） / PWA v26 可装主屏离线玩） |
 | 天空之城 · 灯祭 CELESTIA | <https://lb290.github.io/code-animation/04-output/CELESTIA.html> | 夜景浮岛灯市 |
 | 首页（全部入口） | <https://lb290.github.io/code-animation/> | 三件作品索引 |
 | 成片与图集 | <https://github.com/lb290/code-animation/releases> | 《天空巡礼》、AETHER 1080p |
@@ -51,51 +50,37 @@
 > → 点击 → 2.4 s 坠入画中 → ASTRA；在 ASTRA 里按 `R` 或点左下「回到画中」→ 回到画架前（`?at=easel`）。
 > 也可以直接打开上面的 ASTRA 链接。
 
-## 2. 本轮（Round 25 · 2026-12-02 晚）：环带内街的 8 间可进入店铺——「环形里能进的房间」从 2 间变 10 间
+## 2. 本轮（Round 26 · 2026-12-02 深夜 / 跨零点）：两个世界换成真实音源场景配乐，程序化环境音全部停用
 
-**用户委托**：「**把环形可以进入的房间增加更多**」。
-环带内部原来只有两座大厅（R21）+ 两条后街（R22）+ 环心观景台（R23）；这轮在两条后街**朝 hub 的内墙**上
-各开 4 道真门洞，门后各建 4 间可进入的街边小店——**两座厅共 8 间新房间**，环带里能进的房间变成
-"2 座大厅 + 2 条后街 + 8 间店铺"。
+**用户委托**：「**实际试听了，制作的好听。实际应用上去吧，提交推送。天空鲸城原来的代码背景音也去掉吧**」。
+上一段先用 dsh-any-audio 写了 6 段场景配乐（39.5 s 无缝循环，SoundFont 按音符渲染，谱子是 JSON），试听页确认好听之后，
+本轮把它正式接进两个世界，并删掉两边原来的程序化环境音。
 
 | # | 项目 | 状态 |
 |---|---|---|
-| 1 | **契约扩 `ARCADE`**：门洞 4.0 × 6.4 m（下沿 = 街面 −19.2）、房间 11.8×11.5×8.4 m（r 562.5..574 / y −19.2..−10.8）、每街 4 间（u 0.2/0.4/0.6/0.8）；房间角度/机位从契约算，不各写一份 | ✅ |
-| 2 | **ring-interior 开真门洞**：后街内墙 + 墙裙按洞分段建、洞上补门楣 + 檐口；街面加黄铜门套 / 铜门槛 / 发光招牌 / 雨棚；外墙不动（三角 39,966 → 40,054） | ✅ |
-| 3 | **新模块 `src/ring-arcade.js`（18,956 tri）**：8 间店铺的房间本体 + 8 套陈设（书架星图 / 咖啡吧台 / 挂钟工作台 / 花架花瓮 / 星图大屏调度台 / 菜单大锅 / 工具板零件架 / 试衣镜布卷架）+ 每间 1 盏点光 / 2 枚光斑 | ✅ |
-| 4 | **观景点 44 → 52**（只追加，八间店铺各一个机位）；同步 `layout` / `astra-check` / `views.mjs` / `audio-check` | ✅ |
-| 5 | **声音 24 个分区**：8 间店铺各一套 `ROOM_SOUND`；`audioBoxes()` 盒子加 `kind`（hall/back/look/room），R24 的观景台 rim 改认 `kind === 'look'`（否则店铺盒也会被当观景台） | ✅ |
-| 6 | **新体检第 17 项 `ring-arcade-check.mjs`**：契约尺寸 / 预算 10k..60k / 包络 / 材质 / 每间 1 盏点光 / 确定性 / 合并汤 8×3 穿门射线 0 命中 + 门楣门旁对照 / 8×2 内部射线 0 命中 + 后街没被堵 | ✅ |
-| 7 | **PWA v24**：VERSION → `astra-v24.0-2026-12-02`，`pwa-check` 三处前缀同步 | ✅ |
-| 8 | 数字：`ASTRA.html` 600,650 → **626,630 B（611.9 KB）/ gzip 202,847**；世界静态 **671,362 tri**（ringArcade 18,956）；观景 **52**；模块 17 项体检 | ✅ |
-| 9 | 验收（真跑、串行）：`checkall` **17/17**、`ring-arcade-check` PASS、`ring-interior-check` PASS、`interior-clearance` **24/24**、`audio-check` **41/41**（24 分区）、`pwa-check` **65/65**（v24）、`room-lum-check` **4/4**、`mobile-check` **20/20**、`audio-render --check` **100/100** | ✅ |
-| 10 | 静帧（不入库）：`04-output/_r25/rooms/` 后街店门 39/40 + 八间店铺 44..51 | ✅ |
+| 1 | **6 段场景配乐**（`01-source/scene-audio/`）：星海 / 穹顶中庭 / 丝绒茶厅（ASTRA）+ 露台初见 / 云上鲸背 / 玻璃宫穹（CIELO）；每段 42 s 渲染 → 尾部 2.5 s 等功率折回头部 → 39.5 s 无缝循环；六段统一 −18.5 dBFS RMS、峰值 ≤ −1.5 | ✅ |
+| 2 | **共享播放层** `01-source/shared/scene-music.js`：两个 `<audio>` 交替、3 s 等功率交叉淡化（换场景 + 循环接缝共用）；用 `<audio>` 而不是 decodeAudioData（省约 30 MB 解码内存）；静音沿用 `astra.audio.v1` | ✅ |
+| 3 | **ASTRA**：分区判定从旧引擎抽成 `src/scene-zone.js`（纯函数，与旧实现 **652 点逐点等价**）；`main.js` 去掉 SoundDirector，按分区选 3 段曲子；`?musicdebug=1` 调试口 | ✅ |
+| 4 | **CIELO**：去掉 Ambience；位置规则选 3 段曲子（露台优先 → 玻璃宫 → y>260 高空），`?audio=0` / `?musicdebug=1` 同步；`cielo-sw.js` → v26 | ✅ |
+| 5 | **内联进单文件**：构建默认把 mp3 base64 内联（`--no-music` 调试用）；ASTRA 612 KB → **3,074.0 KB**、CIELO 1,061.4 KB → **3,536.4 KB**，仍然零外部请求；两个 SW → v26 | ✅ |
+| 6 | **旧代码退役**：两边 `src/audio.js` 保留源码供对照、不再打包（成品里搜不到 `SoundDirector`/`spaceVerb`）；`tools/audio-render.mjs` 删除 | ✅ |
+| 7 | **`audio-check` 重写（41 条）**：52 观景点分区→选曲合同 / 24 分区映射 / 652 点等价 / 环带两厅·隧道·rim 老合同 / 成品静态 / headless 真实播放·交叉淡化·循环接缝·静音记忆·`?audio=0` | ✅ |
+| 8 | **验收（真跑、串行）**：ASTRA `checkall` 17/17、`audio-check` 41/41、`pwa-check` 65/65（v26）、`room-lum` 4/4、`mobile-check` 20/20；CIELO `checkall` 31/31、`mobile-check` PASS | ✅ |
+| 9 | **文档**：STATUS / HANDOFF / README / 日记 / `01-source/scene-audio/README.md` | ✅ |
 
-> **契约（第二十五轮追加）**：店铺尺寸/门洞只从 `ring-interior-plan.js` 的 `ARCADE` 读；房间 r ∈ [562.5, 574]、
-> y ∈ [−19.2, −10.8]、门洞下沿 = 街面；`ring-interior` 改后街墙 = 必须同时跑 `ring-arcade-check`（合并汤射线）
-> 与 `ring-interior-check`（后街空腔/门洞）。点光模块上限仍是 8（每间 1 盏，正好用满）；加第 9 间店要先重新分灯。
-
+> **合同（第二十六轮）**：曲子/谱子只在 `01-source/scene-audio/`；改音量改剪辑台片段增益、**不重渲**；
+> 改 `scene-zone.js` 必须跑 `node tools/audio-check.mjs`（652 点等价 + 52 观景点选曲 + 真实播放）；
+> 改 `shared/scene-music.js` 必须跑它的 C 段；成品体积预算 ASTRA 2.9–3.3 MB（`audio-check` 断言）/ CIELO 3.3–3.7 MB。
+> 页面变大后「固定等待」的验收要重算：`room-lum-check` 的探针等待已从 15 s 提到 40 s。
 
 ## 3. 下一步（下次开新会话从这里接，≤5 条）
 
-> 「环带内部」现在是：两座大厅 + 两条后街 + 8 间店铺 + 2 个环心观景台，**能进的房间 10 个**。
-> 店铺这条线还能加（契约数组扩条目即可），也可以换方向。
-
-1. **店铺继续加/加深**：① `ARCADE.rooms` 里把 u 间距从 0.2 改成 0.16 就是每街 6 间（注意点光上限 8：超过 8 间要重新分灯、
-   或把多余的灯换成纯发光体）；② 8 间店铺的"人的痕迹"补一层（招牌字/菜单/商品摆件，只动 `ring-arcade.js`，每间 ≤3k tri）。
-   改完 `node tools/ring-arcade-check.mjs` + `node tools/checkall.mjs`。
-2. **声音复听（R24 的包没覆盖新店铺）**：开 `04-output/_r24/audio/index.html` 听旧 22 段；新 8 个店声可以
-   `node tools/audio-render.mjs --views=44,45,46,47,48,49,50,51` 单独渲染试听（不重渲整包）。
-3. **下层看台（y=−9）第二个观景口**：照 `LOOK` 加第二段 y 到 `ring-interior-plan.js`，同步改 `ring-interior-check` 的顶点范围断言；
-   声音 rim 会自动跟上（`audioBoxes()` 多一个 kind:'look' 盒子）。
-4. **P3「舷窗变真窗」**：外墙两排窗还是贴面发光玻璃。要真看太空必须把 `station-ring-check` 的「外壳水密」改成
-   **新开口白名单**（照 `LOOK` 写进合同），**不能顺手破**。
-5. **产品改进 C「游客护照」**（跨两个世界）：CIELO 32 页 + ASTRA **52 景**，集齐出「通关证书」，复用明信片出片管线
-   （见 [03-notes/cielo-product-ideas.md](03-notes/cielo-product-ideas.md)）。
-
-> **每轮收尾例行**（别忘）：`checkall` + `audio-check` + `pwa-check` + `room-lum-check` + `mobile-check` 串行跑 →
-> 动过声音还要 `audio-render` + `--check` → `node tools/status.mjs --write` → 更新本页/HANDOFF/日记/README → `git push` →
-> Pages `status=built` + 线上字节数 = 本地成品。
+> 两个世界现在都有 3 段场景配乐；环带里能进的房间 10 个、观景 52 / 84。
+1. **补谱**：ASTRA 还有 21 个分区共用「穹顶」曲子（水月宫 / 星语阁 / 环带内街 / 8 间店铺…），照 `make-scores.mjs` 加 2–3 段再按分区接。
+2. **CIELO 声音体检**：目前没有 `audio-check`（只有构建 + 手工 CDP 实测），照 ASTRA 的写一份（位置→选曲合同 + 真实播放）。
+3. **CIELO 选曲规则收细**：现在「露台优先 / 玻璃宫 / y>260 高空」三档，玻璃宫 ↔ 城中切换是固定坐标，可改成真实空间分区。
+4. **首屏变重**：单文件 3.0–3.5 MB（真实 GPU headless 首帧 7.85 s、swiftshader ~20 s），可考虑更低码率或按需解压，但先量真机。
+5. **PWA 离线**：两个 SW 都会缓存 3 MB+ 的 HTML，真机装主屏首次下载要验证一遍。
 
 
 ## 4. 硬约束（违反会返工）
@@ -107,19 +92,17 @@
   生成 `src/lore-scene.js`；**不要手改生成物**。
 - **数字要有出处**：文案里的尺寸/数量必须能在源码常量或 HANDOFF 里核对。
 - **不要为了手机删内容**：性能靠关阴影、降渲染倍率、减点光；`?q=low|mid|high` 与自动降档是唯一手段。
-- **声音比例（第二十四轮）**：改 `audio.js` 的 `L` 表 / `ROOM_SOUND` / 混响干湿后，必须串行跑
-  `node tools/audio-check.mjs`（41 条）与 `node tools/audio-render.mjs && node tools/audio-render.mjs --check`
-  （22 段离线渲染 + 100 条比例断言）；观景台换空间只认 `rim` 权重（从 `audioBoxes()` 的观景台盒算），
-  不要在 `audio.js` 里写死角度/半径。
+- **声音（第二十六轮）**：曲子/谱子只在 `01-source/scene-audio/`；改音量改剪辑台片段增益、**不重渲**；改 `scene-zone.js`
+  必须跑 `node tools/audio-check.mjs`（652 点等价 + 52 观景点选曲 + 真实播放 41 条）；改 `shared/scene-music.js` 必须跑它的 C 段。
+  成品体积预算 ASTRA 2.9–3.3 MB（`audio-check` 断言）；CIELO 3.3–3.7 MB。旧程序化引擎（`src/audio.js`）不再打包，别再往里加东西。
 - **内存预算**：世界几何必须走 `B({chunked:true})` + `world.meshes` 分批流式上传；动 `geo.js/gl.js` 必须跑
   `node tools/geo-acc-check.mjs`（两个世界共用这两个文件，改完两边都要复跑）。
 - **验收四件套**：CIELO `checkall`(31/31) + `mobile-check` + `mem-check` + 旧/新截图零回归；
   ASTRA `checkall`(**17/17**：ring/core/**ringInterior（两座站厅 + 两条后街 + 环心观景台：门洞/星门/观景口射线 + 空腔 + 穿港 + 浮尘）**/
   gallery/painter/tearoom/atelier/study/promenade/astral/prism/bloom/aqua/
   **interior-clearance（外壳不侵入室内 + 桥面=门墙契约）**/**ringArcade（8 间店铺：门洞真开口 + 空腔 + 街没被堵）**/props/世界)
-  + **`audio-check`(41/41；A 分区 + A2 低频配方 + B 真实 AudioContext + 两个内部分区含后街 + 环心观景台 rim/长短混响 4 条 + 8 间店铺分区)** +
-  **`audio-render --check`(100/100：22 段离线渲染的低频占比 / 质心 / 快起伏三族断言)** +
-  **`pwa-check`(65/65，VERSION `astra-v24.0-2026-12-02`)** + **`room-lum-check`(4/4)** + `mobile-check`(**20/20**)。
++ **`audio-check`(41/41；A 分区→选曲合同 + B 成品静态 + C headless 真实播放/交叉淡化/循环接缝/静音记忆)** +
+  **`pwa-check`(65/65，VERSION `astra-v26.0-2026-12-02`)** + **`room-lum-check`(4/4)** + `mobile-check`(**20/20**)。
   **验收脚本必须串行跑**（并行抢 CDP 端口会出假失败/假读数，第十四轮踩过）。
 - **沙箱工具链会变，先探再干**：danger-full-access 下 **Chrome 能起、子进程管道能通**（第十八轮实测：`mobile-check` 20/20、
   `shot.mjs` 可用）；workspace-write 下 node **起不了 Chrome**（mojo 命名管道被拦）、子进程**管道**也会 EPERM
@@ -167,10 +150,8 @@ node tools/ring-arcade-check.mjs              # 单跑"8 间店铺"（门洞真�
 # 6. 浏览器验收（串行；先确认本会话能不能起 Chrome）
 cd ../cielo; node tools/mobile-check.mjs      # 触屏/画质/抄本/明信片 + 桌面回归
 cd ../astra; node tools/mobile-check.mjs      # 星鲸环触屏 + 桌面回归（20 条，含声音按钮）
-node tools/audio-check.mjs                    # 41 条声音体检（24 个分区含环带内部 2 厅 + 8 间店铺 + 低频配方 + 真实 AudioContext）
-node tools/audio-render.mjs                   # 22 段离线渲染成 WAV（约 6 分钟；试听页 04-output/_r24/audio/index.html）
-node tools/audio-render.mjs --check           # 100 条声音比例断言（读磁盘 WAV，秒级）
-node tools/pwa-check.mjs                      # 65 条 PWA 体检（manifest / 图标 / SW / 离线缓存；VERSION v24）
+node tools/audio-check.mjs                    # 41 条配乐体检（分区→选曲合同 + 成品静态 + headless 真实播放/循环接缝/静音记忆）
+node tools/pwa-check.mjs                      # 65 条 PWA 体检（manifest / 图标 / SW / 离线缓存；VERSION v26）
 node tools/room-lum-check.mjs --file=ASTRA.html   # 四机位亮度回归（v24/25/26/27）
 # 7. 52 个观景点静帧（需要 Chrome/或逐张 page_screenshot；产物在 04-output/_r21/、店铺在 _r25/，不入库）
 cd ../astra; node tools/views.mjs ../../04-output/_r21/astra
@@ -190,7 +171,7 @@ ASTRA 桌面快捷键：`WASD` 飞行 · `鼠标` 环视 · `Q/E` 升降 · `Shi
 `Z/X` 切换 · `V` 画质 · **`M` 声音** · `P` 摄影 · `G` 全屏 · `H` 帮助 · `R` 回到画中。
 触屏：左半屏摇杆 · 右半屏环视 · 右侧升降 · 右下 ☰ 动作条（两个世界一致）。
 URL：`?view=` `?cam=` `?tod=day|dusk|night`（CIELO）`?freeze=` `?noui` `?q=low|mid|high` `?touch=0|1` `?perf`
-`?nomod=` `?only=模块名,模块名`（ASTRA 只建指定模块，房间调试用）`?audio=0`（ASTRA 强制静音，不写记忆）`?diag`
+`?nomod=` `?only=模块名,模块名`（ASTRA 只建指定模块，房间调试用）`?audio=0`（两个世界强制静音，不写记忆）`?musicdebug=1`（左上角显示当前配乐）`?diag`
 `?route=architecture|wonder|secret`（CIELO）· `?from=easel` `?at=easel`（传送门）。
 
 ## 6. 文档地图
@@ -214,7 +195,9 @@ URL：`?view=` `?cam=` `?tod=day|dusk|night`（CIELO）`?freeze=` `?noui` `?q=lo
 | [01-source/astra/src/engine.js](01-source/astra/src/engine.js) | **两个世界共享的引擎边界**（只读再导出） |
 | [01-source/astra/src/ring-arcade.js](01-source/astra/src/ring-arcade.js) | **第二十五轮**：环带内街 8 间可进入店铺（房间本体 + 8 套陈设 + 每间 1 盏点光；19k tri） |
 | [01-source/astra/tools/ring-arcade-check.mjs](01-source/astra/tools/ring-arcade-check.mjs) | **第二十五轮新增体检（第 17 项）**：契约尺寸 / 包络 / 每间 1 盏点光 / 合并汤 8×3 穿门射线 + 8×2 空腔射线 + 后街没被堵 |
-| [01-source/astra/tools/audio-render.mjs](01-source/astra/tools/audio-render.mjs) | **第二十四轮**：环境音离线渲染（OfflineAudioContext → WAV）+ 22 段试听包 + 比例断言（`--check`）；改声音后的验收工具 |
+| [01-source/scene-audio/README.md](01-source/scene-audio/README.md) | **第二十六轮**：场景配乐（谱子/循环/构建/体检/接入方式；旧 audio-render 已删） |
+| [01-source/astra/tools/audio-render.mjs](01-source/astra/tools/audio-render.mjs) | ~~第二十四轮：环境音离线渲染~~（R26 已删） |
+| ~~旧~~ AudioContext → WAV）+ 22 段试听包 + 比例断言（`--check`）；改声音后的验收工具 |
 | [01-source/astra/src/layout.js](01-source/astra/src/layout.js) | 星鲸环唯一锚点表（环站尺寸 / 穹顶 / **31 个观景点**） |
 | [01-source/astra/src/interiors-plan.js](01-source/astra/src/interiors-plan.js) | **两条长廊与八间房的唯一尺寸真值**（两个 venue 的方位 / **外壳系 vs 房间系**两套坐标系 / 门洞窗洞 / 观景点 / 探针） |
 | [01-source/astra/tools/interior-clearance-check.mjs](01-source/astra/tools/interior-clearance-check.mjs) | **第二十轮新增体检**：外壳三角不得进入室内空腔（SAT）+ 桥面外沿必须与房门墙重合 + 门口 3 m 有桥面 |
