@@ -4,12 +4,12 @@
 > 本页只写**现在**；每轮的历史在 [HANDOFF.md](HANDOFF.md)，每天的过程在 [05-daily/](05-daily/)。
 
 <!-- AUTO:START -->
-> 自动生成 · 2026-12-03 00:18 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
+> 自动生成 · 2026-12-03 00:19 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
 
 | 项 | 值 |
 |---|---|
-| 分支 / HEAD（生成时） | `main` @ `a83adb0` · feat(astra): R26 场景配乐——6 段场景曲 + ASTRA.music 对照版（方案 A，环境音停用） |
-| 工作树 | 23 个改动（1-source/astra/build.mjs、01-source/astra/src/audio.js、01-source/astra/src/main.js、01-source/astra/src/scene-music.js、01-source/astra/tools/audio-check.mjs、01-source/astra/tools/audio-render.mjs …） |
+| 分支 / HEAD（生成时） | `main` @ `ab16c85` · feat(audio): R26 两个世界换成真实音源场景配乐（程序化环境音停用，单文件内联 3 段） |
+| 工作树 | 干净 |
 | 成品 · 天空鲸城 | `04-output/CIELO.html` · 3536.4 KB |
 | 成品 · 天空之城 · 灯祭 | `04-output/CELESTIA.html` · 145.0 KB |
 | 成品 · 星鲸环（画中世界） | `04-output/ASTRA.html` · 3074.0 KB |
