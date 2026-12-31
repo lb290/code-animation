@@ -6,15 +6,15 @@
 > **2027-01-01 上午 · 第二十八轮（已交付）**：贴图深化——**ASTRA** 3,157.6 KB（新增图集 D：门洞「环心站」站名牌 ×2 + 后街尽头墙三联 ×2 = 8 quads；店幡 +30% + 橱窗竖杆收口 → **4 图集 / 4 passes / 144 quads / 288 tris**）· **CIELO** 3,620.7 KB（新增图集 B：26 根灯柱 52 面双面灯杆旗 + 4 块步道 A 字牌 = 56 quads → **2 图集 / 2 passes / 61 quads / 122 tris**）；新增 **`03-notes/texture-expansion-plan.md`**（R29–R31 贴图扩充规划）。体检：ASTRA signage 19/19 · checkall 17/17 · audio 41/41 · pwa 65/65 · mobile 20/20 · room-lum 4/4；CIELO checkall 31/31 · signage 80/80 · pwa 51/51 · mobile PASS。详见 §2 与 `HANDOFF.md` 顶部。
 
 <!-- AUTO:START -->
-> 自动生成 · 2027-01-01 01:10 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
+> 自动生成 · 2027-01-01 07:44 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
 
 | 项 | 值 |
 |---|---|
-| 分支 / HEAD（生成时） | `main` @ `1714770` · docs: R27 贴图并入与扩展记录（STATUS/HANDOFF/README/日记） |
+| 分支 / HEAD（生成时） | `main` @ `53104ad` · docs: R28 贴图深化记录 + 贴图扩充规划（STATUS/HANDOFF/README/日记/合同） |
 | 工作树 | 干净 |
-| 成品 · 天空鲸城 | `04-output/CIELO.html` · 3574.0 KB |
+| 成品 · 天空鲸城 | `04-output/CIELO.html` · 3620.7 KB |
 | 成品 · 天空之城 · 灯祭 | `04-output/CELESTIA.html` · 145.0 KB |
-| 成品 · 星鲸环（画中世界） | `04-output/ASTRA.html` · 3138.8 KB |
+| 成品 · 星鲸环（画中世界） | `04-output/ASTRA.html` · 3157.6 KB |
 | 几何体检 | CIELO 31 项 · ASTRA 17 项 |
 | 内容规模 | 观景点 天空鲸城 84 · 星鲸环 52 ；抄本 32 页 |
 | 最近日记 | `05-daily/2027-01-01.md` |
