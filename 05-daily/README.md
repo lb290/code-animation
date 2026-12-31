@@ -24,3 +24,4 @@
 | 2026-11-22–23 | CIELO 第四–九轮：可进入宫殿/歌剧院/教堂/车站/玻璃宫 + 昼夜/烟花/列车/广场/星象台/宇宙顶 | `04-output/CIELO.html`、`03-notes/cielo-production.md` |
 | 2026-11-23 | CIELO 第十轮：城市导览抄本（31 条/9 区域）+ 云上茶席；80 观景点；28/28 体检 | `04-output/CIELO.html`、`03-notes/cielo-round11-android-brief.md` |
 | 2026-11-24 | CIELO 第十一轮：安卓平板（触摸/质量档/PWA）+ 抄本「景」详解 + 音乐沙龙星空重做 | `04-output/CIELO.html`、`STATUS.md` |
+| 2026-12-31 | 精读 threejs-anime-dioramas；ASTRA Canvas 2D 贴图管线试验（112 quads / 2 draw calls）+ R27 交接 | `03-notes/threejs-anime-dioramas-study.md`、`03-notes/canvas-texture-handoff.md`、`04-output/ASTRA.texlab.html` |

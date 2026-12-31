@@ -2,6 +2,8 @@
 
 > **新会话从这里开始**：90 秒读完这一页，再按「6 · 文档地图」去读本轮合同与交接历史。
 > 本页只写**现在**；每轮的历史在 [HANDOFF.md](HANDOFF.md)，每天的过程在 [05-daily/](05-daily/)。
+>
+> **2026-12-31 · 待办（R27，交接中）**：Canvas 2D 贴图管线试验已完成（ASTRA 试验版 `04-output/ASTRA.texlab.html`，112 quads / 2 draw calls；源码 commit `d4ccea7`），**官方 `ASTRA.html` / `CIELO.html` 尚未重建，贴图未并入正式版**。新会话先读 [`03-notes/canvas-texture-handoff.md`](03-notes/canvas-texture-handoff.md) 与 [`03-notes/round27-kickoff-prompt.md`](03-notes/round27-kickoff-prompt.md)。
 
 <!-- AUTO:START -->
 > 自动生成 · 2026-12-03 00:19 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。

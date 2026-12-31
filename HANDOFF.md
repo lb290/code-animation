@@ -1,3 +1,15 @@
+# 交接 · 两个世界（第二十七轮进行中：Canvas 2D 贴图管线 → 并入正式版 + 扩展场景）
+
+> **2026-12-31 · 第二十七轮（WIP，交接给新会话）**：用户要求「**咱们不用墨线。 Canvas 2D 贴图管线 你可以试一试**」，试验完成后再确认「**可以并入正式版和继续应用到更多场景**」。
+> 上一会话已完成：参考仓库精读（`03-notes/threejs-anime-dioramas-study.md`）+ ASTRA Canvas 2D 贴图管线试验（commit `d4ccea7`：2 张 2048² 图集、112 quads、2 draw calls；贴了两厅 28 间店面 + 后街 8 间店招 + 20 个橱窗；`signage-check` 14/14；世界几何 671,362 tri / 52 观景未动）。
+> **未完成**：正式 `04-output/ASTRA.html` 仍是 R26 旧构建（3,074.0 KB），`CIELO.html` 未动，PWA 版本未 bump，扩展场景未做。
+> **新会话先读**：[`03-notes/round27-kickoff-prompt.md`](03-notes/round27-kickoff-prompt.md)（可直接复制的开工话术）与 [`03-notes/canvas-texture-handoff.md`](03-notes/canvas-texture-handoff.md)（详细交接：成果 / 管线 / 坑 / 任务 A 并入正式版 / 任务 B 扩展到 ASTRA 室内与 CIELO）。
+> 用户约束：**不要墨线**；零依赖/单 HTML/不破坏既有体检与观景；参考仓库无 LICENSE，只学不拷。
+
+---
+
+（以下为第二十六轮及更早交接，保留供查阅）
+
 # 交接 · 两个世界（2026-12-02 深夜 / 跨零点，第二十六轮：真实音源场景配乐——程序化环境音全部停用）
 
 > **2026-12-02 · 第二十六轮**：用户原话「**实际试听了，制作的好听。实际应用上去吧，提交推送。天空鲸城原来的代码背景音也去掉吧**」
