@@ -52,6 +52,11 @@
 > **ASTRA** 3 张 2048² 图集 / **136 quads · 272 tris · +1 draw call**——两厅 28 间店面的店招、橱窗海报、高墙店幡，后街 8 间门楣 + 20 个橱窗海报，再加 **8 间可进入店铺室内的 24 张**（新书榜、价目板、检定证书、花语牌、班次表、面食菜单、零件索引、尺寸表等）；
 > **CIELO** 露台 1 张 2048² 透明抠图图集 / **5 块原创木架立牌**（露台导览牌、白城王宫迎宾告示、露台茶席茶单、写生角海报、展签《等一头鲸》），`?tod=day|dusk|night` 亮度实测（`uDim` 1 / 0.918 / 0.66），不挡少女/画架/茶桌。
 > 共享核心 `01-source/shared/signage-core.js` + tex shader 两个世界共用；新增浏览器体检 `signage-check`（ASTRA 16 条 / CIELO 38 条）与 CIELO `pwa-check`（51 条）。世界几何零改动：ASTRA 671,362 tri / 52 观景、CIELO 2,163,136 tri / 84 观景（ASTRA 3,138.8 KB / CIELO 3,574.0 KB，PWA v27）。
+> 第二十八轮（2027-01-01 上午）按用户「**继续做。然后再计划哪里增加贴图可以符合风格并提升视觉效果**」做贴图深化：
+> **ASTRA** 新增第 4 张 2048² 图集 D——**门洞「环心站」站名牌 ×2**（22.5×3.87 m，环带主厅 A 金 / 环带内街 B 青）+ **后街尽头墙三联 ×2**（50.6×8.93 m「星海长卷 / 千里同途」+ 11.1×12.11 m「后街导览」+ 20.3×12.09 m「环心全图 / 环带货运图」）；店幡提亮 +30%、橱窗竖杆收口（零三角变化）→ **4 图集 / 4 passes / 144 quads · 288 tris**；
+> **CIELO** 新增第 2 张 2048² 图集 B——**大道 26 根灯柱 52 面双面灯杆旗**（鲸过塔尖 / 环线银轨 / 白城花季 / 星象台 / 黄昏市集）+ **4 块步道 A 字牌**（大道长街导览 / 环线「一圈，二十六分钟」/《鲸过塔尖》/ 黄昏市集）→ **2 图集 / 2 passes / 61 quads · 122 tris**（+2 draw calls）；
+> 关键发现：CIELO 大道临街**没有店面建筑**（`buildBoulevard` 建楼分支被 `freeSpace` 的 ±21 m 走廊判定挡死；实际是 19.6 m 栏杆+花园、街区楼在 |x|≥58），所以用灯杆旗 + 步道牌而不是「沿街店招」；
+> 另出 **`03-notes/texture-expansion-plan.md`**（R29–R31 贴图扩充规划：CIELO 22 条 + ASTRA 18 条候选面，坐标/尺寸/入镜 view/预算/验收/坑）。世界几何零改动（ASTRA 3,157.6 KB / CIELO 3,620.7 KB，PWA v28）。
 
 ## 在线体验（GitHub Pages）
 
@@ -162,7 +167,7 @@ CIELO 支持触屏：左半屏按住拖动 = 摇杆飞行，右半屏拖动 = �
                        **ring-arcade-check（第二十五轮：8 间店铺的门洞/空腔射线 + 街没被堵）**·
                        room-{painter,tearoom,atelier,study,astral,prism,bloom,aqua}-check（每间房）·
                        **audio-check（41 条：分区→选曲合同 + 成品静态 + headless 真实播放/交叉淡化/循环接缝/静音记忆）**·
-                       **pwa-check（65 条 PWA 体检，v27）· signage-check（16 条 Canvas 2D 贴图体检：3 图集 / 136 quads / ?no=signage 与低画质）· room-lum-check（四机位亮度回归）**·
+                       **pwa-check（65 条 PWA 体检，v28）· signage-check（19 条 Canvas 2D 贴图体检：4 图集 / 144 quads / 图集 D 布局 / ?no=signage 与低画质）· room-lum-check（四机位亮度回归）**·
                        gen-astra-icons（主屏图标生成，可复现）· mobile-check（触屏+桌面回归）· views（52 观景点静帧）·
                        ?light=1 / ?flicker=1 / ?audio=0 页面内探针与开关
    cielo/              天空鲸城（实时 WebGL2 场景，零依赖，同一套引擎思路、美术全重写）
@@ -187,8 +192,8 @@ CIELO 支持触屏：左半屏按住拖动 = 摇杆飞行，右半屏拖动 = �
     src/night-lights.js 第六轮：城市夜窗层（6,103 窗 additive quad，白天不可见）
     src/fireworks.js    第六轮：解析式可控烟花（F 键连发 / 夜晚自动 / freeze 可复现）
     src/glsl/whale.fs.glsl  巨鲸专用着色器（wrap light + 云层反弹光，腹部不会塌成剪影）
-    src/signage.js / signage-art.js  **第二十七轮：露台 Canvas 2D 贴图**（5 块原创木架立牌 + 纯 Canvas 美术；共用 shared/signage-core.js 与 shared tex shader）
-    tools/            serve/shot/look/final-stills（CDP 截图，支持 VIEW_PLAN 逐张 query）· **signage-check（38 条贴图体检）· pwa-check（51 条 PWA 体检，v27）** · whale/backcity/
+    src/signage.js / signage-art.js  **R27 露台 + R28 大道 Canvas 2D 贴图**（图集 A：5 块原创木架立牌；图集 B：5 款灯杆旗 × 26 灯柱双面 + 4 块步道 A 字牌；共用 shared/signage-core.js 与 shared tex shader）
+    tools/            serve/shot/look/final-stills（CDP 截图，支持 VIEW_PLAN 逐张 query）· **signage-check（80 条贴图体检）· pwa-check（51 条 PWA 体检，v28）** · whale/backcity/
                       palace/palace-hall/terrace-set/palace-base/palace-salon/glass-hall/glass-dome/palace-rooms/
                       night / rail-clear / cathedral / station 等 *-check.mjs（node 端几何/光照/烟花体检）·
                       mobile-check（触屏/画质验收）· mem-check（受限堆手机模拟）· bench（帧时间基准）·
@@ -224,8 +229,8 @@ CIELO 支持触屏：左半屏按住拖动 = 摇杆飞行，右半屏拖动 = �
   frames/             4 张 1080p 关键帧（04s 吸引子 / 11s 爆散 / 15s 纽结 / 21s 标题）
   stills/             调色与构图迭代过程中的静帧
   CELESTIA.html       天空之城 · 灯祭：单文件可游览场景（145.0 KB，离线可用，双击打开）
-    CIELO.html          天空鲸城：单文件可游览场景（3,574.0 KB，离线可用、有配乐、露台 Canvas 2D 立牌 5 quads、PWA v27，双击打开；露台画架可进画中世界）
-    ASTRA.html          星鲸环：单文件太空世界（3,138.8 KB，离线可用、有配乐、Canvas 2D 贴图 136 quads（含 8 间店铺室内 24 张）、PWA v27、可装主屏；从 CIELO 画架或直接打开）
+    CIELO.html          天空鲸城：单文件可游览场景（3,620.7 KB，离线可用、有配乐、Canvas 2D 贴图 2 图集 / 61 quads（露台 5 牌 + 大道 26 灯柱 52 面灯杆旗 + 4 步道牌）、PWA v28，双击打开；露台画架可进画中世界）
+    ASTRA.html          星鲸环：单文件太空世界（3,157.6 KB，离线可用、有配乐、Canvas 2D 贴图 4 图集 / 144 quads（含 8 间店铺室内 24 张 + 站名牌 ×2 + 后街尽头三联 ×2）、PWA v28、可装主屏；从 CIELO 画架或直接打开）
   astra.webmanifest / astra-sw.js   ASTRA 的 PWA 壳（manifest + 离线 service worker；图标在 assets/pwa/astra-*.png）
   cielo/              天空鲸城成品图：73 张静帧（65 观景点 + 顶视日夜 / 夜景 / 黄昏）+ 拼贴
                       00-before-after-rail.png（铁路改线对照：第7轮穿宫前 vs 第8轮绕宫后，环线描边）
@@ -326,7 +331,7 @@ node tools/bench.mjs 'http://127.0.0.1:8099/CELESTIA.html?noui=1&freeze=6' 0,1,4
 
 ## 可游览场景 —— 天空鲸城（CIELO）
 
-**打开 `04-output/CIELO.html` 即可**（单文件 3,574.0 KB，无网络、无插件、双击运行）。
+**打开 `04-output/CIELO.html` 即可**（单文件 3,620.7 KB，无网络、无插件、双击运行）。
 
 **第八轮（2026-11-23）：铁路改到宫殿背后 + 银色高架 + 浅蓝科幻列车 + 宫殿一层后部套间 + 新歌剧院** ——
 用户给了一张红框俯视图，五条要求：①铁路按红框改线，"现在从宫殿前面通过会影响宫殿的视野，改成从宫殿后面过去"，
@@ -510,8 +515,8 @@ node tools/bench.mjs 'http://127.0.0.1:8099/CELESTIA.html?noui=1&freeze=6' 0,1,4
 cd 01-source/cielo
 node build.mjs                          # → 04-output/CIELO.html
 node tools/serve.mjs                    # http://127.0.0.1:8099/CIELO.html
-node tools/signage-check.mjs            # 露台 Canvas 2D 贴图体检（38 条；CDP 9341）
-node tools/pwa-check.mjs                # PWA 体检（51 条；manifest/图标/SW/离线缓存；v27）
+node tools/signage-check.mjs            # CIELO 贴图体检（80 条：露台 5 牌 + 大道 26 灯柱 52 旗 + 4 步道牌；CDP 9341）
+node tools/pwa-check.mjs                # PWA 体检（51 条；manifest/图标/SW/离线缓存；v28）
 node tools/whale-check.mjs              # 鲸 + 鲸背城市几何体检（面数/包围盒/NaN/栈泄漏/确定性）
 node tools/hero-check.mjs               # 少女+花束+黑猫
 node tools/doves-check.mjs              # 白鸽 / 停鸽 / 鸽群

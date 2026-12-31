@@ -3,7 +3,7 @@
 > **新会话从这里开始**：90 秒读完这一页，再按「6 · 文档地图」去读本轮合同与交接历史。
 > 本页只写**现在**；每轮的历史在 [HANDOFF.md](HANDOFF.md)，每天的过程在 [05-daily/](05-daily/)。
 >
-> **2027-01-01 · 第二十七轮（已交付）**：Canvas 2D 贴图管线并入正式版并扩展到更多场景——**ASTRA** 3,138.8 KB（3 图集 / 136 quads / 272 tris：两厅店面 + 后街橱窗 + **8 间店铺室内 24 张**）· **CIELO** 3,574.0 KB（露台 1 图集 / 5 块立牌）；共享核心 `01-source/shared/signage-core.js` + shared tex shader。体检：ASTRA signage 16/16 · checkall 17/17 · audio 41/41 · pwa 65/65 · mobile 20/20；CIELO checkall 31/31 · signage 38/38 · pwa 51/51 · mobile PASS。详见 §2 与 `HANDOFF.md` 顶部。
+> **2027-01-01 上午 · 第二十八轮（已交付）**：贴图深化——**ASTRA** 3,157.6 KB（新增图集 D：门洞「环心站」站名牌 ×2 + 后街尽头墙三联 ×2 = 8 quads；店幡 +30% + 橱窗竖杆收口 → **4 图集 / 4 passes / 144 quads / 288 tris**）· **CIELO** 3,620.7 KB（新增图集 B：26 根灯柱 52 面双面灯杆旗 + 4 块步道 A 字牌 = 56 quads → **2 图集 / 2 passes / 61 quads / 122 tris**）；新增 **`03-notes/texture-expansion-plan.md`**（R29–R31 贴图扩充规划）。体检：ASTRA signage 19/19 · checkall 17/17 · audio 41/41 · pwa 65/65 · mobile 20/20 · room-lum 4/4；CIELO checkall 31/31 · signage 80/80 · pwa 51/51 · mobile PASS。详见 §2 与 `HANDOFF.md` 顶部。
 
 <!-- AUTO:START -->
 > 自动生成 · 2027-01-01 01:10 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
@@ -34,8 +34,8 @@
 按音符渲染的 39.5 s 无缝循环——ASTRA 按分区选曲（星海 / 穹顶中庭 / 丝绒茶厅），CIELO 按位置选曲（露台初见 /
 云上鲸背 / 玻璃宫穹），两个 `<audio>` 做 3 s 等功率交叉淡化；音频 base64 内联进单文件，仍然零外部请求。
 第十八~二十五轮的程序化 WebAudio 环境音**已全部停用**（`src/audio.js` 保留源码供对照，不打包）。
-**两个世界现在都有 Canvas 2D 贴图招牌**（2026-12-31→2027-01-01 第二十七轮，不画墨线）：ASTRA 3 张 2048² 图集 / 136 quads（两厅店招·橱窗海报·高墙店幡 + 后街门楣/橱窗 + 8 间店铺室内的新书榜、价目板、检定证书、花语牌、班次表、菜单、零件索引、尺寸表等 24 张），CIELO 露台 1 张 2048² 图集 / 5 块立牌（导览牌、王宫告示、茶单、写生角海报、展签）；全部系统字体 + Canvas 2D 现场绘制，`?no=signage` 可回退、触屏/`?q=low` 用 1024²。
-两个世界都能装到主屏幕离线玩（各有自己的 PWA 壳，v27）。
+**两个世界现在都有 Canvas 2D 贴图招牌**（2026-12-31→2027-01-01 第二十七~二十八轮，不画墨线）：ASTRA **4 张 2048² 图集 / 144 quads**（两厅 28 间店面店招·橱窗海报·高墙店幡 + 后街门楣/橱窗 + 8 间店铺室内 24 张 + **门洞「环心站」站名牌 ×2、后街尽头墙「星海长卷 / 千里同途」+ 导览 + 环心全图 三联 ×2**），CIELO **2 张 2048² 图集 / 61 quads**（露台 5 块立牌 + **大道 26 根灯柱 52 面双面灯杆旗 + 4 块步道 A 字牌**）；全部系统字体 + Canvas 2D 现场绘制，`?no=signage` 可回退、触屏/`?q=low` 用 1024²。
+两个世界都能装到主屏幕离线玩（各有自己的 PWA 壳，v28）。
 两个世界各自是**单个 HTML 文件**（内联全部 JS 与着色器），桌面与安卓平板/手机都能玩；
 另有夜景灯市「天空之城 · 灯祭 CELESTIA」。
 
@@ -43,8 +43,8 @@
 
 | 入口 | 地址 | 说明 |
 |---|---|---|
-| 天空鲸城 CIELO | <https://lb290.github.io/code-animation/04-output/CIELO.html> | 主成品（**3,574.0 KB** / 2,163,136 tri / 84 观景 / 32 页抄本 / **Canvas 2D 贴图**：露台 5 块立牌（1 图集，+1 draw call） / **有配乐** / PWA v27） |
-| **星鲸环 ASTRA** | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | 画中太空世界（**3,138.8 KB** / 671,362 tri / **52 观景：两条长廊八间房 + 环带内部两座站厅 + 两条后街 + 环心观景台 + 8 间店铺** / **Canvas 2D 贴图**：3 图集 136 quads（店招·橱窗海报·高墙店幡·后街门楣 + **8 间店铺室内 24 张**） / **有配乐**（3 段按分区切换） / PWA v27 可装主屏离线玩） |
+| 天空鲸城 CIELO | <https://lb290.github.io/code-animation/04-output/CIELO.html> | 主成品（**3,620.7 KB** / 2,163,136 tri / 84 观景 / 32 页抄本 / **Canvas 2D 贴图**：露台 5 牌 + 大道 26 灯柱 52 面灯杆旗 + 4 块步道牌（2 图集，+2 draw calls） / **有配乐** / PWA v28） |
+| **星鲸环 ASTRA** | <https://lb290.github.io/code-animation/04-output/ASTRA.html> | 画中太空世界（**3,157.6 KB** / 671,362 tri / **52 观景：两条长廊八间房 + 环带内部两座站厅 + 两条后街 + 环心观景台 + 8 间店铺** / **Canvas 2D 贴图**：4 图集 144 quads（店招·橱窗海报·高墙店幡·后街门楣 + 8 间店铺室内 24 张 + **门洞站名牌 ×2 · 后街尽头长卷/导览/环心全图 ×2**） / **有配乐**（3 段按分区切换） / PWA v28 可装主屏离线玩） |
 | 天空之城 · 灯祭 CELESTIA | <https://lb290.github.io/code-animation/04-output/CELESTIA.html> | 夜景浮岛灯市 |
 | 首页（全部入口） | <https://lb290.github.io/code-animation/> | 三件作品索引 |
 | 成片与图集 | <https://github.com/lb290/code-animation/releases> | 《天空巡礼》、AETHER 1080p |
@@ -53,31 +53,30 @@
 > → 点击 → 2.4 s 坠入画中 → ASTRA；在 ASTRA 里按 `R` 或点左下「回到画中」→ 回到画架前（`?at=easel`）。
 > 也可以直接打开上面的 ASTRA 链接。
 
-## 2. 本轮（Round 27 · 2026-12-31 → 2027-01-01）：Canvas 2D 贴图管线并入正式版 ASTRA + 扩展到更多场景
+## 2. 本轮（Round 28 · 2027-01-01 上午）：贴图深化——ASTRA 门洞站名牌 + 后街尽头长卷 / CIELO 大道灯杆旗 + 步道牌 / 贴图扩充规划
 
-**用户委托**：「**咱们不用墨线。 Canvas 2D 贴图管线 你可以试一试**」→ 试验后确认：「**可以并入正式版和继续应用到更多场景**」。
+**用户委托**：「**F:\AI\dsh\code-animation\HANDOFF.md 继续做。然后再计划哪里增加贴图可以符合风格并提升视觉效果**」。
 
 | # | 项目 | 状态 |
 |---|---|---|
-| 1 | **正式并入 ASTRA**：`04-output/ASTRA.html` 重建为 **3,107.5 KB**（3,182,111 B，含 3 段配乐）；2 张 2048² Canvas 2D 图集、**112 个世界空间四边形**（两厅 28 间店面的店招 / 橱窗海报 / 高墙店幡 + 后街 8 间门楣招牌 + 20 个橱窗海报）、224 tris、2 个 draw call；`?no=signage` 回退、`?q=low`/触屏 1024²；不画墨线、零新依赖；世界几何 671,362 tri / 52 观景未动 | ✅ |
-| 2 | **`signage-check` 14/14**（全量 2048² / `?no=signage` 回退 / `?q=low` 半分辨率 1024²；页面日志 `[signage] 112 quads · 224 tris`，无 warning/异常） | ✅ |
-| 3 | **回归（串行）**：`checkall` **17/17** · `audio-check` **41/41** · `pwa-check` **65/65**（`astra-sw.js` → `astra-v27.0-2027-01-01`）· `mobile-check` **20/20** · `ring-arcade-check` PASS | ✅ |
-| 4 | **A/B 截图**：主厅西廊（`cam=78.8,-11.6,-626.06&look=109.23,-10.8,-627.57&fov=62`）、后街 `?view=39`、环厅全景 `?view=35`、主厅中庭 `?view=32` 的 before/after + `?q=low` 两张；无黑块/穿帮/过曝/镜像，文字可读 | ✅ |
-| 5 | **体检脚本修复**：`audio-check.mjs` 的 `STEP()` 在同步推进模拟时间后等待 `<audio>` 元数据（`duration` 有限）。贴图启动耗时暴露原有时序竞态，R26 起配乐层与断言未改 | ✅ |
-| 6 | **B0 共享核心**：`01-source/shared/signage-core.js`（`Atlas`：shelf packer + `newRow()` + 一次性绘制 + 上传；`Batch`；`rectQuad` / `wallRect` / `wallQuad` / `uvOf` / `uploadCanvas` / `LAYOUT`）+ `01-source/shared/glsl/tex.vs/fs.glsl`（新增 `uniform float uDim`）；ASTRA 与 CIELO 都从 shared 引用、互不反向 import；ASTRA 旧 `src/glsl/tex.*` 删除 | ✅ |
-| 7 | **B1 ASTRA 8 间店铺室内**：`signage-rooms-art.js`（24 个版式 + `ROOM_SIGNS` / `ROOM_PLACEMENTS`）+ `signage.js` `paintAtlasC` / `sideRect`；图集 C 2048²（低画质 1024²）；每间 3 张贴 a1 侧墙（新书榜/旧书回收/读者公约 · 价目板/今日烘焙/今日单品 · 检定证书/老海报/营业时间 · 花语牌/品种价签/养护须知 · 班次表/安全须知/调度告示 · 面食菜单/加料/例汤 · 零件索引/安装说明/规格对照 · 改衣价目/尺寸表/布料标签）；`ASTRA.html` → **3,138.8 KB**，**3 atlases · 136 quads · 272 tris · 3 passes / +1 draw call**；`signage-check` 16/16、`room-lum-check` 4/4；截图 `_r27/astra-rooms/`。可选项（环心站铭牌/后街壁画/店幡提亮/杆顶）未做 → 见 HANDOFF 遗留 | ✅ 主线 |
-| 8 | **B2 CIELO 露台首站**：`cielo/src/signage*.js` + `shaders.js` 取 shared tex + `main.js` `P.tex` 与 3d 不透明 pass（inst 之后、whale/sky 之前；`uDim = 1 − 0.34×night` → 昼 1 / 昏 0.9184 / 夜 0.66）；露台 **5 块透明抠图立牌**（露台导览牌 / 白城王宫迎宾告示 / 露台茶席茶单 / 写生角海报 / 展签《等一头鲸》），1 图集 2048² / 1 pass / **5 quads · 10 tris** / +1 draw call；`CIELO.html` → **3,574.0 KB**；`cielo-sw.js` → `cielo-v27.0-2027-01-01`；`cielo/tools/signage-check.mjs` **38/38**；三时段 A/B 截图 `_r27/cielo/final/`。**大道长街未做**（rng 立面无稳定锚点，下轮） | ✅ 露台 |
-| 9 | **CIELO 补 `pwa-check`**：`cielo/tools/pwa-check.mjs` **51 条**（manifest / 图标 / SW 源码 / 真实注册 + `cielo-v27` 缓存命中 `./CIELO.html` / 页面干净；独立 dev 构建 `CIELO.pwa.dev.html`，不碰成品） | ✅ |
-| 10 | **文档 / 提交 / 推送**：STATUS / HANDOFF / README / `05-daily/2027-01-01.md` / 05-daily README / canvas-texture-handoff 注记；`node tools/status.mjs --write`；commit + push | ✅ |
+| 1 | **ASTRA 图集 D**：新 `01-source/astra/src/signage-murals-art.js`（`drawStationPlaque` 1000×172 / `drawEndFrieze` 1700×300 / `drawBackDirectory` 440×480 / `drawRingMural` 900×536 + 文案数据）；`signage.js` 加 `paintAtlasD` / `batchD` 与 **8 个 quad**：**门洞站名牌 ×2**（r 580.75..603.25 × y −6.485..−2.615；A 金「环带主厅 / THE RING CONCOURSE」· B 青「环带内街 / THE RING ARCADE」）+ **后街尽头三联 ×2**（frieze 50.6×8.93 m「星海长卷 / 千里同途」+ dir 11.1×12.11 m「后街导览」四店 + ring 20.3×12.09 m「环心全图 / 环带货运图」按真实角度：dock 270° / 两厅 / 两后街 / 画廊 250° / 长廊 205° / 6 辐 / ①–⑥ 图例）；`04-output/ASTRA.html` → **3157.6 KB**（3,233,338 B；+19.2 KB）；**4 图集 / 4 passes / 144 quads / 288 tris**；`signage-check` **19/19** | ✅ |
+| 2 | **ASTRA 收口**：`T_PLATE=[1.2, 1.22, 1.26, 1.08]` 店幡 ≈+30%；`ring-interior.js` 橱窗竖杆 6.8→6.45 m（顶 −10.70 藏到海报 −10.64 之后，三角零变化）；PWA `astra-v28.0-2027-01-01`；`checkall` 17/17 · `audio-check` 41/41 · `pwa-check` 65/65 · `mobile-check` 20/20 · `room-lum-check` 4/4（view25 忙时重试 2 次后 0.527） | ✅ |
+| 3 | **CIELO 图集 B（大道长街）**：先量出 `buildBoulevard` 建楼分支被 `freeSpace` ±21 m 走廊判定永远挡死（大道临街是 19.6 m 栏杆+花园、街区楼在 \|x\|≥58）→ 改为 **26 根灯柱 × 双面灯杆旗 = 52 quads**（5 款：鲸过塔尖 / 环线银轨 / 白城花季 / 星象台 / 黄昏市集；0.96×2.04 m，z±0.16，布面 y 2.08..4.00 + 吊带压横臂）+ **4 块步道 A 字牌**（大道长街导览 / 环线「一圈，二十六分钟」/《鲸过塔尖》/ 黄昏市集；0.978×1.60 m @ x ±16.5, z 46/41/18/8）；`04-output/CIELO.html` → **3620.7 KB**（3,707,571 B；+46.6 KB）；**2 图集 / 2 passes / 61 quads / 122 tris**（+2 draw calls）；`signage-check` **80/80** · `checkall` 31/31 · `pwa-check` 51/51（`cielo-v28.0-2027-01-01`）· `mobile-check` PASS | ✅ |
+| 4 | **贴图扩充规划**：`03-notes/texture-expansion-plan.md`（246 行）+ `04-output/_r28/plan/`（探针 2、只读测绘 2 份、现状截图 8）：CIELO 22 条 + ASTRA 18 条候选面（坐标/尺寸/入镜 view/风险/预算）+ R29–R31 批次 + 15 条坑；Top5：歌剧大幕 / 车站站名板+发车表 / 王宫四旗+基座铭文 / ASTRA 星门门楣长卷+空浅龛 / ASTRA 后街星幡+柱牌。拍板：允许 R31-A 第 5 张 2048² 图集 E（先用满既有空位；buildMs>1.2 s 或触屏告警则降 1024²）；体积断言不放宽（ASTRA 新代码 ≤15–20 KB/批） | ✅ |
+| 5 | **文档 / 提交 / 推送**：STATUS / HANDOFF / README / `05-daily/2027-01-01.md`（续写 R28）/ 合同 3 份（`astra-round28-murals-brief.md`、`cielo-round28-avenue-brief.md`、`texture-expansion-plan-brief.md`）；`node tools/status.mjs --write`；commit + push | ✅ |
+| 6 | **验收（重建后串行）**：日志 `04-output/_r28/final/`；截图 `_r28/astra/`、`_r28/cielo/`、`_r28/ab-*.png`、`_r28/plan/` | ✅ |
 
-> **合同（第二十七轮）**：贴图只走 Canvas 2D → 图集 → 世界空间四边形（不画墨线）；保留 `?no=signage` / `?q=low` / `window.__astra.signage` / `window.__cielo.signage`；改贴图数量同步各自的 `tools/signage-check.mjs`（ASTRA 16 条 / CIELO 38 条）；`signage-check` 是浏览器体检，不塞进纯 node 的 `checkall`；新图集预算：每 2048² RGBA8+mip ≈ +22 MB、+1 draw call（桌面单世界 ≤3–4 张 2048²，触屏/低画质 1024²）；共享核心只在 `01-source/shared/`，ASTRA / CIELO 互不反向 import；`tex.fs` 的 `uDim` 两个 pass 都必须传（ASTRA 1.0；CIELO 按 `curLook.night`）；`audio-check` 的 `STEP()` 已改为等音频元数据。
+> **合同（第二十八轮）**：贴图仍只走 Canvas 2D → 图集 → 世界空间四边形（不画墨线）；保留 `?no=signage` / `?q=low` / `window.__astra.signage` / `window.__cielo.signage`；改贴图数量同步各自的 `signage-check`（ASTRA 19 条 / CIELO 80 条）；`signage-check` 不塞进纯 node `checkall`；图集预算：每 2048² ≈ 22 MB、+1 draw call（**ASTRA 现 4 张 2048² = 桌面上限，再加第 5 张须拍板**；CIELO 现 2 张 ≤4）；ASTRA 3.3 MB 断言（现余 ~67 KB → 新美术代码 ≤15–20 KB/批）、CIELO 3.3–3.7 MB（现余 ~172 KB）；`signage-murals-art.js` 的 `STATION_PLAQUES` / `END_FRIEZES` / `RING_CHARTS` 是文案单一事实源，`dir` 店名从 `RP().ARCADE.rooms` 读；`T_PLATE` 已提亮；橱窗竖杆止于 −10.70；CIELO 灯杆旗双面 = 2 quads 反 UV、步道牌单面，灯柱 z 列表 = 82..−203 每侧 13 根（复刻 `buildStreetLife` 过滤）；**不要为贴图改 city.js 几何/rng**。
 
 ## 3. 下一步（下次开新会话从这里接，≤5 条）
-1. **ASTRA 贴图补完**：主厅门洞「环心站 / THE RING CONCOURSE」铭牌（图集 A 右列 x≈1576..2040 / y 0..1350 空区可放）、后街尽头大墙壁画、14 幅高墙店幡远看偏暗/128×576 分辨率有限、海报上缘黄铜竖杆顶（约 0.29 m，可选修）；改后跑 `signage-check`（16 条）与 `ring-arcade` / `ring-interior`。
-2. **CIELO 大道长街首贴**：先量 `city.js` 的 `buildBoulevard` / `buildingIn` / `blockFill` 固定锚点与临街立面（rng 生成、行道树/玻璃宫/大教堂遮挡多），选 1–2 处真实门面做店招/海报；复用 shared 核心与现有 3d pass，`signage-check` 同步条数。
-3. **CIELO 更多区**：玻璃宫 / 歌剧院 / 车站 / 云井 / 茶席 / 宫殿——先读 `lore.js` / `guide.js` / `lore-scene/` 与 `palette.js`，在固定墙/柱/门楣上做 1–2 块；总图集预算保持（现 ASTRA 3 + CIELO 1 张 2048²；桌面合计 ≤3–4 张思路按单世界控制）。
-4. **CIELO 声音体检**：目前仍无 `audio-check`（只有 3 段按位置选曲 + 手工 CDP 实测）；照 ASTRA 的 41 条写（位置→选曲合同 + 真实播放/交叉淡化/静音），另可补谱（ASTRA 21 个分区仍共用「穹顶」）。
-5. **首屏 / PWA / 真机**：ASTRA 3,138.8 KB + CIELO 3,574.0 KB（真实 GPU headless 首帧 ~7.9 s、swiftshader ~20 s）；两个 SW 缓存 3 MB+ HTML，真机装主屏首次下载要验证；CIELO 立牌单面 quad 背面镜像（现背朝栏杆/花坛/宫墙）若做双面/碰撞需另设计。
+
+**主路线在 `03-notes/texture-expansion-plan.md`（R29–R31 批次 + 验收清单 + 15 条坑）；这里只列入口：**
+
+1. **R29-A · CIELO 占位升级（新图集 C，估 +5 quads / ≈2.9 M px / +22 MB）**：歌剧舞台大幕 25.2×20.4 m @view57 → 歌剧院檐壁铭文 → 车站正门站名板 28×1.6 m → 售票厅两幅发车表/环线图；先按规划 §8-7 读占位源码、`?tod=day|dusk|night` 实拍三时段；`cielo/tools/signage-check.mjs` 同步（80→~100 条）并跑 `pwa-check`。
+2. **R29-B · ASTRA 星门墙门楣长卷 ×2 + 观景口门楣 ×2（用图集 D 余量，0 新图集，6 quads）**：47×3.9 m「环心站 · 星门 / THE STAR GATE」拆 4 段；观景口 y 18.9..20.0「环心观景台 / THE HUB LOOKOUT」；`signage-murals-art.js` 加 `drawStarGateFrieze` / `drawHubLookoutLintel` + 数据；`signage-check` 19→~26 条；新代码 ≤15 KB。
+3. **R30–R31**：CIELO 王宫门廊四旗 / 观景台基座拱上铭文 / 图书馆檐带 / 宴会厅 14 肖像 → 新图集 D；ASTRA 24 个空浅龛竖幅 + 入口旧灯牌 + 夹层净面 → A 右列 / B 2 格 / D 余量；R31-A 后街 20 面星幡 + 18 根柱牌 → 图集 E（**先用 R29/R30 实测 buildMs 与触屏内存再定 2048² 还是 1024²**）。规划 §4 有 quads / 面积 / 验收 view 表。
+4. **规划里的「未核实项」开工先量**：王宫画廊面板与 `portraitZ` 重叠；后街近端墙 / 夹层净面 / 内墙窗间条 / 店铺 a0 遮挡；温室井沿被叶挡；大幕侧翼可见宽度（view 57 先拍）。
+5. **老遗留（非贴图）**：CIELO 仍无 `audio-check`；ASTRA 21 分区共用「穹顶」曲子；真机 PWA 首次下载（ASTRA 3.16 MB / CIELO 3.62 MB）；CIELO 灯杆旗/步道牌不投影、不碰撞（现状可接受）；CIELO view2 下灯杆旗被树冠遮上半截（步道侧/近景完整）。
 
 
 ## 4. 硬约束（违反会返工）
@@ -99,8 +98,8 @@
   gallery/painter/tearoom/atelier/study/promenade/astral/prism/bloom/aqua/
   **interior-clearance（外壳不侵入室内 + 桥面=门墙契约）**/**ringArcade（8 间店铺：门洞真开口 + 空腔 + 街没被堵）**/props/世界)
 + **`audio-check`(41/41；A 分区→选曲合同 + B 成品静态 + C headless 真实播放/交叉淡化/循环接缝/静音记忆)** +
-  **`pwa-check`(65/65，VERSION `astra-v27.0-2027-01-01`)** + **`signage-check`(16/16；Canvas 2D 贴图 3 图集 / 136 quads / 低画质 1024² · 浏览器体检，不塞进 checkall)** + **`room-lum-check`(4/4)** + `mobile-check`(**20/20**)。
-  CIELO 另外有 **`signage-check`(38/38；露台 1 图集 / 5 quads / 三时段 uDim / CDP 9341)** 与 **`pwa-check`(51/51；VERSION `cielo-v27.0-2027-01-01`)**（R27 新增），均为浏览器体检。
+  **`pwa-check`(65/65，VERSION `astra-v28.0-2027-01-01`)** + **`signage-check`(19/19；Canvas 2D 贴图 4 图集 / 144 quads / 288 tris / 图集 D 布局 / 低画质 1024² · 浏览器体检，不塞进 checkall)** + **`room-lum-check`(4/4)** + `mobile-check`(**20/20**)。
+  CIELO 另外有 **`signage-check`(80/80；2 图集 / 61 quads：露台 5 牌 + 26 灯柱 52 面旗 + 4 步道牌 / 三时段 uDim / CDP 9341)** 与 **`pwa-check`(51/51；VERSION `cielo-v28.0-2027-01-01`)**，均为浏览器体检。
   **验收脚本必须串行跑**（并行抢 CDP 端口会出假失败/假读数，第十四轮踩过）。
 - **沙箱工具链会变，先探再干**：danger-full-access 下 **Chrome 能起、子进程管道能通**（第十八轮实测：`mobile-check` 20/20、
   `shot.mjs` 可用）；workspace-write 下 node **起不了 Chrome**（mojo 命名管道被拦）、子进程**管道**也会 EPERM
@@ -121,6 +120,7 @@
   （内墙 562.5 > 内拱廊背墙 560.5、外墙 642.4 < 外舷窗凹龛背板 643.4、地面 −19.2 = 隧道月台顶面、天花 25.8）；
   在隧道切面开门洞 = 改 `station-ring.js`，必须跑 `ring-interior-check`（合并汤射线）与 `station-ring-check`；
   `ring-interior-plan` 的模块级常量**不许**在 `RP()` 里用（ESM 循环 import 会 TDZ，见 05-daily/2026-12-01.md）。
+- **贴图契约（第二十七~二十八轮）**：Canvas 2D → 图集 → 世界空间 quad（**不画墨线/不描边**）；每图集 +1 draw call、2048² RGBA8+mip ≈ 22 MB；**ASTRA 现 4 张 2048² 已到桌面上限**（再加第 5 张须拍板；触屏/低画质 1024²）；CIELO 2 张。改 quad / 图集数必须同步 `astra/tools/signage-check.mjs` / `cielo/tools/signage-check.mjs`（浏览器体检，不进纯 node checkall）；保留 `?no=signage`、`?q=low`/触屏 1024²、`window.__astra.signage` / `window.__cielo.signage`。ASTRA 文案单一事实源在 `signage-murals-art.js` 的 `STATION_PLAQUES` / `END_FRIEZES` / `RING_CHARTS`；CIELO 灯杆旗双面 = 2 quads 反 UV、步道牌单面；灯柱 z 列表复刻 `buildStreetLife`（82..−203 每侧 13 根）；**不要为贴图改 city.js 几何/rng**（CIELO 大道没有临街店面建筑）。成品体积：ASTRA ≤3.3 MB（现余 ~67 KB → 新美术代码 ≤15–20 KB/批）、CIELO ≤3.7 MB（现余 ~172 KB）。
 - **两个世界共享引擎**：`astra/src/engine.js` 只读引用 CIELO 的 `geo/lib3d/math/gl/actor/fx/touch`；
   改这些文件 = 同时改两个世界，必须先跑 CIELO 的全套基线。
 - **画质零回归（第十三轮基线）**：动 `cielo/src/main.js` 的分辨率模型 / 后处理 / 三档之前，先
@@ -147,12 +147,12 @@ node tools/ring-interior-check.mjs            # 单跑"环带内部"（门洞/�
 node tools/ring-arcade-check.mjs              # 单跑"8 间店铺"（门洞真开口 + 空腔 + 街没被堵，19k tri）
 # 6. 浏览器验收（串行；先确认本会话能不能起 Chrome）
 cd ../cielo; node tools/mobile-check.mjs      # 触屏/画质/抄本/明信片 + 桌面回归
-node tools/pwa-check.mjs                      # 51 条 CIELO PWA 体检（manifest / 图标 / SW / 离线缓存；R27 新增）
-node tools/signage-check.mjs                  # 38 条 CIELO 露台贴图体检（1 图集 / 5 quads / 三时段 uDim；CDP 9341）
+node tools/pwa-check.mjs                      # 51 条 CIELO PWA 体检（manifest / 图标 / SW / 离线缓存；VERSION v28）
+node tools/signage-check.mjs                  # 80 条 CIELO 贴图体检（2 图集 / 61 quads：露台 5 + 26 灯柱 52 旗 + 4 步道牌 / 三时段 uDim；CDP 9341）
 cd ../astra; node tools/mobile-check.mjs      # 星鲸环触屏 + 桌面回归（20 条，含声音按钮）
 node tools/audio-check.mjs                    # 41 条配乐体检（分区→选曲合同 + 成品静态 + headless 真实播放/循环接缝/静音记忆）
-node tools/pwa-check.mjs                      # 65 条 PWA 体检（manifest / 图标 / SW / 离线缓存；VERSION v27）
-node tools/signage-check.mjs                  # 16 条 Canvas 2D 贴图体检（3 图集 / 136 quads / 272 tris / no=signage / q=low）
+node tools/pwa-check.mjs                      # 65 条 PWA 体检（manifest / 图标 / SW / 离线缓存；VERSION v28）
+node tools/signage-check.mjs                  # 19 条 Canvas 2D 贴图体检（4 图集 / 144 quads / 288 tris / 图集 D / no=signage / q=low）
 node tools/room-lum-check.mjs --file=ASTRA.html   # 四机位亮度回归（v24/25/26/27）
 # 7. 52 个观景点静帧（需要 Chrome/或逐张 page_screenshot；产物在 04-output/_r21/、店铺在 _r25/，不入库）
 cd ../astra; node tools/views.mjs ../../04-output/_r21/astra
@@ -196,13 +196,15 @@ URL：`?view=` `?cam=` `?tod=day|dusk|night`（CIELO）`?freeze=` `?noui` `?q=lo
 | [01-source/astra/src/engine.js](01-source/astra/src/engine.js) | **两个世界共享的引擎边界**（只读再导出） |
 | [01-source/astra/src/ring-arcade.js](01-source/astra/src/ring-arcade.js) | **第二十五轮**：环带内街 8 间可进入店铺（房间本体 + 8 套陈设 + 每间 1 盏点光；19k tri） |
 | [01-source/astra/tools/ring-arcade-check.mjs](01-source/astra/tools/ring-arcade-check.mjs) | **第二十五轮新增体检（第 17 项）**：契约尺寸 / 包络 / 每间 1 盏点光 / 合并汤 8×3 穿门射线 + 8×2 空腔射线 + 后街没被堵 |
-| [03-notes/canvas-texture-handoff.md](03-notes/canvas-texture-handoff.md) | **第二十七轮底稿**：Canvas 2D 贴图试验的管线 / 14 条坑 / 任务 A·B 交接（A/B 已落地，遗留见 HANDOFF 顶部） |
+| [03-notes/canvas-texture-handoff.md](03-notes/canvas-texture-handoff.md) | **第二十七轮底稿**：Canvas 2D 贴图试验的管线 / 14 条坑 / 任务 A·B 交接 |
+| [03-notes/texture-expansion-plan.md](03-notes/texture-expansion-plan.md) | **第二十八轮规划**：R28 之后哪里再贴贴图（CIELO 22 条 + ASTRA 18 条候选面、坐标/尺寸/入镜 view/风险/预算；R29–R31 批次与验收；15 条坑） |
+| [03-notes/astra-round28-murals-brief.md](03-notes/astra-round28-murals-brief.md) · [cielo-round28-avenue-brief.md](03-notes/cielo-round28-avenue-brief.md) · [texture-expansion-plan-brief.md](03-notes/texture-expansion-plan-brief.md) | **第二十八轮合同**：ASTRA 图集 D（站名牌 + 后街三联）/ CIELO 大道（灯杆旗 + 步道牌）/ 规划任务单 |
 | [01-source/shared/signage-core.js](01-source/shared/signage-core.js) | **第二十七轮共享核心**：`Atlas`（shelf packer + `newRow()` + 上传）/ `Batch` / `rectQuad` / `wallRect` / `wallQuad` / `uvOf` / `uploadCanvas`（ASTRA 与 CIELO 共用） |
 | [01-source/shared/glsl/tex.fs.glsl](01-source/shared/glsl/tex.fs.glsl) | **第二十七轮共享贴图 shader**（`tex.vs` 同目录；sRGB→linear、alpha discard、雾、`uDim`） |
-| [01-source/astra/src/signage.js](01-source/astra/src/signage.js) · [signage-art.js](01-source/astra/src/signage-art.js) · [signage-rooms-art.js](01-source/astra/src/signage-rooms-art.js) | **第二十七轮 ASTRA 贴图**：摆放（A/B/C 图集）/ 店招·海报·店幡美术+14 店数据 / 8 间店铺室内 24 个版式 + `ROOM_SIGNS` + `ROOM_PLACEMENTS` |
-| [01-source/astra/tools/signage-check.mjs](01-source/astra/tools/signage-check.mjs) | **第二十七轮 ASTRA 贴图体检（16 条）**：3 图集 / 136 quads / 272 tris / C 非空 / `?no=signage` / `?q=low` |
-| [01-source/cielo/src/signage.js](01-source/cielo/src/signage.js) · [signage-art.js](01-source/cielo/src/signage-art.js) | **第二十七轮 CIELO 露台贴图**：5 块立牌的摆放 + 纯 Canvas 美术（导览图/王宫告示/茶单/写生角海报/展签） |
-| [01-source/cielo/tools/signage-check.mjs](01-source/cielo/tools/signage-check.mjs) · [pwa-check.mjs](01-source/cielo/tools/pwa-check.mjs) | **第二十七轮新增 CIELO 浏览器体检**：贴图 38 条（三时段/低画质/回退/净距/世界三角）+ PWA 51 条（manifest/图标/SW 缓存） |
+| [01-source/astra/src/signage.js](01-source/astra/src/signage.js) · [signage-art.js](01-source/astra/src/signage-art.js) · [signage-rooms-art.js](01-source/astra/src/signage-rooms-art.js) · [signage-murals-art.js](01-source/astra/src/signage-murals-art.js) | **ASTRA 贴图**：摆放（A/B/C/D 图集；R28 加站名牌 ×2 + 后街三联 ×2 + `T_PLATE` 提亮）/ 店招·海报·店幡美术+14 店数据 / 8 间店铺室内 24 个版式 / **R28 大幅面壁画 + 站名牌 + 文案数据** |
+| [01-source/astra/tools/signage-check.mjs](01-source/astra/tools/signage-check.mjs) | **ASTRA 贴图体检（19 条）**：4 图集 / 144 quads / 288 tris / 图集 D 布局+探针 / `?no=signage` / `?q=low` |
+| [01-source/cielo/src/signage.js](01-source/cielo/src/signage.js) · [signage-art.js](01-source/cielo/src/signage-art.js) | **CIELO 贴图**：图集 A = 露台 5 牌（R27）+ 图集 B = 大道 26 灯柱 52 面灯杆旗 + 4 步道 A 字牌（R28）；纯 Canvas 美术 |
+| [01-source/cielo/tools/signage-check.mjs](01-source/cielo/tools/signage-check.mjs) · [pwa-check.mjs](01-source/cielo/tools/pwa-check.mjs) | **CIELO 浏览器体检**：贴图 80 条（2 图集/61 quads/26 灯柱旗逐根/步道牌净距/三时段/低画质/回退/世界三角）+ PWA 51 条（manifest/图标/SW 缓存） |
 | [01-source/scene-audio/README.md](01-source/scene-audio/README.md) | **第二十六轮**：场景配乐（谱子/循环/构建/体检/接入方式；旧 audio-render 已删） |
 | [01-source/astra/tools/audio-render.mjs](01-source/astra/tools/audio-render.mjs) | ~~第二十四轮：环境音离线渲染~~（R26 已删） |
 | ~~旧~~ AudioContext → WAV）+ 22 段试听包 + 比例断言（`--check`）；改声音后的验收工具 |
