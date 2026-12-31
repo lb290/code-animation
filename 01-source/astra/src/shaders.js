@@ -17,6 +17,8 @@ import brightFs from './glsl/bright.fs.glsl';
 import blurFs from './glsl/blur.fs.glsl';
 import compositeFs from './glsl/composite.fs.glsl';
 import upscaleFs from './glsl/upscale.fs.glsl';
+import texVs from './glsl/tex.vs.glsl';
+import texFs from './glsl/tex.fs.glsl';
 
 const P = head + noise;
 
@@ -37,3 +39,5 @@ export const BRIGHT_FS = P + brightFs;
 export const BLUR_FS = P + blurFs;
 export const COMPOSITE_FS = P + compositeFs;
 export const UPSCALE_FS = P + upscaleFs;
+export const TEX_VS = P + texVs;
+export const TEX_FS = P + texFs;

@@ -8,6 +8,7 @@ import { m4, clamp, norm, add, scale as vs, TAU, len } from './engine.js';
 import { Camera, VIEWS } from './camera.js';
 import { ALL_ROOMS as ROOM_DEFS, roomToWorld, promToWorld, gpt, ppt } from './interiors-plan.js';
 import { buildWorld } from './world.js';
+import { buildSignage } from './signage.js';
 import { LOOK, SKY, C } from './palette.js';
 import { rgb } from '../../cielo/src/geo.js';
 import { Billboards, staticBillboards } from '../../cielo/src/fx.js';
@@ -84,6 +85,7 @@ const P = {
   comp: program(gl, S.POST_VS, S.COMPOSITE_FS, 'comp'),
   up: program(gl, S.POST_VS, S.UPSCALE_FS, 'up'),
   depth: program(gl, S.DEPTH_VS, S.DEPTH_FS, 'depth'),
+  tex: program(gl, S.TEX_VS, S.TEX_FS, 'tex'),
 };
 
 // ---------------------------------------------------------------- world
@@ -164,6 +166,19 @@ else { const st = loadPx(QNAME); if (st) scenePx = st; }
 scenePx = clampPx(scenePx);
 layout();
 const quadMesh = quad(gl);
+
+// ---------------------------------------------------------------- Canvas 2D signage (R27 trial)
+// 2 atlases (hall signs + star plates / shop-window posters) painted at boot, drawn as
+// opaque world-space quads in one extra pass. Disable with ?no=signage.
+let SIGNAGE = null;
+try {
+  if (!OFF.has('signage')) {
+    SIGNAGE = buildSignage(gl, { scale: (TOUCH || QNAME === 'low') ? 0.5 : 1 });
+    console.log('[signage] ' + SIGNAGE.quads + ' quads · ' + SIGNAGE.tris + ' tris · ' + SIGNAGE.buildMs.toFixed(0) + ' ms · 2 atlases ' + Math.round(2048 * SIGNAGE.scale) + '²');
+  }
+} catch (e) {
+  console.warn('[signage] failed:', (e && e.message) || e, (e && e.stack) || '');
+}
 
 // ---------------------------------------------------------------- GPU timer / adapt
 const GPU_TIMER = gl.getExtension('EXT_disjoint_timer_query_webgl2');
@@ -480,6 +495,7 @@ function showDiag(extra) {
 const perf = { frames: 0, cpuMs: 0, gpuMs: 0, drawCalls: 0, tris: world.tris, buildMs, scenePx, view: 0, ready: false };
 window.__astra = {
   world, ctx, cam, perf,
+  signage: SIGNAGE,
   views: VIEWS.map((v, i) => ({ i, name: v.name, en: v.en, pos: v.pos, look: v.look, fov: v.fov })),
   setView: (i, instant = true) => { cam.setView(i, instant); return cam.viewIndex; },
   cycleView: (d) => { cycleView(d); return cam.viewIndex; },
@@ -708,6 +724,30 @@ function drawFrame(now) {
       act.upload(n);
       if (n > 0) { drawMesh(gl, a.mesh); draws++; }
     }
+  }
+
+  // ---- 3c. Canvas 2D 贴图（招牌 / 橱窗海报 / 星图版画）----------------------
+  // 独立的不透明 pass：depth test + polygon offset，先于天空/透明特效。
+  if (SIGNAGE && !OFF.has('signage') && SIGNAGE.passes.length) {
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(-2, -2);
+    pass(P.tex, rtScene, {
+      uProj: proj, uView: view, uCamPos: cam.pos,
+      uFogColor: LOOK.fogColor, uFogDensity: LOOK.fogDensity, uFogMax: LOOK.fogMax,
+      uTex: 0,
+    });
+    for (const sg of SIGNAGE.passes) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, sg.tex);
+      setUniforms(gl, P.tex, { uTex: 0 });
+      drawMesh(gl, sg.mesh); draws++;
+    }
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.bindTexture(gl.TEXTURE_2D, null);
   }
 
   // ---- 3b. 天空（实体之后画，只着色露天像素）------------------------------
