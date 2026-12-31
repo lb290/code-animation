@@ -6,15 +6,15 @@
 > **2027-01-01 · 第二十七轮（已交付）**：Canvas 2D 贴图管线并入正式版并扩展到更多场景——**ASTRA** 3,138.8 KB（3 图集 / 136 quads / 272 tris：两厅店面 + 后街橱窗 + **8 间店铺室内 24 张**）· **CIELO** 3,574.0 KB（露台 1 图集 / 5 块立牌）；共享核心 `01-source/shared/signage-core.js` + shared tex shader。体检：ASTRA signage 16/16 · checkall 17/17 · audio 41/41 · pwa 65/65 · mobile 20/20；CIELO checkall 31/31 · signage 38/38 · pwa 51/51 · mobile PASS。详见 §2 与 `HANDOFF.md` 顶部。
 
 <!-- AUTO:START -->
-> 自动生成 · 2027-01-01 00:24 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
+> 自动生成 · 2027-01-01 01:10 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
 
 | 项 | 值 |
 |---|---|
-| 分支 / HEAD（生成时） | `main` @ `48725b5` · feat(astra): Canvas 2D 贴图管线并入正式版（112 quads / 2 draw calls） |
+| 分支 / HEAD（生成时） | `main` @ `1714770` · docs: R27 贴图并入与扩展记录（STATUS/HANDOFF/README/日记） |
 | 工作树 | 干净 |
-| 成品 · 天空鲸城 | `04-output/CIELO.html` · 3536.4 KB |
+| 成品 · 天空鲸城 | `04-output/CIELO.html` · 3574.0 KB |
 | 成品 · 天空之城 · 灯祭 | `04-output/CELESTIA.html` · 145.0 KB |
-| 成品 · 星鲸环（画中世界） | `04-output/ASTRA.html` · 3107.5 KB |
+| 成品 · 星鲸环（画中世界） | `04-output/ASTRA.html` · 3138.8 KB |
 | 几何体检 | CIELO 31 项 · ASTRA 17 项 |
 | 内容规模 | 观景点 天空鲸城 84 · 星鲸环 52 ；抄本 32 页 |
 | 最近日记 | `05-daily/2027-01-01.md` |
