@@ -10,8 +10,11 @@
 | `code-animation-prompts` | [XiaoyeCodes/code-animation-prompts](https://github.com/XiaoyeCodes/code-animation-prompts) | 112 MB | 2e6396a | 341 种代码动画风格提示词 + 196 张参考静帧 + 离线挑选器 |
 | `remotion-template` | [remotion-dev/template-helloworld](https://github.com/remotion-dev/template-helloworld) | <0.1 MB | 01cb8eb | Remotion 官方最小模板：帧驱动/合成元数据 |
 | `manim` | [3b1b/manim](https://github.com/3b1b/manim) | 2.0 MB | fafa083 | ManimGL：缓动函数与错峰动画的数学源头 |
+| `threejs-anime-dioramas` | [iamdevindeng/threejs-anime-dioramas](https://github.com/iamdevindeng/threejs-anime-dioramas) | 17.7 MB | 2026-12-15 单提交 | 纯 Three.js 三渲二微缩场景 ×2：Batch 合批、深度/法线墨线、色块平面反射、全 GPU 天气 |
 
 放弃：`remotion-dev/remotion`（4.4 GB）、`processing/p5.js`（180 MB）超限，改用其模板/子集。
+
+2026-12-31 新增 `threejs-anime-dioramas`：落在 `02-refs/threejs-anime-dioramas/`（git clone 超时，改 codeload zip 解压；**无 LICENSE，只读参考，代码/截图/字体子集不拷进成品**）。精读见 `threejs-anime-dioramas-study.md`。
 
 ---
 
@@ -101,3 +104,16 @@ three.js r186 的 2.5D 像素风引擎，全部素材运行时程序化生成；
 3. **叶片 = 顶点着色器里的解析曲面**：等曲率圆弧 + 扭转 + 宽度包络，零 alpha、零排序、零 overdraw——搬去画幡旗/麦浪/瀑布水帘几乎只改参数。
 
 细化见 abyssal-garden-study.md。
+
+## 9. iamdevindeng/threejs-anime-dioramas（三渲二微缩场景 ×2）
+
+两个 100% 程序化 Three.js 三渲二可交互微缩模型：雨夜便利店「あまやどりマート」与太阳雨渔港「潮見港」，单文件离线 HTML 约 1.2–1.3 MB，同一套 DeepSeek Harness Agent Teams 产物（lead + 3–5 个美术代理 + 独立 art-director / qa-engineer）。
+
+值得学的 3 点：
+1. **`Batch` 合批 + 顶点色当调色板**：`box/rbox/cyl/lathe/tube/extrude` 全部烘进顶点色，按材质 `mergeGeometries` 成 1 个 draw call；渔港 861 calls / 406 万三角形，而商品是独立 mesh 的便利店要 2,432 calls / 121 万。我们 `geo.js` 的 `B` 类同路，可对照其「密度怎么排」。
+2. **墨线与色块反射的两种做法**：便利店「纯深度 8 向双半径 + 偶发手抖」进 UnrealBloom/ACES；渔港「法线+对数深度比」和 Bloom/调色/纸纹合成在一个 composite shader。水面用镜像相机只写覆盖度 alpha，接收面按视觉亮度压 4 阶青绿/深蓝/米白/暖金 + 世界网格打碎 —— 手写 WebGL2 可直接照做。
+3. **全 GPU 天气 + 导演层**：雨丝是静态四边形缓冲 + `mod()` 下落（3 层 1,158 滴，0 逐帧 CPU）；檐滴/水冠/光锥/尘埃/彩虹/灯塔都是 `uTime` 函数；`computeEnv` 统一给 `{rain,sun,gust,event}`，所有模块读同一份环境。QA 用投影包围盒验 9 种视口、时序采样验门/信号灯、像素 diff 验动效、fresh profile 验冷启动。
+
+许可：仓库无 LICENSE，代码/截图/字体子集仅作学习参考，不直接搬用。
+
+细化见 threejs-anime-dioramas-study.md。
