@@ -25,3 +25,4 @@
 | 2026-11-23 | CIELO 第十轮：城市导览抄本（31 条/9 区域）+ 云上茶席；80 观景点；28/28 体检 | `04-output/CIELO.html`、`03-notes/cielo-round11-android-brief.md` |
 | 2026-11-24 | CIELO 第十一轮：安卓平板（触摸/质量档/PWA）+ 抄本「景」详解 + 音乐沙龙星空重做 | `04-output/CIELO.html`、`STATUS.md` |
 | 2026-12-31 | 精读 threejs-anime-dioramas；ASTRA Canvas 2D 贴图管线试验（112 quads / 2 draw calls）+ R27 交接 | `03-notes/threejs-anime-dioramas-study.md`、`03-notes/canvas-texture-handoff.md`、`04-output/ASTRA.texlab.html` |
+| 2027-01-01 | R27：贴图并入正式版 ASTRA（112 quads）+ B0 共享核心 + B1 8 间店铺室内 24 张（136 quads / 3 图集）+ B2 CIELO 露台 5 块立牌（1 图集）+ CIELO pwa-check | `04-output/ASTRA.html`、`04-output/CIELO.html`、`01-source/shared/signage-core.js`、`05-daily/2027-01-01.md` |

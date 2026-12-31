@@ -5,7 +5,7 @@
 > 用户原话：**「咱们不用墨线。 Canvas 2D 贴图管线 你可以试一试」** → 试验完成后：**「可以并入正式版和继续应用到更多场景。你写个交接话术或者文档，我开新会话做」**
 > 新会话直接复制：`03-notes/round27-kickoff-prompt.md`；本文是详细底稿。
 >
-> **✅ 2027-01-01 更新（第二十七轮收尾）**：任务 A 已完成——`04-output/ASTRA.html` 已重建为 3,107.5 KB 并包含贴图；`signage-check` 14/14、`checkall` 17/17、`audio-check` 41/41、`pwa-check` 65/65（`astra-v27.0-2027-01-01`）、`mobile-check` 20/20、`ring-arcade-check` PASS；A/B 截图在 `04-output/_r27/shots/`。任务 B 的落地情况见 `HANDOFF.md` 顶部 R27 段与 `05-daily/2027-01-01.md`；本文以下内容保留为试验期底稿（§4 的步骤已执行）。
+> **✅ 2027-01-01 更新（第二十七轮收尾）**：任务 A 与 B 均已完成——A：`04-output/ASTRA.html` 3,107.5 KB 并入贴图（112 quads / 2 图集，14/14）；B0：共享核心 `01-source/shared/signage-core.js` + shared glsl（`uDim`），ASTRA/CIELO 共用、互不反向 import；B1：ASTRA 8 间店铺室内 24 张（图集 C 2048²，合计 **136 quads / 272 tris / 3 图集**，`ASTRA.html` **3,138.8 KB**，`signage-check` 16 条）；B2：CIELO 露台 5 块透明抠图立牌（1 图集 / 5 quads / +1 draw call，`CIELO.html` **3,574.0 KB**，`cielo/tools/signage-check.mjs` 38 条、`cielo/tools/pwa-check.mjs` 51 条）。最终验收日志在 `04-output/_r27/final/`，截图 `04-output/_r27/{shots,astra-rooms,cielo/final}/`；最新状态以 `HANDOFF.md` 顶部 R27 段与 `05-daily/2027-01-01.md` 为准；本文以下内容保留为试验期底稿。
 
 ---
 
