@@ -575,8 +575,10 @@ function buildOuterWall(b, h) {
     b.quad(P(a - hw * 0.92, rOut - 0.10, -16.9), P(a + hw * 0.92, rOut - 0.10, -16.9),
       P(a + hw * 0.92, rOut - 0.10, -10.6), P(a - hw * 0.92, rOut - 0.10, -10.6), accent, M.glowSoft, [-1, 0, 0]);
     for (const s of [-1, 0, 1]) {
-      at(b, a + (s * hw) / 1.35, rOut - 0.26, -13.75);
-      box(b, 0.22, 6.8, 0.20, CL.brass, M.brass);
+      // R28: mullion rods used to peek 0.29 m above the poster top (-10.64). They now stop at
+      // -10.70, i.e. behind the poster — no tri change, just a shorter box.
+      at(b, a + (s * hw) / 1.35, rOut - 0.26, -13.925);
+      box(b, 0.22, 6.45, 0.20, CL.brass, M.brass);
       b.pop();
     }
     at(b, a, rOut - 0.26, -13.2);

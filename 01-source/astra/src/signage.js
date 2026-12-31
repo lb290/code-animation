@@ -5,6 +5,7 @@ import { Atlas, Batch, rectQuad, wallQuad } from '../../shared/signage-core.js';
 import { RP, hallAngle, backAngle } from './ring-interior-plan.js';
 import { HALL_SHOPS, ARCADE_SIGNAGE, drawSign, drawPoster, drawPlate } from './signage-art.js';
 import { ROOM_SIGNS, ROOM_PLACEMENTS } from './signage-rooms-art.js';
+import { drawStationPlaque, drawEndFrieze, drawBackDirectory, drawRingMural, STATION_PLAQUES, END_FRIEZES, RING_CHARTS } from './signage-murals-art.js';
 
 const ATLAS = 2048;
 
@@ -50,6 +51,31 @@ function paintAtlasC(scale = 1) {
   return C;
 }
 
+// ---- Atlas D (R28): portal station plaques + back-street end-wall triptychs (both halls).
+// Layout (2048², shelf order): plaque0/1 1000x172 · frieze0/1 1700x300 · dir0/1 440x480 · ring0/1 900x536.
+const ROOM_ICON = { shopBook: 'book', shopCafe: 'coffee', shopClock: 'clock', shopBloom: 'flower', shopOffice: 'radio', shopNoodle: 'bowl', shopParts: 'gear', shopTailor: 'thread' };
+const ROOM_TAG = { shopBook: 'BOOKS', shopCafe: 'COFFEE', shopClock: 'CLOCKS', shopBloom: 'FLOWERS', shopOffice: 'DISPATCH', shopNoodle: 'NOODLES', shopParts: 'PARTS', shopTailor: 'TAILOR' };
+let MURAL_CACHE = null;
+function muralSpecs() {
+  if (MURAL_CACHE) return MURAL_CACHE;
+  const rp = RP();
+  const dir = [0, 1].map((hi) => ({
+    hall: hi, cool: hi === 1,
+    shops: rp.ARCADE.rooms.filter((r) => r.hall === hi).map((r) => ({ cn: r.name, en: r.en, icon: ROOM_ICON[r.key] || 'crate', tag: ROOM_TAG[r.key] || 'SHOP' })),
+  }));
+  MURAL_CACHE = { dir, ring: RING_CHARTS };
+  return MURAL_CACHE;
+}
+function paintAtlasD(scale = 1) {
+  const D = new Atlas(ATLAS, scale, { bg: '#0b1420' });
+  const ms = muralSpecs();
+  for (let hi = 0; hi < 2; hi++) D.add('plaque' + hi, 1000, 172, (g, w, h) => drawStationPlaque(g, w, h, STATION_PLAQUES[hi]));
+  for (let hi = 0; hi < 2; hi++) D.add('frieze' + hi, 1700, 300, (g, w, h) => drawEndFrieze(g, w, h, END_FRIEZES[hi]));
+  for (let hi = 0; hi < 2; hi++) D.add('dir' + hi, 440, 480, (g, w, h) => drawBackDirectory(g, w, h, ms.dir[hi]));
+  for (let hi = 0; hi < 2; hi++) D.add('ring' + hi, 900, 536, (g, w, h) => drawRingMural(g, w, h, ms.ring[hi]));
+  return D;
+}
+
 // Flat radial side wall of a room (a = room.a1, the viewer-left wall in views 44..51).
 // Pushed off metres into the room; viewer left->right runs from rHi down to rLo.
 function sideRect(batch, uv, tint, room, rc, w, yc, h, off) {
@@ -68,16 +94,22 @@ export function buildSignage(gl, opts = {}) {
   const A = paintAtlasA(scale);
   const B = paintAtlasB(scale);
   const C = paintAtlasC(scale);
+  const D = paintAtlasD(scale);
   const texA = A.upload(gl, 'atlasA');
   const texB = B.upload(gl, 'atlasB');
   const texC = C.upload(gl, 'atlasC');
+  const texD = D.upload(gl, 'atlasD');
   const batchA = new Batch(gl);
   const batchB = new Batch(gl);
   const batchC = new Batch(gl);
+  const batchD = new Batch(gl);
   const T_OPAQUE = [1, 1, 1, 0.98];
   const T_SIGN = [1, 1, 1, 1.02];
-  const T_PLATE = [1, 1, 1, 1.0];
+  // R28: plates read as dark bars from 30–60 m — lift them ~+30 % and warm slightly.
+  const T_PLATE = [1.2, 1.22, 1.26, 1.08];
   const T_ROOM = [1, 1, 1, 0.97];
+  const T_MURAL = [1, 1, 1, 1.02];
+  const T_PLAQUE = [1, 1, 1, 1.04];
 
   // ---- 1. both halls' outer walls: 14 storefronts each (sign + window poster + tall banner)
   for (const hall of rp.HALLS) {
@@ -135,19 +167,65 @@ export function buildSignage(gl, opts = {}) {
     }
   }
 
+  // ---- 5. R28 · portal station plaques (both halls): the dark recess above each door
+  // Plane = the door wall (aFace = aDoor + dir·wallT/600), 8 cm into the hall. Viewer is in the
+  // hall looking back at the door: their left→right runs with +r for dir=+1, with −r for dir=−1.
+  {
+    const P3 = (a, r, y) => [Math.cos(a) * r, y, Math.sin(a) * r];
+    for (let hi = 0; hi < 2; hi++) {
+      const hall = rp.HALLS[hi];
+      const dir = hall.dir || Math.sign(hall.aFar - hall.aDoor) || 1;
+      const aFace = hall.aDoor + dir * (H.wallT / 600);
+      const aP = aFace + dir * (0.08 / 600);
+      const w = 22.5, h = w * 172 / 1000, yc = -4.55, r0 = 580.75, r1 = r0 + w;
+      const rL = dir > 0 ? r0 : r1, rR = dir > 0 ? r1 : r0;
+      rectQuad(batchD, [P3(aP, rL, yc - h / 2), P3(aP, rR, yc - h / 2), P3(aP, rR, yc + h / 2), P3(aP, rL, yc + h / 2)], D.uv('plaque' + hi), T_PLAQUE);
+    }
+    // ---- 6. R28 · back-street end walls: a triptych around the star niche (both halls).
+    // The end wall is the radial plane at aEnd = backA1 − dir·0.0002 (geometry in ring-interior.js).
+    // Viewer in the street looks along +dir·tangent: their left→right = −dir·r (dir=+1 → r decreasing).
+    for (let hi = 0; hi < 2; hi++) {
+      const hall = rp.HALLS[hi];
+      const dir = hall.dir || Math.sign(hall.aFar - hall.aDoor) || 1;
+      const aEnd = hall.backA1 - dir * 0.0002;
+      const aP = aEnd - dir * (0.07 / 600);          // 7 cm toward the street
+      const wall = (uv, r0, r1, yc, h, tint) => {
+        const rL = dir > 0 ? r1 : r0, rR = dir > 0 ? r0 : r1;
+        rectQuad(batchD, [P3(aP, rL, yc - h / 2), P3(aP, rR, yc - h / 2), P3(aP, rR, yc + h / 2), P3(aP, rL, yc + h / 2)], uv, tint);
+      };
+      // frieze over the niche: 50.6 m x 8.93 m, y −4.45..4.48 (below the brass band at 4.8)
+      {
+        const r0 = 580.2, r1 = 630.8, w = r1 - r0, h = w * 300 / 1700;
+        wall(D.uv('frieze' + hi), r0, r1, 0.015, h, T_MURAL);
+      }
+      // right flank (smaller r): shop directory 11.1 m x 12.11 m
+      {
+        const r0 = 580.4, r1 = 591.5, w = r1 - r0, h = w * 480 / 440;
+        wall(D.uv('dir' + hi), r0, r1, -11.2, h, T_MURAL);
+      }
+      // left flank (larger r): ring chart 20.3 m x 12.09 m
+      {
+        const r0 = 610.5, r1 = 630.8, w = r1 - r0, h = w * 536 / 900;
+        wall(D.uv('ring' + hi), r0, r1, -11.2, h, T_MURAL);
+      }
+    }
+  }
+
   const passes = [
     { name: 'signage-atlasA', tex: texA, mesh: batchA.mesh(), quads: batchA.quads, tris: batchA.i.length / 3 },
     { name: 'signage-atlasB', tex: texB, mesh: batchB.mesh(), quads: batchB.quads, tris: batchB.i.length / 3, canvas: B.canvas },
     { name: 'signage-atlasC', tex: texC, mesh: batchC.mesh(), quads: batchC.quads, tris: batchC.i.length / 3, canvas: C.canvas },
+    { name: 'signage-atlasD', tex: texD, mesh: batchD.mesh(), quads: batchD.quads, tris: batchD.i.length / 3, canvas: D.canvas },
   ];
   const ms = performance.now() - t0;
   return {
-    passes, texA, texB, texC,
-    quads: batchA.quads + batchB.quads + batchC.quads,
-    tris: (batchA.i.length + batchB.i.length + batchC.i.length) / 3,
+    passes, texA, texB, texC, texD,
+    quads: batchA.quads + batchB.quads + batchC.quads + batchD.quads,
+    tris: (batchA.i.length + batchB.i.length + batchC.i.length + batchD.i.length) / 3,
     buildMs: ms, scale,
-    atlases: { A: A.canvas, B: B.canvas, C: C.canvas },
-    atlasSizes: { A: [A.canvas.width, A.canvas.height], B: [B.canvas.width, B.canvas.height], C: [C.canvas.width, C.canvas.height] },
+    atlases: { A: A.canvas, B: B.canvas, C: C.canvas, D: D.canvas },
+    atlasSizes: { A: [A.canvas.width, A.canvas.height], B: [B.canvas.width, B.canvas.height], C: [C.canvas.width, C.canvas.height], D: [D.canvas.width, D.canvas.height] },
+    muralRegions: { plaque: D.region('plaque0'), frieze: D.region('frieze0'), dir: D.region('dir0'), ring: D.region('ring0') },
   };
 }
 
