@@ -42,24 +42,24 @@ function rr(c, x, y, w, h, r) {
   c.arcTo(x, y, x + w, y, q);
   c.closePath();
 }
-function fillRR(c, x, y, w, h, r, fill) { rr(c, x, y, w, h, r); c.fillStyle = fill; c.fill(); }
-function strokeRR(c, x, y, w, h, r, stroke, lw) { rr(c, x, y, w, h, r); c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
-function fillCircle(c, x, y, r, fill) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); }
-function strokeCircle(c, x, y, r, stroke, lw) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
-function fillEllipse(c, x, y, rx, ry, fill) { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); }
-function poly(c, pts, fill) {
+export function fillRR(c, x, y, w, h, r, fill) { rr(c, x, y, w, h, r); c.fillStyle = fill; c.fill(); }
+export function strokeRR(c, x, y, w, h, r, stroke, lw) { rr(c, x, y, w, h, r); c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
+export function fillCircle(c, x, y, r, fill) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); }
+export function strokeCircle(c, x, y, r, stroke, lw) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
+export function fillEllipse(c, x, y, rx, ry, fill) { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); }
+export function poly(c, pts, fill) {
   c.beginPath();
   pts.forEach((p, i) => { if (i === 0) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]); });
   c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); }
 }
-function strokePts(c, pts, stroke, lw, close) {
+export function strokePts(c, pts, stroke, lw, close) {
   c.beginPath();
   pts.forEach((p, i) => { if (i === 0) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]); });
   if (close) c.closePath();
   c.strokeStyle = stroke; c.lineWidth = lw; c.lineJoin = "round"; c.lineCap = "round"; c.stroke();
 }
-function line(c, x1, y1, x2, y2, stroke, lw) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.strokeStyle = stroke; c.lineWidth = lw; c.lineCap = "round"; c.stroke(); }
-function sparkle(c, x, y, r, fill) {
+export function line(c, x1, y1, x2, y2, stroke, lw) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.strokeStyle = stroke; c.lineWidth = lw; c.lineCap = "round"; c.stroke(); }
+export function sparkle(c, x, y, r, fill) {
   c.beginPath();
   c.moveTo(x, y - r); c.quadraticCurveTo(x + r * 0.18, y - r * 0.18, x + r, y);
   c.quadraticCurveTo(x + r * 0.18, y + r * 0.18, x, y + r);
@@ -67,7 +67,7 @@ function sparkle(c, x, y, r, fill) {
   c.quadraticCurveTo(x - r * 0.18, y - r * 0.18, x, y - r);
   c.closePath(); c.fillStyle = fill; c.fill();
 }
-function tracked(c, text, x, y, spacing, align) {
+export function tracked(c, text, x, y, spacing, align) {
   const chars = Array.from(text);
   const widths = chars.map((ch) => c.measureText(ch).width);
   const total = widths.reduce((a, b) => a + b, 0) + spacing * Math.max(0, chars.length - 1);
@@ -77,11 +77,11 @@ function tracked(c, text, x, y, spacing, align) {
   c.textAlign = old;
   return total;
 }
-function txt(c, text, x, y, font, color, align, baseline) {
+export function txt(c, text, x, y, font, color, align, baseline) {
   c.font = font; c.fillStyle = color; c.textAlign = align || "left"; c.textBaseline = baseline || "alphabetic";
   c.fillText(text, x, y);
 }
-function grain(c, w, h, seed, n, alpha) {
+export function grain(c, w, h, seed, n, alpha) {
   const r = rng(seed);
   for (let i = 0; i < n; i++) {
     c.globalAlpha = alpha * (0.35 + r() * 0.65);
@@ -91,7 +91,7 @@ function grain(c, w, h, seed, n, alpha) {
   }
   c.globalAlpha = 1;
 }
-function softGlow(c, x, y, r, color, a) {
+export function softGlow(c, x, y, r, color, a) {
   const g = c.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, hexA(color, a)); g.addColorStop(0.6, hexA(color, a * 0.35)); g.addColorStop(1, hexA(color, 0));
   c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
@@ -545,4 +545,3 @@ export const ARCADE_SIGNAGE = {
   shopParts: { icon: "gear", tone: "teal", where: "环带后街 · C-03", no: "07" },
   shopTailor: { icon: "thread", tone: "gold", where: "环带后街 · C-04", no: "08" },
 };
-

@@ -17,8 +17,9 @@ import brightFs from './glsl/bright.fs.glsl';
 import blurFs from './glsl/blur.fs.glsl';
 import compositeFs from './glsl/composite.fs.glsl';
 import upscaleFs from './glsl/upscale.fs.glsl';
-import texVs from './glsl/tex.vs.glsl';
-import texFs from './glsl/tex.fs.glsl';
+// R27 B0: tex shaders are shared with CIELO (01-source/shared/glsl).
+import texVs from '../../shared/glsl/tex.vs.glsl';
+import texFs from '../../shared/glsl/tex.fs.glsl';
 
 const P = head + noise;
 

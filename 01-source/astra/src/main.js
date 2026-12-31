@@ -167,14 +167,14 @@ scenePx = clampPx(scenePx);
 layout();
 const quadMesh = quad(gl);
 
-// ---------------------------------------------------------------- Canvas 2D signage (R27 trial)
+// ---------------------------------------------------------------- Canvas 2D signage (R27)
 // 2 atlases (hall signs + star plates / shop-window posters) painted at boot, drawn as
 // opaque world-space quads in one extra pass. Disable with ?no=signage.
 let SIGNAGE = null;
 try {
   if (!OFF.has('signage')) {
     SIGNAGE = buildSignage(gl, { scale: (TOUCH || QNAME === 'low') ? 0.5 : 1 });
-    console.log('[signage] ' + SIGNAGE.quads + ' quads · ' + SIGNAGE.tris + ' tris · ' + SIGNAGE.buildMs.toFixed(0) + ' ms · 2 atlases ' + Math.round(2048 * SIGNAGE.scale) + '²');
+    console.log('[signage] ' + SIGNAGE.quads + ' quads · ' + SIGNAGE.tris + ' tris · ' + SIGNAGE.buildMs.toFixed(0) + ' ms · ' + SIGNAGE.passes.length + ' atlases ' + Math.round(2048 * SIGNAGE.scale) + '²');
   }
 } catch (e) {
   console.warn('[signage] failed:', (e && e.message) || e, (e && e.stack) || '');
@@ -738,7 +738,7 @@ function drawFrame(now) {
     pass(P.tex, rtScene, {
       uProj: proj, uView: view, uCamPos: cam.pos,
       uFogColor: LOOK.fogColor, uFogDensity: LOOK.fogDensity, uFogMax: LOOK.fogMax,
-      uTex: 0,
+      uTex: 0, uDim: 1.0,
     });
     for (const sg of SIGNAGE.passes) {
       gl.activeTexture(gl.TEXTURE0);
