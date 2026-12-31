@@ -20,7 +20,7 @@ import { ROUTES, routeById } from './routes.js';
 import { LORE } from './lore.js';
 // Round 15 画中世界：露台画架 = 通往 ASTRA 的门
 import { createPortal, RETURN_POSE } from './portal.js';
-// R27 · Canvas 2D 贴图：露台导览牌 / 茶单 / 写生角海报 / 王宫告示（shared/signage-core.js）
+// R27/R28 · Canvas 2D 贴图：露台立牌（图集 A）+ 大道灯杆旗 / 步道立牌（图集 B，shared/signage-core.js）
 import { buildCieloSignage } from './signage.js';
 
 const canvas = document.getElementById('c');
@@ -274,15 +274,16 @@ scenePx = clampPx(scenePx);
 layout();
 const quadMesh = quad(gl);
 
-// ---------------------------------------------------------------- Canvas 2D signage (R27 · B2)
-// One 2048² atlas (1024² on touch / low quality) painted at boot, uploaded once and drawn as
-// opaque world-space quads in one extra pass before the sky. Disable with ?no=signage.
+// ---------------------------------------------------------------- Canvas 2D signage (R27 · B2 → R28 · 大道)
+// Two 2048² atlases (1024² on touch / low quality) painted at boot: A = terrace boards (5 quads),
+// B = 26 lamp-post banners × 2 faces + 4 promenade boards (56 quads). Uploaded once and drawn as
+// opaque world-space quads in two extra passes before the sky. Disable with ?no=signage.
 let SIGNAGE = null;
 try {
   if (!OFF.has('signage')) {
     SIGNAGE = buildCieloSignage(gl, { scale: (TOUCH || QNAME === 'low') ? 0.5 : 1 });
     console.log('[signage] ' + SIGNAGE.quads + ' quads · ' + SIGNAGE.tris + ' tris · ' +
-      SIGNAGE.buildMs.toFixed(0) + ' ms · ' + SIGNAGE.passes.length + ' atlas ' + SIGNAGE.atlasWidth + '²');
+      SIGNAGE.buildMs.toFixed(0) + ' ms · ' + SIGNAGE.passes.length + ' atlases ' + SIGNAGE.atlasWidth + '²');
   }
 } catch (e) {
   console.warn('[signage] failed:', (e && e.message) || e, (e && e.stack) || '');
@@ -1058,8 +1059,9 @@ function drawFrame(now) {
     }
   }
 
-  // ---- 3d. Canvas 2D 贴图（露台导览牌 / 茶单 / 写生角海报 / 展签 / 王宫告示）------
+  // ---- 3d. Canvas 2D 贴图（图集 A：露台立牌；图集 B：大道灯杆旗 + 步道立牌）--------------------
   // 独立的不透明 pass：depth test + polygon offset，放在所有实体（含 inst）之后、天空之前。
+  // 两张图集共用同一 uDim，逐 pass 绑纹理各画一次（+2 draw calls）。
   // 贴图不受光：按昼夜（curLook.night）压一点亮度，避免夜里像灯箱一样抢戏。
   if (SIGNAGE && !OFF.has('signage') && SIGNAGE.passes.length) {
     gl.enable(gl.DEPTH_TEST);

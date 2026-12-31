@@ -1,19 +1,22 @@
-// signage.js — CIELO · Canvas 2D signage on the hero terrace (R27 · B2).
-// One 2048² atlas painted at boot (1024² on touch / low quality), uploaded once and drawn
-// as opaque world-space quads in one extra pass (1 draw call). Art + copy live in
-// signage-art.js; the atlas / batch / quad helpers are shared with ASTRA
+// signage.js — CIELO · Canvas 2D signage: hero terrace (R27) + grand avenue (R28).
+// Two 2048² atlases painted at boot (1024² on touch / low quality), uploaded once and drawn
+// as opaque world-space quads in two extra passes (2 draw calls).
+//   · atlas A — cielo-terrace: the five R27 terrace boards (unchanged: same art, same atlas,
+//     same positions);
+//   · atlas B — cielo-avenue (R28): 5 lamp-post banners × 26 boulevard lamps (double-faced,
+//     52 quads) + 4 promenade A-frame boards (4 quads).
+// Art + copy live in signage-art.js; the atlas / batch / quad helpers are shared with ASTRA
 // (../../shared/signage-core.js).
 //
-// Everything is placed against real terrace geometry (src/terrace.js, src/terrace-set.js):
-//   · deck top y = 30.03 (terrace.js overlay), the boards stand on the marble paving;
-//   · the painter's corner (easel -2.0/88.9, paint kit -3.35/89.55, table -6.6/92.6,
-//     tree -9.85/95.9, topiary -10.5/90.0, compass medallion at 0/88.4 r 2.1) is kept clear;
-//   · nothing is placed on the sight lines of the girl (3, 86.1), the easel, the tea table,
-//     the doves, the balloons or the giraffe below the balustrade;
-//   · the palace forecourt boards stay off the red carpet (|x| < 2.2) and the guards (x ±8,
-//     z 120.9), braziers (±13.2, 111.5) and urns (±19.6, 119.6).
+// Avenue placement is measured against city.js (buildStreetLife / lamp / tree / bench / topiary /
+// planter) and layout.js — see the constants below and tools/signage-check.mjs, which re-derives
+// every obstacle from the same loops and asserts the clearances.
 import { Atlas, Batch, wallRect } from '../../shared/signage-core.js';
-import { CELLS, drawGuide, drawNotice, drawTea, drawPoster, drawLabel } from './signage-art.js';
+import {
+  CELLS, drawGuide, drawNotice, drawTea, drawPoster, drawLabel,
+  FLAG_CELL, FLAG_PX_PER_M, FLAG_THEMES,
+  AVE_BOARD_CELL, AVE_BOARD_PX_PER_M, AVE_BOARD_ART,
+} from './signage-art.js';
 export { CELLS };
 
 export const ATLAS_SIZE = 2048;
@@ -39,6 +42,52 @@ export const BOARDS = [
   { name: 'label', x: -3.45, z: 88.12, baseY: 30.035, face: [-8.6, 93.2], tint: [1, 1, 1, 1.0] },
 ];
 
+// ---------------------------------------------------------------- R28 · avenue (atlas B)
+// The boulevard lamps (city.js buildStreetLife): x = ±12.2, z = 82; z > -204; z -= 19, skipping
+// |z − L.plaza.z| < 30 (plaza z = -46) and |z − CANAL.z| < 24 (canal z = -232) → 13 per side.
+export const LAMP_X = 12.2;
+export const LAMP_Z = [82, 63, 44, 25, 6, -13, -89, -108, -127, -146, -165, -184, -203];
+
+// One banner per lamp, double-faced. The cell is 320×680 px → 0.96 m × 2.04 m at FLAG_PX_PER_M;
+// the top 0.12 m of the quad carries the iron straps drawn over the lamp's cross-arm
+// (arm: box(0.95, 0.10, 0.10) centred at y 4.05, x ±0.475, z ±0.05), so the cloth itself hangs
+// from y 4.00 down to 2.08. The two faces sit z ±0.16 — clear of the lamp post (tapered cylinder
+// r 0.140 → 0.085 from y 0.17 to 4.77, i.e. r ≈ 0.117 at the banner foot), which a ±0.075 offset
+// would cut through; the painted straps then read as stand-off brackets over the arm.
+export const FLAG = {
+  w: FLAG_CELL[0] / FLAG_PX_PER_M,
+  h: FLAG_CELL[1] / FLAG_PX_PER_M,
+  bottomY: 2.08,
+  zOff: 0.16,
+  tint: [1, 1, 1, 1.0],
+};
+
+// Promenade A-frame boards on the outer walk (x 13..19.5; lawns end at 12.7, balustrade at ±19.6).
+// They face +Z — a visitor walking from the terrace toward the plaza reads them head-on — turned
+// 12–14° toward the road. z stops north of the plaza apron (PAVE_R 46 reaches z ≈ -3 at x 16.5).
+export const AVE_BASE_Y = 0.06;
+export const AVE_BOARDS = [
+  // 大道长街导览: east walk, 50 m from the terrace steps, 92 m from the fountain
+  { name: 'guide', x: 16.5, z: 46.0, yaw: 14, tint: [1, 1, 1, 1.02] },
+  // 环线「一圈，二十六分钟」: west walk, opposite the lamp at z 44
+  { name: 'ring', x: -16.5, z: 41.0, yaw: 14, tint: [1, 1, 1, 1.03] },
+  // 歌剧《鲸过塔尖》本季演出: east walk, further down toward the plaza
+  { name: 'opera', x: 16.5, z: 18.0, yaw: 12, tint: [1, 1, 1, 1.02] },
+  // 黄昏市集: west walk, just north of the plaza apron
+  { name: 'market', x: -16.5, z: 8.0, yaw: 12, tint: [1, 1, 1, 1.03] },
+];
+
+// corner order = [bottom-left, bottom-right, top-right, top-left] as seen by the front viewer
+function rectCorners(center, right, up, w, h) {
+  const hw = w / 2, hh = h / 2;
+  const P = (sx, sy) => [
+    +(center[0] + right[0] * hw * sx + up[0] * hh * sy).toFixed(4),
+    +(center[1] + right[1] * hw * sx + up[1] * hh * sy).toFixed(4),
+    +(center[2] + right[2] * hw * sx + up[2] * hh * sy).toFixed(4),
+  ];
+  return [P(-1, -1), P(1, -1), P(1, 1), P(-1, 1)];
+}
+
 export function paintCieloAtlas(scale = 1) {
   const A = new Atlas(ATLAS_SIZE, scale, { bg: 'rgba(0,0,0,0)' });
   A.add('guide', CELLS.guide[0], CELLS.guide[1], drawGuide);
@@ -49,13 +98,23 @@ export function paintCieloAtlas(scale = 1) {
   return A;
 }
 
+export function paintAvenueAtlas(scale = 1) {
+  const B = new Atlas(ATLAS_SIZE, scale, { bg: 'rgba(0,0,0,0)' });
+  for (const t of FLAG_THEMES) B.add('flag-' + t.key, FLAG_CELL[0], FLAG_CELL[1], t.draw);
+  for (const a of AVE_BOARD_ART) B.add('board-' + a.key, AVE_BOARD_CELL[0], AVE_BOARD_CELL[1], a.draw);
+  return B;
+}
+
 export function buildCieloSignage(gl, opts = {}) {
   const t0 = performance.now();
   const scale = Math.max(0.25, Math.min(1, opts.scale || 1));
-  const atlas = paintCieloAtlas(scale);
-  const tex = atlas.upload(gl, 'cielo-terrace');
+  const atlasA = paintCieloAtlas(scale);
+  const texA = atlasA.upload(gl, 'cielo-terrace');
+  const atlasB = paintAvenueAtlas(scale);
+  const texB = atlasB.upload(gl, 'cielo-avenue');
 
-  const batch = new Batch(gl);
+  // ---- pass 1 · terrace (R27, unchanged)
+  const batchA = new Batch(gl);
   const placed = [];
   for (const b of BOARDS) {
     const [cw, ch] = CELLS[b.name];
@@ -67,23 +126,81 @@ export function buildCieloSignage(gl, opts = {}) {
     dx /= L; dz /= L;
     const right = [dz, 0, -dx];
     const center = [b.x, b.baseY + h / 2, b.z];
-    wallRect(batch, atlas.uv(b.name), b.tint, center, right, [0, 1, 0], w, h);
+    wallRect(batchA, atlasA.uv(b.name), b.tint, center, right, [0, 1, 0], w, h);
     placed.push({ name: b.name, x: b.x, y: b.baseY, z: b.z, w: +w.toFixed(3), h: +h.toFixed(3), face: b.face.slice() });
   }
-  const mesh = batch.mesh();
+
+  // ---- pass 2 · avenue: 52 banner faces + 4 promenade boards
+  const batchB = new Batch(gl);
+  const banners = [];
+  const yc = FLAG.bottomY + FLAG.h / 2;
+  const themes = FLAG_THEMES.length;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < LAMP_Z.length; i++) {
+      const z = LAMP_Z[i];
+      const th = FLAG_THEMES[(i + (side > 0 ? 2 : 0)) % themes];
+      const uv = atlasB.uv('flag-' + th.key);
+      const x = side * LAMP_X;
+      // front: viewer at +Z, right = +X; back: viewer at -Z, right = -X (text stays unmirrored)
+      const fC = [x, yc, z + FLAG.zOff], bC = [x, yc, z - FLAG.zOff];
+      wallRect(batchB, uv, FLAG.tint, fC, [1, 0, 0], [0, 1, 0], FLAG.w, FLAG.h);
+      wallRect(batchB, uv, FLAG.tint, bC, [-1, 0, 0], [0, 1, 0], FLAG.w, FLAG.h);
+      banners.push({
+        kind: 'banner', side: side < 0 ? 'W' : 'E', lampIndex: i, x, lampZ: z, theme: th.key, region: 'flag-' + th.key,
+        w: +FLAG.w.toFixed(3), h: +FLAG.h.toFixed(3), bottomY: FLAG.bottomY, topY: +(FLAG.bottomY + FLAG.h).toFixed(3),
+        faces: [
+          { side: 'front', viewer: '+Z', z: +(z + FLAG.zOff).toFixed(3), normal: [0, 0, 1], right: [1, 0, 0], corners: rectCorners(fC, [1, 0, 0], [0, 1, 0], FLAG.w, FLAG.h) },
+          { side: 'back', viewer: '-Z', z: +(z - FLAG.zOff).toFixed(3), normal: [0, 0, -1], right: [-1, 0, 0], corners: rectCorners(bC, [-1, 0, 0], [0, 1, 0], FLAG.w, FLAG.h) },
+        ],
+      });
+    }
+  }
+
+  const avenueBoards = [];
+  for (const b of AVE_BOARDS) {
+    const art = AVE_BOARD_ART.find((a) => a.key === b.name);
+    const w = AVE_BOARD_CELL[0] / AVE_BOARD_PX_PER_M;
+    const h = AVE_BOARD_CELL[1] / AVE_BOARD_PX_PER_M;
+    const yaw = (b.yaw * Math.PI) / 180;
+    const inward = b.x > 0 ? -1 : 1;                 // turn the face a little toward the road centre
+    const nx = inward * Math.sin(yaw), nz = Math.cos(yaw);
+    const right = [nz, 0, -nx];
+    const center = [b.x, AVE_BASE_Y + h / 2, b.z];
+    wallRect(batchB, atlasB.uv('board-' + art.key), b.tint, center, right, [0, 1, 0], w, h);
+    avenueBoards.push({
+      kind: 'board', name: b.name, theme: b.name, region: 'board-' + art.key,
+      x: b.x, y: AVE_BASE_Y, baseY: AVE_BASE_Y, z: b.z,
+      w: +w.toFixed(3), h: +h.toFixed(3), yaw: b.yaw,
+      facing: [+nx.toFixed(4), 0, +nz.toFixed(4)], right: [+right[0].toFixed(4), 0, +right[2].toFixed(4)],
+      corners: rectCorners(center, right, [0, 1, 0], w, h), tint: b.tint.slice(),
+    });
+  }
+
+  const meshA = batchA.mesh();
+  const meshB = batchB.mesh();
+  const qA = batchA.quads, qB = batchB.quads;
+  const tA = batchA.i.length / 3, tB = batchB.i.length / 3;
   const ms = performance.now() - t0;
   return {
-    passes: [{ name: 'cielo-terrace', tex, mesh, quads: batch.quads, tris: batch.i.length / 3 }],
-    quads: batch.quads,
-    tris: batch.i.length / 3,
+    passes: [
+      { name: 'cielo-terrace', tex: texA, mesh: meshA, quads: qA, tris: tA },
+      { name: 'cielo-avenue', tex: texB, mesh: meshB, quads: qB, tris: tB },
+    ],
+    quads: qA + qB,
+    tris: tA + tB,
     buildMs: ms,
     scale,
     atlasSize: ATLAS_SIZE,
-    atlasWidth: atlas.canvas.width,
-    atlas: atlas.canvas,
-    atlases: { A: atlas.canvas },
-    regions: atlas.reg,
+    atlasWidth: atlasA.canvas.width,
+    atlas: atlasA.canvas,                 // R27 field: atlas A
+    atlasB: atlasB.canvas,
+    atlases: { A: atlasA.canvas, B: atlasB.canvas },
+    regions: atlasA.reg,                  // R27 field: atlas A regions
+    regionsB: atlasB.reg,
     boards: placed,
+    banners,
+    avenueBoards,
+    lampZ: LAMP_Z.slice(),
     uDim: 1,
   };
 }

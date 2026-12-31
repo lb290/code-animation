@@ -3,7 +3,7 @@
 //   1. node build.mjs --dev --as=pwa  -> 04-output/CIELO.pwa.html (never touches final CIELO.html)
 //   2. serve repo root on a free port; fetch manifest / icons / cielo-sw.js and check structure
 //   3. open the dev page in headless Chrome: manifest link injected, SW registered & active,
-//      cache 'cielo-v27*' holds ./CIELO.html, page has no exceptions / console errors
+//      cache 'cielo-v28*' holds ./CIELO.html, page has no exceptions / console errors
 // usage: node tools/pwa-check.mjs [--port=8131] [--cdp=9343]
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -20,8 +20,8 @@ const servePath = path.join(cieloDir, 'tools/serve.mjs');
 const args = Object.fromEntries(process.argv.slice(2).map((a) => { const m = a.match(/^--([^=]+)=(.*)$/); return m ? [m[1], m[2]] : [a.replace(/^--/, ''), true]; }));
 
 const PAGE_NAME = 'CIELO.pwa.dev.html';
-const EXPECT_VERSION = 'cielo-v27.0-2027-01-01';
-const EXPECT_PREFIX = 'cielo-v27';
+const EXPECT_VERSION = 'cielo-v28.0-2027-01-01';
+const EXPECT_PREFIX = 'cielo-v28';
 const pass = [], fail = [];
 const ok = (cond, msg) => { if (cond) pass.push(msg); else fail.push(msg); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -156,7 +156,7 @@ try {
 const steps = [
   'wait:14000',
   'log:JSON.stringify({url:location.href,secure:window.isSecureContext,hasSW:!!navigator.serviceWorker,manifestLink:!!document.querySelector("link[rel=manifest]"),hasCielo:!!window.__cielo,hasMusic:!!window.__CIELO_MUSIC})',
-  'log:(async()=>{try{const swUrl=new URL("cielo-sw.js",location.href).href;const scope=new URL("./",location.href).href;const reg=await navigator.serviceWorker.register(swUrl,{scope});await navigator.serviceWorker.ready;const t0=Date.now();let w=reg.installing||reg.waiting||reg.active;while(w&&w.state!=="activated"&&Date.now()-t0<25000){await new Promise((res)=>{w.addEventListener("statechange",res,{once:true});setTimeout(res,300);});w=reg.installing||reg.waiting||reg.active;}const keys=await caches.keys();const cieloKeys=keys.filter((k)=>k.startsWith("cielo-v27"));let hit=false;if(cieloKeys.length){const c=await caches.open(cieloKeys[0]);hit=!!(await c.match("./CIELO.html"));}return JSON.stringify({swUrl,scope,registered:!!reg,active:!!(reg&&reg.active),state:(reg&&reg.active&&reg.active.state)||null,keys,cieloKeys,hit});}catch(e){return JSON.stringify({error:String((e&&e.message)||e)});}})()',
+  'log:(async()=>{try{const swUrl=new URL("cielo-sw.js",location.href).href;const scope=new URL("./",location.href).href;const reg=await navigator.serviceWorker.register(swUrl,{scope});await navigator.serviceWorker.ready;const t0=Date.now();let w=reg.installing||reg.waiting||reg.active;while(w&&w.state!=="activated"&&Date.now()-t0<25000){await new Promise((res)=>{w.addEventListener("statechange",res,{once:true});setTimeout(res,300);});w=reg.installing||reg.waiting||reg.active;}const keys=await caches.keys();const cieloKeys=keys.filter((k)=>k.startsWith("cielo-v28"));let hit=false;if(cieloKeys.length){const c=await caches.open(cieloKeys[0]);hit=!!(await c.match("./CIELO.html"));}return JSON.stringify({swUrl,scope,registered:!!reg,active:!!(reg&&reg.active),state:(reg&&reg.active&&reg.active.state)||null,keys,cieloKeys,hit});}catch(e){return JSON.stringify({error:String((e&&e.message)||e)});}})()',
   'wait:800',
 ];
 const run = runShot(CDP, PORT, steps);
@@ -169,7 +169,7 @@ ok(info.manifestLink === true, 'page: <link rel="manifest"> injected');
 ok(info.hasCielo === true, 'page: window.__cielo present');
 ok(info.hasMusic === true, 'page: window.__CIELO_MUSIC present');
 ok(sw.registered === true && sw.active === true && sw.state === 'activated', 'sw: registered + active (state ' + sw.state + ')');
-ok(Array.isArray(sw.cieloKeys) && sw.cieloKeys.length >= 1, 'sw: caches has cielo-v27* (' + JSON.stringify(sw.keys || []) + ')');
+ok(Array.isArray(sw.cieloKeys) && sw.cieloKeys.length >= 1, 'sw: caches has cielo-v28* (' + JSON.stringify(sw.keys || []) + ')');
 ok(sw.hit === true, 'sw: cache matches ./CIELO.html');
 ok(run.errors.length === 0 && /\[signage\] failed/.test(run.text) === false, 'page: no exceptions / console errors' + (run.errors.length ? ' -> ' + run.errors.join(' | ') : ''));
 
