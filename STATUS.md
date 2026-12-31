@@ -10,7 +10,7 @@
 
 | 项 | 值 |
 |---|---|
-| 分支 / HEAD（生成时） | `main` @ `abe73e3` · feat(astra): Canvas 2D 贴图管线并入正式版（112 quads / 2 draw calls）\n\n- 正式 04-output/ASTRA.html 重建为 3,107.5 KB（含 3 段配乐），2 张 2048² 图集 / 112 quads / 224 tris；?no=signage 回退、?q=low 1024²\n- signage-check 14/14；checkall 17/17；audio-check 41/41；pwa-check 65/65（astra-sw v27.0-2027-01-01）；mobile-check 20/20；ring-arcade-check PASS\n- audio-check STEP() 等音频元数据，修掉 R27 启动耗时暴露的既有竞态（配乐层未改）\n- 文档：STATUS/HANDOFF/README/05-daily/2027-01-01.md/canvas-texture-handoff.md |
+| 分支 / HEAD（生成时） | `main` @ `48725b5` · feat(astra): Canvas 2D 贴图管线并入正式版（112 quads / 2 draw calls） |
 | 工作树 | 干净 |
 | 成品 · 天空鲸城 | `04-output/CIELO.html` · 3536.4 KB |
 | 成品 · 天空之城 · 灯祭 | `04-output/CELESTIA.html` · 145.0 KB |
