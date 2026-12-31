@@ -20,6 +20,8 @@ import { ROUTES, routeById } from './routes.js';
 import { LORE } from './lore.js';
 // Round 15 画中世界：露台画架 = 通往 ASTRA 的门
 import { createPortal, RETURN_POSE } from './portal.js';
+// R27 · Canvas 2D 贴图：露台导览牌 / 茶单 / 写生角海报 / 王宫告示（shared/signage-core.js）
+import { buildCieloSignage } from './signage.js';
 
 const canvas = document.getElementById('c');
 const gl = createGL(canvas);
@@ -93,6 +95,7 @@ const P = {
   comp: program(gl, S.POST_VS, S.COMPOSITE_FS, 'comp'),
   up: program(gl, S.POST_VS, S.UPSCALE_FS, 'up'),
   depth: program(gl, S.DEPTH_VS, S.DEPTH_FS, 'depth'),
+  tex: program(gl, S.TEX_VS, S.TEX_FS, 'tex'),
 };
 
 // ---------------------------------------------------------------- world
@@ -270,6 +273,20 @@ else { const st = loadPx(QNAME); if (st) scenePx = st; }
 scenePx = clampPx(scenePx);
 layout();
 const quadMesh = quad(gl);
+
+// ---------------------------------------------------------------- Canvas 2D signage (R27 · B2)
+// One 2048² atlas (1024² on touch / low quality) painted at boot, uploaded once and drawn as
+// opaque world-space quads in one extra pass before the sky. Disable with ?no=signage.
+let SIGNAGE = null;
+try {
+  if (!OFF.has('signage')) {
+    SIGNAGE = buildCieloSignage(gl, { scale: (TOUCH || QNAME === 'low') ? 0.5 : 1 });
+    console.log('[signage] ' + SIGNAGE.quads + ' quads · ' + SIGNAGE.tris + ' tris · ' +
+      SIGNAGE.buildMs.toFixed(0) + ' ms · ' + SIGNAGE.passes.length + ' atlas ' + SIGNAGE.atlasWidth + '²');
+  }
+} catch (e) {
+  console.warn('[signage] failed:', (e && e.message) || e, (e && e.stack) || '');
+}
 
 // ---- 自适应分辨率：优先用 GPU 计时器（真实 GPU ms，不受 vsync 量化），拿不到就退化到帧时间
 const GPU_TIMER = gl.getExtension('EXT_disjoint_timer_query_webgl2');
@@ -879,6 +896,8 @@ window.__cielo = {
   audioStart: () => music.start(),
   build: BUILD,
   diag: showDiag,
+  // R27 · Canvas 2D 贴图（体检/截图用；?no=signage 时为 null）
+  signage: SIGNAGE,
   isTouch: TOUCH,
   quality: () => QNAME,
   tiers: TIERS,
@@ -1037,6 +1056,31 @@ function drawFrame(now) {
       act.upload(n);
       if (n > 0) { drawMesh(gl, a.mesh); draws++; glCheck('inst:' + (a.name || '?')); }
     }
+  }
+
+  // ---- 3d. Canvas 2D 贴图（露台导览牌 / 茶单 / 写生角海报 / 展签 / 王宫告示）------
+  // 独立的不透明 pass：depth test + polygon offset，放在所有实体（含 inst）之后、天空之前。
+  // 贴图不受光：按昼夜（curLook.night）压一点亮度，避免夜里像灯箱一样抢戏。
+  if (SIGNAGE && !OFF.has('signage') && SIGNAGE.passes.length) {
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(-2, -2);
+    // 贴图不受光：按时段压亮度 —— 昼 1.0 / 昏 ≈0.92 / 夜 ≈0.66（夜里纸面不该像灯箱一样发白）
+    const uDim = 1.0 - 0.34 * curLook.night;
+    SIGNAGE.uDim = uDim;   // exposed for signage-check / diagnostics
+    pass(P.tex, rtScene, { ...sceneUniforms(), uTex: 0, uDim });
+    for (const sg of SIGNAGE.passes) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, sg.tex);
+      setUniforms(gl, P.tex, { uTex: 0 });
+      drawMesh(gl, sg.mesh); draws++;
+      glCheck('signage');
+    }
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.bindTexture(gl.TEXTURE_2D, null);
   }
 
   // ---- 3c. sky（实体几何之后画，只着色露天的像素）-------------------------

@@ -18,6 +18,9 @@ import brightFs from './glsl/bright.fs.glsl';
 import blurFs from './glsl/blur.fs.glsl';
 import compositeFs from './glsl/composite.fs.glsl';
 import upscaleFs from './glsl/upscale.fs.glsl';
+// R27 · Canvas 2D signage: tex shaders are shared with ASTRA (01-source/shared/glsl).
+import texVs from '../../shared/glsl/tex.vs.glsl';
+import texFs from '../../shared/glsl/tex.fs.glsl';
 
 const P = head + noise;
 
@@ -39,3 +42,5 @@ export const BRIGHT_FS = P + brightFs;
 export const BLUR_FS = P + blurFs;
 export const COMPOSITE_FS = P + compositeFs;
 export const UPSCALE_FS = P + upscaleFs;
+export const TEX_VS = P + texVs;
+export const TEX_FS = P + texFs;
