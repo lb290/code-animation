@@ -1,10 +1,29 @@
-# 交接 · 两个世界（第二十七轮进行中：Canvas 2D 贴图管线 → 并入正式版 + 扩展场景）
+# 交接 · 两个世界（2026-12-31 → 2027-01-01，第二十七轮：Canvas 2D 贴图管线并入正式版 + 扩展到更多场景）
 
-> **2026-12-31 · 第二十七轮（WIP，交接给新会话）**：用户要求「**咱们不用墨线。 Canvas 2D 贴图管线 你可以试一试**」，试验完成后再确认「**可以并入正式版和继续应用到更多场景**」。
-> 上一会话已完成：参考仓库精读（`03-notes/threejs-anime-dioramas-study.md`）+ ASTRA Canvas 2D 贴图管线试验（commit `d4ccea7`：2 张 2048² 图集、112 quads、2 draw calls；贴了两厅 28 间店面 + 后街 8 间店招 + 20 个橱窗；`signage-check` 14/14；世界几何 671,362 tri / 52 观景未动）。
-> **未完成**：正式 `04-output/ASTRA.html` 仍是 R26 旧构建（3,074.0 KB），`CIELO.html` 未动，PWA 版本未 bump，扩展场景未做。
-> **新会话先读**：[`03-notes/round27-kickoff-prompt.md`](03-notes/round27-kickoff-prompt.md)（可直接复制的开工话术）与 [`03-notes/canvas-texture-handoff.md`](03-notes/canvas-texture-handoff.md)（详细交接：成果 / 管线 / 坑 / 任务 A 并入正式版 / 任务 B 扩展到 ASTRA 室内与 CIELO）。
-> 用户约束：**不要墨线**；零依赖/单 HTML/不破坏既有体检与观景；参考仓库无 LICENSE，只学不拷。
+> **用户原话**（2026-12-31）：「**咱们不用墨线。 Canvas 2D 贴图管线 你可以试一试**」→ 试验后确认：「**可以并入正式版和继续应用到更多场景。你写个交接话术或者文档，我开新会话做**」。
+
+## 第二十七轮现状（先读这段）
+- **任务 A（并入正式版，✅ 完成）**：`04-output/ASTRA.html` 重建为 **3,107.5 KB**（3,182,111 B，含 3 段配乐）；启动时 Canvas 2D 画 2 张 2048² 图集，贴两厅 28 间店面的店招/橱窗海报/高墙店幡 + 后街 8 间门楣 + 20 个橱窗海报 = **112 quads / 224 tris / 2 draw calls**；`?no=signage` 回退、`?q=low`/触屏 1024²。世界几何 671,362 tri / 52 观景未动。
+- **体检**：`signage-check` **14/14**、`checkall` **17/17**、`audio-check` **41/41**、`pwa-check` **65/65**（`astra-sw.js` → `astra-v27.0-2027-01-01`）、`mobile-check` **20/20**、`ring-arcade-check` PASS。A/B 截图在 `04-output/_r27/shots/`（gitignore）。
+- **体检脚本修复**：`audio-check.mjs` 的 `STEP()` 同步推进后等待 `<audio>` 元数据（`duration` 有限）——贴图启动耗时暴露了原有的测试时序竞态；配乐层 `shared/scene-music.js` 未改。
+- **任务 B（扩展，进行中）**：见下方「第二十七轮 B」段（完成后补）。
+
+## 第二十七轮 30 秒上手
+~~~powershell
+cd 01-source/astra
+node build.mjs && node tools/signage-check.mjs      # 14/14（浏览器；默认验 ASTRA.html）
+node tools/checkall.mjs                              # 17/17（纯 node）
+node tools/audio-check.mjs                           # 41/41（浏览器）
+node tools/pwa-check.mjs                             # 65/65（浏览器；VERSION astra-v27.0-2027-01-01）
+node tools/mobile-check.mjs                          # 20/20（浏览器）
+~~~
+看贴图：`?noui=1&cam=78.8,-11.6,-626.06&look=109.23,-10.8,-627.57&fov=62`（主厅西廊）、`?view=39`（后街）、`?view=35`（环厅全景）、`?view=32`（主厅中庭）；对照加 `&no=signage`，半分辨率加 `&q=low`。`?no=signage` 时 `window.__astra.signage === null`。
+
+## 第二十七轮已知遗留 / 注意
+1. 高墙店幡（`drawPlate`）在 30 m+ 外仍偏暗、128×576 分辨率有限；海报上缘仍能看到黄铜竖杆顶端（约 0.29 m，可选修）。
+2. 当前图集是手写格子（Atlas A/B 各 2048²）；继续加内容前先做 B0 的 `Atlas` / `rectQuad` 重构与第三张图集预算（2048² RGBA8+mip ≈ +22 MB）。
+3. 贴图全 unlit；CIELO 有昼夜，接入后需按 `?tod=day|dusk|night` 实测亮度（必要时 `uDim`）。
+4. `audio-check` 的 `STEP()` 现会等音频元数据（最多 4 s/步）；无头 Chrome 下若网络/解码异常仍可能变慢。
 
 ---
 

@@ -222,7 +222,9 @@ if (NO_CHROME) {
   try {
     // 无头页面的 rAF 会被节流到 ~1 fps，靠等真实时间做断言会假失败；
     // 这里用 eval 直接按 0.05 s 步长推进配乐层（真实 <audio> 元素照常播放），让断言确定、跑得快。
-    const STEP = (sec) => 'eval:(function(){const n=Math.max(1,Math.round(' + sec + '/0.05));for(let i=0;i<n;i++)__astra.musicDoctor.update(0.05,__astra.cam.pos);return n;})()';
+    // R27：STEP 是同步推进模拟时间的，而 <audio> 换源后元数据（duration）是异步加载的——
+    // 推进完等当前元素的 duration 有限再返回，否则 duration 断言与循环接缝的 currentTime 赋值会撞上加载竞态。
+    const STEP = (sec) => 'eval:(async function(){const n=Math.max(1,Math.round(' + sec + '/0.05));for(let i=0;i<n;i++)__astra.musicDoctor.update(0.05,__astra.cam.pos);const d=__astra.musicDoctor,e=d._els[d._active];for(let i=0;i<160&&e&&!isFinite(e.duration);i++)await new Promise(r=>setTimeout(r,25));return n;})()';
 
     // ---- C1 开场 + 换曲 + 淡化 + 循环接缝 + 静音
     const run = shot('music', PAGE + '?noui=1', [

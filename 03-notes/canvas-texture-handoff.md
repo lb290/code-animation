@@ -4,6 +4,8 @@
 > 试验代码 commit：`d4ccea7`（wip(astra): Canvas 2D 贴图管线试验）
 > 用户原话：**「咱们不用墨线。 Canvas 2D 贴图管线 你可以试一试」** → 试验完成后：**「可以并入正式版和继续应用到更多场景。你写个交接话术或者文档，我开新会话做」**
 > 新会话直接复制：`03-notes/round27-kickoff-prompt.md`；本文是详细底稿。
+>
+> **✅ 2027-01-01 更新（第二十七轮收尾）**：任务 A 已完成——`04-output/ASTRA.html` 已重建为 3,107.5 KB 并包含贴图；`signage-check` 14/14、`checkall` 17/17、`audio-check` 41/41、`pwa-check` 65/65（`astra-v27.0-2027-01-01`）、`mobile-check` 20/20、`ring-arcade-check` PASS；A/B 截图在 `04-output/_r27/shots/`。任务 B 的落地情况见 `HANDOFF.md` 顶部 R27 段与 `05-daily/2027-01-01.md`；本文以下内容保留为试验期底稿（§4 的步骤已执行）。
 
 ---
 
