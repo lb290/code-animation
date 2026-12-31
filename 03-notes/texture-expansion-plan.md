@@ -56,7 +56,7 @@
 | passes / draw call | **4 passes（每图集 +1）**；`?no=signage` 时 0 | **2 passes** |
 | quads / tris | **144 / 288**（A 64 · B 48 · C 24 · D 8） | **61 / 122**（A 露台 5 + B 灯杆旗 52 + 步道牌 4；draw calls view17 67→69，+2） |
 | 显存（RGBA8+mip） | 桌面 ≈**88 MB**；触屏 ≈**22 MB** | 桌面 ≈**44 MB**；触屏 ≈**11 MB**（2×2048² / 2×1024²） |
-| 启动绘制 | `[signage] 144 quads · 288 tris · ~180–1100 ms · 4 atlases` | `[signage] 61 quads · 122 tris · ~500–900 ms · 2 atlases`（R27 露台 274–329 ms；R28 两图集实测见收尾日志） |
+| 启动绘制 | `[signage] 144 quads · 288 tris · ~180–1100 ms · 4 atlases` | `[signage] 61 quads · 122 tris · 1.38–1.56 s · 2 atlases`（16 次 boot 中 11 次；并行/冷机 2.6–3.3 s；R27 露台 274–329 ms） |
 | 图集空位 | D 约 **0.85 M px**（≈1100×700 区）；A 右列 480×1360 + 底条；B 2 格 448×496；C 余量待量 | A 5 牌（560×880…300×240）占 ≈1.34 M px、**余 ≈2.85 M**；B 5 旗（320×680）+ 4 步道牌（440×720）占 ≈2.36 M px、**余 ≈1.83 M** |
 | PWA / 体检 | `astra-v28.0-2027-01-01`；signage-check **19/19**；checkall **17/17**；audio 41/41 · pwa 65/65 · mobile 20/20 · room-lum 4/4；世界 671,362 tri / 52 观景未动 | `cielo-v28.0-2027-01-01`；checkall **31/31**；signage-check **80/80**；pwa 51/51 · mobile PASS；世界 2,163,136 tri / 84 观景未动 |
 
@@ -159,7 +159,7 @@
 | CIELO 图集 | 2×2048²（≈44 / 11 MB） | 3（+C） | 4（+D） | 4（0 新） | ≤4 张 |
 | ASTRA quads / tris | 144 / 288 | 150 / 300 | 180 / 360 | 236 / 472 | 三角形可忽略（<500） |
 | CIELO quads / tris | 61 / 122 | 66 / 132 | 87 / 174 | 103 / 206 | — |
-| 启动绘制 | ASTRA 180–1100 ms / CIELO ~0.3 s（R27） | 每批 +150–350 ms 估 | 同 | 同 | `[signage]` 日志 buildMs 连续 3 次 >1.5 s 或移动端 >2.5 s 就要减 cell 面积 |
+| 启动绘制 | ASTRA 180–1100 ms / CIELO 1.38–1.56 s（R28 实测；R27 露台 0.3 s） | 每批 +150–350 ms 估 | 同 | 同 | `[signage]` 日志 buildMs：ASTRA ≤1.5 s、CIELO ≤2.0 s（连续 3 次超线或移动端 >2.5 s 就减 cell 面积 / 降 1024²）；R28 实测 CIELO 1.38–1.56 s（并行冷机 2.6–3.3 s） |
 | 成品体积 | ASTRA **3,233,338 B**（距 3.3 MB 上限≈67 KB）；CIELO **3,707,571 B**（距 3.7 MB 上限≈172 KB） | — | — | — | **R29 起 ASTRA 每批新增美术代码要 ≤15–20 KB**（约 4–6 个版式函数/批）；超出就与 lead 同步放宽 `audio-check` 体积断言；CIELO 同理核 3.7 MB |
 
 - **打包原则**：优先塞既有图集空位（零显存、零 draw call）；确实放不下才开新图集。新图集按大件（≥1000 px 边长）先入、小件（<300 px）收尾填空。cell 间留 8 px、UV 内缩 1 px。`scale=0.5` 时坐标仍按 2048 记（`A.uv` 自动处理）。

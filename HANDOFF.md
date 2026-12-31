@@ -58,7 +58,7 @@ node tools/mobile-check.mjs        # PASS
 2. **view 2（大道长街）机位下灯杆旗被行道树遮上半截**：灯柱在 x=±12.2，行道树在 x=±10.4 且每 9.5 m 一棵，从路中看灯柱几乎正处在树后 2 m；旗面下半截与标题第二行可见，成排完整效果要走到步道侧/近景（`close-flags-*`）。步道立牌（z 46/41/18/8，x ±16.5）在 view 2 两侧清楚可见。下一轮若要强化 view 2：加/移步道牌，或把旗改挂在更显眼处（但不要动灯/树几何）。
 3. **灯杆旗双面、步道牌单面**：旗 front(+Z)/back(−Z) 各 1 quad，UV 同区、right 取反；步道牌单面朝 +Z（背面朝花园/栏杆，正常路线看不到背面）。若以后允许绕到牌后，需加反 UV quad。
 4. **ASTRA 图集余量与体积**：D 余约 0.85 M px（R29-B 计划用 0.66 M px）；A 右列/B 2 格/C 满。ASTRA.html 3,233,338 B，距 `audio-check` 3.3 MB 上限余 ~67 KB → R29–R31 新美术代码 ≤15–20 KB/批，超了先与用户/体检商量放宽断言；CIELO 3,707,571 B，距 3.7 MB 余 ~172 KB。
-5. **启动耗时**：ASTRA 图集 D +1000×172×2 + 1700×300×2 + 440×480×2 + 900×536×2 ≈ 2.45 M px，buildMs 实测 176–1603 ms（波动大；低画质 1024² 更慢到 1.6 s 是因画布缩放的文字栅格化？以实测为准，不影响首帧）；CIELO 两图集约 ~0.5–0.9 s（见启动日志）。
+5. **启动耗时**：ASTRA 图集 D 新增 ≈2.45 M px，buildMs 实测 176–1603 ms（波动大，与 CPU 负载有关；低画质 1024² 也测到 1.6 s）；CIELO 两图集实测 **1.38–1.56 s**（16 次 boot 中 11 次；并行/冷机 2.6–3.3 s）。启动 `[signage]` 日志直接读。`buildMs` 红线见规划 §6（ASTRA ≤1.5 s、CIELO ≤2.0 s）。
 6. **`room-lum-check` 的 view25 在 CPU 忙时 40 s 等不到探针**（本轮与队友浏览器任务并行时重试 2 次后通过 0.527）；串行空闲时仍 4/4 PASS，不是亮度回归。
 7. **`signage-murals-art.js` 的文案单一事实源**：`STATION_PLAQUES` / `END_FRIEZES` / `RING_CHARTS` 在美术文件里；`dir` 的店名/英文从 `RP().ARCADE.rooms` 自动读。改盾牌/长卷文案只改这两处。改后必跑 `signage-check`（布局探针会卡打包位置）。
 8. **`?no=signage` / `?q=low` / 触屏 1024² / `window.__astra.signage` / `window.__cielo.signage`** 契约保持；`signage-check` 仍不进纯 node `checkall`；浏览器体检必须串行（并行抢 CDP 端口会假失败）。
