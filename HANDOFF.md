@@ -1,3 +1,75 @@
+# 交接 · 两个世界（2027-01-01 上午，第二十九轮：占位升级——CIELO 歌剧大幕 / 檐壁铭文 / 站名板 / 发车表 + 环线全图 · ASTRA 星门门楣长卷 + 观景口门楣）
+
+> **用户原话**（2027-01-01）：「**F:\AI\dsh\code-animation\HANDOFF.md 继续制作**」
+> 本轮 = 按 `03-notes/texture-expansion-plan.md` 的 R29-A / R29-B 施工：CIELO 新图集 C 做 5 块「占位升级」；ASTRA 用图集 D 余量做星门墙门楣长卷 ×2 厅 + 环心观景口门楣 ×2 厅；独立评审（基线 → after → A/B）+ 文档收尾。合同：`03-notes/astra-round29-stargate-brief.md`、`03-notes/cielo-round29-landmarks-brief.md`、`03-notes/r29-review-brief.md`。
+
+## 第二十九轮现状（先读这段）
+
+### 任务 A · ASTRA 星门门楣长卷 + 观景口门楣（图集 D · ✅，lead）
+- `04-output/ASTRA.html` 重建为 **3,240,825 B（3164.9 KB）**（R28 3,233,338 B → **+7.3 KB**）；**仍 4 图集 / 4 passes / 150 quads · 300 tris**（分 pass：A 64/128 · B 50/100 · C 24/48 · D 12/24；**+6 quads / +12 tris**，draw call 不变）；启动 `[signage] 150 quads · 300 tris · 170–200 ms · 4 atlases 2048²`；世界几何 **671,362 tri / 52 观景未动**；PWA `astra-v29.0-2027-01-01`；`signage-check` **34/34** · `checkall` **17/17** · `audio-check` **41/41** · `pwa-check` **65/65** · `mobile-check` **20/20** · `room-lum-check` **4/4**。
+- **图集重排（关键决定）**：D 原布局（用高 1932 px）塞不下两条 1700×140 新长卷（shelf packer 总高 2295–2732 px）。把 R28 的 `dir0/dir1`（两张后街导览板 440×480）**迁到图集 B 末行空位** `[936,1544]` / `[1392,1544]`（内容/摆放/世界坐标不变，低画质同为 220×240；B 现 50 quads），释放 D 整行；D 重排为 `ring0 [8,8] · ring1 [924,8] · plaque0 [8,560] · plaque1 [1024,560] · gate0 [8,748] · gate1 [8,904] · frieze0 [8,1060] · frieze1 [8,1376] · lookout0 [8,1692] · lookout1 [8,1807]`（用高 1914 px）。**0 新图集、0 新 draw call**。
+- **新美术 `signage-murals-art.js`**（+143 行）：`drawStarGateFrieze` 1700×140（+ `starGateEmblem` / `wingText`）+ `drawHubLookoutLintel` 1080×99 + 文案常量 `STAR_GATE_FRIEZES` / `LOOKOUT_LINTELS`（单一事实源）。`signage.js`：`paintAtlasB` 加 `dir0/1`、`paintAtlasD` 重排 + `gate0/1` + `lookout0/1`；新增第 7/8 节摆放；返回新增 `gatePanes`（4）、`lookoutLintels`（2）、`atlasRegions.{B,D}`；`muralRegions` 保留 `plaque/frieze/ring` + `gate0/gate1/lookout0/lookout1` + `dir0/dir1`（B）。
+- **A1 星门墙门楣长卷（4 quads）**：47×3.9 m 带 r 570.5..617.5 × y 2.55..6.45（壁柱 570/618 之间；上离黄铜腰带 6.5 5 cm、下离拱心石顶 2.5 5 cm），贴面 `aP = aF − dir·(0.08/600)`、`aF = h.aFar − dir·0.0002`。每厅 1 个 cell 由 UV 切两段（hall0 x=654 / hall1 x=1046 → 同一 r≈599.419，徽章右侧留白），两段共面无缝。**带子关于星门/钟轴 r=601 不对称**（30.5 m / 16.5 m）；主徽对 r=601；**hall0 金**：`环心站 · 星门 / THE STAR GATE` + 题跋「所有星路，都从这里启程。/ EVERY STAR-ROAD BEGINS HERE」+ 短翼「门后 · 后街四铺：星图书店 · 环心咖啡 · 钟表铺 · 花房 / FOUR SHOPS BEYOND THE GATE」+ 鲸座 / 带环行星；**hall1 青（镜像）**：`环心站 · 星门 / THE STAR GATE` + 「门后是归途，门前是星海。/ BEYOND THE GATE, THE WAY HOME」+ 短翼「调度室 · 热食摊 · 零件铺 · 织补铺」+ 云座 / 月牙。
+- **A5 观景口门楣（2 quads）**：`wallQuad(facing +1)`，r=562.58（内墙 / 光带 562.5 前 8 cm）、弧 12 m（halfArc = 6/562.58）、y 18.9..20.0；金/青「环心观景台 / THE HUB LOOKOUT」+「上夹层 · 观景台入口 / UPPER MEZZANINE · ENTRANCE」（hall1「内街侧 · 观景台入口 / ARCADE SIDE · ENTRANCE」）+ 环心圆徽 + 星座 +「环心站 / THE RING STATION · ZONE 02 · LEVEL 2」。**实测原 `M.panelGlow` 暖光带与内墙 rIn=562.5 共面、基线里看不到 → 实际是盖在素墙同位置**。
+- **体检 `astra/tools/signage-check.mjs` 19 → 34 条**：4 passes / 150 / 300；分 pass `64/128, 50/100, 24/48, 12/24`；D 10 格布局 + B 14 海报 + dir 两格布局；全 cell 7×3 网格探针（不透明 + 亮内容）；A1 拼合 / 缝 r≈599.419 / y 带 / r 范围 / aP / 左右=−dir·r / UV 连续覆盖 0..1；A5 r=562.58 / y / 弧 / lookA / 左右 / +r / 两厅镜像；`?no=signage`、`?q=low` 4×1024² + 日志。
+- 截图 `04-output/_r29/astra/`：`view31 / view32 / view32-low / view32-nosignage / view35 / view36 / view38 / view39 / view40 / view43`、`before-gate0` / `before-lookout0`、`close-gate0`（hall0 整条 47 m 长卷）· `close-gate1`（hall1 镜像青）· `lookout0` / `lookout1` · `backNear0`（R28 导览板迁 B 后仍正确）。
+
+### 任务 B · CIELO 地标占位升级（图集 C · ✅，队友 `cielo-r29`）
+- `04-output/CIELO.html` 重建为 **3,732,047 B（3644.6 KB）**（R28 3,707,571 B → **+24,476 B / +23.9 KB**）；新增第 3 张 2048² 图集 **C**（触屏 / 低画质 1024²）：**5 块料 = 5 quads / 10 tris** → 合计 **3 atlases · 3 passes · 66 quads · 132 tris**（`cielo-terrace 5/10 · cielo-avenue 56/112 · cielo-landmarks 5/10`）；**+3 draw calls**（view 17: 67→70）；世界 **2,163,136 tri / 84 观景未动**；PWA `cielo-v29.0-2027-01-01`；`checkall` **31/31** · `signage-check` **121/121** · `pwa-check` **51/51** · `mobile-check` PASS。
+- **图集 C 布局**（≈3.0 M px，透明底，5 格全出血不透明）：`curtain [8,8] 1260×1016` · `departures0 [8,1040] 760×660` · `ringMap [784,1040] 760×660` · `stationName [8,1716] 1960×112` · `operaFrieze [8,1844] 1940×60`；`landmarkRegions = {curtain, operaFrieze, stationName, departures0, ringMap}`。
+- **5 块料（世界坐标；全部 unlit quad，原位置换 / 前 6 cm）**：
+  1. **C1 歌剧舞台大幕《鲸过塔尖》第三幕**：`[124.00, 13.8, −58.0]`，25.2×20.4 m（y 3.6..24.0、z −70.6..−45.4），right [0,0,1]，normal [−1,0,0]；x = 104 − (STAGE.z0 + 1.00)，在太阳椭球最前点 124.06 前 6 cm、旧背板 124.30 前 30 cm、幕布 118.85 后 5.15 m。cell 1260×1016（50 px/m，纵向 49.8）。画面：星夜 / 圆月 / 云海 / 驮着白城的巨鲸 / 塔尖与白城穹顶 + 标题带「白城歌剧院 · 本季歌剧 / 鲸过塔尖 / 第三幕 · 塔尖上的城 · ACT III」。**实测 view 57/55 可见窗只有 cell x≈427..832（世界 z −62.05..−53.95，8.1 m）、y 3.6..约 19.4** → 标题块全部排在窗内，页边只留小星（原先两侧拉丁小字只露「SE」「· SEAS」残字，已删）。
+  2. **C6 歌剧院柱廊檐壁铭文**：`[72.06, 19.7, −58.0]`，38.8×1.2 m（y 19.1..20.3、z −77.4..−38.6），normal −X；旧 13 根金条 72.12 前 6 cm（暗板 72.17 / 檐壁 72.20 更后）。画面：深钴蓝 + 金「歌剧院 ·《鲸过塔尖》」居中 + 两侧「白城歌剧院 / 本季歌剧」小字 + 日徽。
+  3. **C3 车站正门站名板**：`[58, 18.4, −125.96]`，28×1.6 m（x 44..72、y 17.6..19.2），normal +Z；旧金条 −126.02 前 6 cm、旧板 −126.08 前 12 cm。画面：钴蓝漆底 + 金/象牙「白城中央车站 / CIELO CENTRAL」+ 左「白城环线 THE RING LINE」+ 右「一圈 · 二十六分钟」+ 环徽。
+  4. **C4a 售票厅壁画 · 发车时刻**：`[40, 11.7, −160.94]`，7.6×6.6 m（x 36.2..43.8、y 8.4..15.0），normal +Z；外圈金框 cx±4.2 / y 8.0..15.4 留 0.4 m 金边外露；旧金线 −160.95 前 1 cm、金条 −161.00 前 6 cm、蓝底 −161.10。画面：深钴蓝 + 象牙/金 9 行发车表（时刻 / 目的地 / 站台）+ 页脚「白城中央车站 · 售票厅」。
+  5. **C4b→ringMap · 环线全图（R29 中途改址）**：原规划售票厅右幅 `(76, 11.7, −160.94)` 被 `station.js:61` **STAIRS[1] 大楼梯实心芯墙**（world x 67.5..82、z −160.9..−151.1）完全埋住、基线里本就不可见 → 保留已画的 760×660「环线全图」cell（126.7 px/m），quad **迁到车站正门左侧素墙 bay**：`[41.8, 13.4, −125.98]`，6.0×5.21 m（x 38.8..44.8、y 10.795..16.005），normal +Z（view 45 屏幕约 190..375 × 410..560 px；view 52 也见）；壁柱 37.8/45.8（柱身净距 38.6/45.0）留 0.2 m、柱头金饰 38.75/44.85 留 0.05 m、离檐口 0.59 m / 站名板 1.6 m / 西拱 2.55 m / 右窗 1.775 m；旧 quad 已删零残留。画面：环线全图（露台 / 玻璃宫 / 歌剧院 / 黄昏市集 / 高架车站 / 云井塔 / 大教堂 / 王宫 / 中央广场 8 站 + 26′ 一圈 1,263 米 + 环线小记：首班 06:40 末班 00:26）+ 页脚「白城中央车站 · 正门 / CIELO CENTRAL」。
+- **美术 `cielo/src/signage-art.js` +412 行**：`LM_CELL / LM_PX_PER_M`、`lmCity / lmRingMark / lmNavy`、`drawCurtain / drawStationName / drawOperaFrieze / drawDepartures / drawRingMap`；`signage.js` +99 行：`LANDMARKS` / `paintLandmarkAtlas` / pass 3 `cielo-landmarks` / 返回 `atlases.C` `atlasC` `regionsC` `landmarkRegions` `landmarks`；`main.js` 只改注释（pass 循环未动，日志自动 `N atlases`）。
+- **体检 `cielo/tools/signage-check.mjs` 80 → 121 条**（旧 A/B 80 条语义全保留；冲突数字 61/122/2/2/+2 → 66/132/3/3/+3 并注释）：3 passes/3 atlases 各 2048/1024、C 布局 + 透明底 + 5 格四角不透明、像素探针（幕布天空/月/带/金线；站名板底/金边/环徽；发车表底/金线/日徽；环线图底/金轨/环徽；檐壁底/日徽）、5 landmarks 中心/尺寸/cell/ppm/y0/y1/四角/朝向、各块与源码占位距离（124.00/124.06/124.30/118.85；72.06/72.12/72.17/72.20；−125.96/−126.02/−126.08；−160.94/−160.95/−161.00/−161.10/−161.08；ringMap 新址 0.08/0.07/0.52 与柱/拱/窗/钟净距）、旧 (76,−160.94) 无 quad、+3 draw calls、view 57 冒烟 4 条。
+- **启动 / 体积**：`[signage] 66 quads · 132 tris · 890 / 913 / 62 ms · 3 atlases 2048²`（view57 冷启 3 次；截图加载实测 857–1489 ms，未 >1.5 s）；`CIELO.html` 3,732,047 B（距 3.88 MB 余 ~148 KB）。
+- **实测可读性**：C6 view 51 整条 ~880×27 px（主标 ~20 px 可读，两侧小字 ~10 px 装饰级，近景全读）；C4a view 46 ~150×115 px（表形/标题可辨，9 行小字约 8 px 不可读，近景 8–9 m 全读；底部 ~0.3 m 被夹层栏杆压）；C1 view 57 标题 45 px / 上下行 15 / 13 px；夜 uDim 0.66 均可读不过曝。
+- **截图** `04-output/_r29/cielo/`：`base/` 13 张（view57/51/45/46 × day/dusk/night + view55-day）、`after/` 27 张（`view57-{day,dusk,night,low,nosignage}` · `view55-{day,night}` · `view51/45/46 × 三时段` · `view52-day` · `close-curtain-{day,night}` · `close-frieze{,-wide,-night}` · `close-station` · `close-departures{,-night}` · `close-ringmap{,-night}`）、`atlasC-{curtain,departures0,ringMap,stationName,operaFrieze}.png`、`logs/`（baseline / signage-check / checkall / boot-buildms / README）。
+
+### 任务 C · 独立评审（`review-r29` · 总结论：**可交付 PASS，无阻断性 FAIL**）
+- `04-output/_r29/review.md`（阶段 1 基线 + 阶段 2 评审）；`_r29/before/`（15 主图 + 5 探针 + 17 裁剪 + 4 回归基线）、`_r29/after/`（42 张 1600×900 实拍 + 8 张裁剪）；全部 after 从当前成品重拍。
+- 合同数字实测 PASS：CIELO 3 passes（5/10 · 56/112 · 5/10）= 66/132、A/B/C 2048²、regionsC 5 格、5 landmarks（ringMap@41.8,13.4,−125.98；**旧 76 处无 quad**）、boot `66 quads · 132 tris · 885 ms · 3 atlases 2048²`（多次 62–996 ms；q=low 3×1024²，一次 1794 ms 仍 ≤2 s）、static tris 2,163,136 / views 84、`no=signage=null`；ASTRA 4 passes（64/128 · 50/100 · 24/48 · 12/24）= 150/300、4×2048²、D 布局逐项一致、gatePanes 4（aP 4.962921/4.461857，r 570.5→599.41882→617.5，y 2.55..6.45，u 0/0.38471/1 与 0/0.61529/1）、lookoutLintels 2（r 562.58, halfArc 0.01067, y 18.9..20.0）、boot `150 quads · 300 tris · 177–1040 ms · 4 atlases 2048²`、`built 671362 tris · views 52`；`git diff` 只含约定文件，无 `city.js`/`ring-interior.js`/shared/几何/新依赖。
+- 视觉逐项 PASS：不镜像 / 不穿模 / 不漏占位 / 不挡主角 / 风格一致（C1 原金色太阳环 / 9 三角 / 云点全无；C6 无金条残；C3 无露边；A1 两厅分段无接缝、不压钟盘 / 拱心石 / 壁柱 / 腰带；A5 无旧带残影）。回归：`no=signage` 与 before 在目标区逐像素 0 差异（CIELO C1/C6/C3/C4）；ASTRA farwall / lookout meanAbs 0.00 / 0.02；v40 meanAbs 0.02；v44 日/夜 0.00；CIELO v2 x<400 / x>1000 0.0%（26 旗 + 4 牌未动）、v0 前景变化 0.01%（仅动态云 / 鲸 / 鸽）。
+- 非阻断备注：① C4 现为「售票厅左幅发车时刻 + 正门环线图」（旧右幅位置无 quad，旧占位仍藏在楼梯芯内）；② 可读性按「近景判逐字、默认 view 判入镜 + 主标可辨」：C6 左右小字、C4a 行字、A1 题跋在默认 view 物理不可读（A1 主标在 v32/v38 ~10–12 px 可读；v36 被门架柱梁重遮、v35 被柱/吊灯挡，仅入镜）；③ hall0 长卷近景机位 r=584 前景柱遮题跋中「星路，」3 字 → `astra-hall0-farwall-alt.png`（cam=124,-6,-570）补证全文；hall1 柱落在「环心站」与「星门」之间，两段均可读；④ 性能：ASTRA 偶发 ~1.04 s、CIELO q=low 一次 1794 ms，均 ≤2 s，未见连续 3 次 >1.2 s。
+- 关键发现（驱动两处返工）：C4 右幅被楼梯芯墙埋 → 改址正门左 bay；A5 光带共面不可见 → 实贴素墙；`?noui=1` 不隐藏 HUD（两世界都是加 show；截图用 eval 隐藏 `#hud`）。
+
+### 最终验收（重建后串行，日志 `04-output/_r29/final/`）
+ASTRA：`signage-check` **34/34** · `checkall` **17/17** · `audio-check` **41/41**（3164.9 KB 在 2.9–3.3 MB 预算内）· `pwa-check` **65/65** · `mobile-check` **20/20** · `room-lum-check` **4/4**（24 0.459 / 25 0.527 / 26 0.474 / 27 0.549）。CIELO：`checkall` **31/31** · `signage-check` **121/121** · `pwa-check` **51/51** · `mobile-check` PASS。（见 `04-output/_r29/final/`）
+
+## 第二十九轮 30 秒上手
+~~~powershell
+cd 01-source/astra
+node build.mjs
+node tools/signage-check.mjs      # 34/34（150 quads / 300 tris / 4 图集；D 重排 + B 末行 dir；默认端口 9333）
+node tools/checkall.mjs            # 17/17（671,362 tri / 52 观景）
+node tools/audio-check.mjs         # 41/41（体积预算 2.9–3.3 MB）
+node tools/pwa-check.mjs           # 65/65（astra-v29.0-2027-01-01）
+node tools/mobile-check.mjs        # 20/20
+cd ../cielo
+node build.mjs
+node tools/checkall.mjs            # 31/31
+node tools/signage-check.mjs       # 121/121（CDP 9341；3 图集 / 66 quads / 5 landmarks）
+node tools/pwa-check.mjs           # 51/51（cielo-v29.0-2027-01-01）
+node tools/mobile-check.mjs        # PASS
+~~~
+看 ASTRA 新东西：`?noui=1&view=32`（主厅中庭远墙长卷）；长卷近景 `?cam=114.5,2.5,-583.8&look=147.4,4.5,-575.4&fov=58`（hall0 金）/ x 取反（hall1 青）；观景口门楣近景 `?cam=82.53,6,-574.1&look=85.57,19.45,-556.05&fov=58`（hall1 x 取反）；`?view=38`（内街远墙）；`?view=40`（后街三联回归）。看 CIELO 新东西：`?noui=1&audio=0&view=57`（歌剧大幕，day/dusk/night）、`?view=51`（檐壁铭文）、`?view=45`（站名板 + 正门左「环线全图」）、`?view=46`（发车时刻）、`?view=55`（观众厅）；对照 `&no=signage`、`&q=low`。
+
+## 第二十九轮已知遗留 / 注意
+1. **C4 原「售票厅右幅」位置不可用**：`STAIRS[1]` 实心芯墙（x 67.5..82、z −160.9..−151.1）把 (76, 11.7, −160.94) 完全埋住（占位本身也不可见）；R29 已把「环线全图」改到正门左 bay。规划 §3.2 C4 的「两幅」描述以本合同为准；以后不要往售票厅右半（x>67）贴墙画。
+2. **A5 原暖光带共面**：`ring-interior.js:502` 的 `M.panelGlow` 带与内墙 `rIn=562.5` 共面（基线看不到），R29 门楣贴 r=562.58 实际盖在素墙上，效果正常；别再去找「发光带」。
+3. **D/B 空位已用掉**：R29 把 dir0/1 迁入 B 末行、D 重排后只剩碎片（约 0.2 M px；gate/frieze 行右侧 316×944 窄条、bottom 126 px）。R30-B 计划里的「A 右列 480×1360 + B 2 格 448×496 + D 余量 ≈0.79 M px」**需重估**：B 2 格已无；A 右列/底条仍在（A：右列 x 1576..2040 顶部约 464×812 + 底部 y 1412..2040 的 2048×628 条）；要贴 A2 24 面竖幅（约 6 款 ×140×620 ≈ 0.52 M px）+ A6/A8 需先核算打包（可能需重排 A，或提前用 R31 的图集 E）。R31-A 第 5 张 2048² 图集 E 仍按规划拍板（先用满既有空位；buildMs > 1.2 s 连续 3 次或触屏告警则降 1024² / 减量）。
+4. **远墙中轴柱挡**：r=601 正前方有 r=584 柱列 k=4（t=0.5）——站在柱列线上正看门楣时徽章被柱挡；view 32/38 或偏一点角度可见全貌（原有柱网，不属贴图问题）。
+5. **CIELO 可读性口径**：C6 / C4a 在默认观景里字号偏小（规划「字高 ≥ 视距×0.025 m」的估计偏乐观）：C6 view 51 主标 ~20 px、两侧小字 ~10 px；C4a view 46 仅 ~150×115 px、9 行 ~8 px（底 0.3 m 被夹层栏杆压）；C1 只有 8.1 m 可见窗。都已按「主标可读 + 近景可读」验收；R30-A 若做图书馆檐带 / 宴会厅肖像注意同类实测。
+6. **体积 / 启动**：ASTRA 3,240,825 B（3.3 MB 上限余 ~220 KB）；CIELO 3,732,047 B（R29 +23.9 KB；距 3.88 MB 余 ~148 KB）。`[signage]` buildMs：ASTRA 177–1040 ms（评审多次；常见 ~180–250 ms，一次 ~1.04 s）；CIELO 62–996 ms（常见 ~0.9 s，view57 冷启 890 / 913 / 62 ms；q=low 一次 1794 ms），均 ≤2 s，未见连续 3 次 >1.2 s。
+7. **PWA 版本**：两边 → `astra-v29.0-2027-01-01` / `cielo-v29.0-2027-01-01`；`pwa-check` 断言同步（lead bump）。
+8. **`?noui=1` 不隐藏 HUD**（两世界都是加 show）；截图要 `--do=eval:document.getElementById('hud').style.display='none'`。
+9. **下一轮建议**：R30-A（CIELO：王宫门廊四旗 C2 / 观景台基座拱上铭文 C5 / 图书馆檐带 C11 / 宴会厅 14 肖像 C12 → 新图集 D，估 ≈2.6 M px、21 quads；先按 §8-7 读占位、三时段实拍、先量遮挡——`portraitZ` 与画廊 12 面板重叠待核）+ R30-B（ASTRA：上层空浅龛竖幅 A2 / 入口旧灯牌 A6 / 夹层净面 A8 → 先重算 A/B/D 空位与打包，必要时开 E 或重排）。
+
+---
+
 # 交接 · 两个世界（2027-01-01 上午，第二十八轮：贴图深化——ASTRA 门洞站名牌 + 后街尽头长卷 / CIELO 大道灯杆旗 + 步道牌 / 贴图扩充规划）
 
 > **用户原话**（2027-01-01）：「**F:\AI\dsh\code-animation\HANDOFF.md 继续做。然后再计划哪里增加贴图可以符合风格并提升视觉效果**」
