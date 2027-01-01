@@ -4,7 +4,7 @@
 //
 // 换版本时把 VERSION 的日期/版本号改掉：activate 会清掉所有 astra- 前缀的旧缓存。
 // 注意：改完必须重新构建 04-output/ASTRA.html 并推送，Pages 上才看得到新版本。
-const VERSION = 'astra-v28.0-2027-01-01';   // Round 28：贴图深化（图集 D：门洞站名牌 + 后街尽头壁画）
+const VERSION = 'astra-v29.0-2027-01-01';   // Round 29：星门门楣长卷 + 环心观景口门楣（图集 D 重排，dir 两格迁入 B）
 const CORE = [
   './ASTRA.html',
   './astra.webmanifest',

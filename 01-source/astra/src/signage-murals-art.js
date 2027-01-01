@@ -1,9 +1,11 @@
-// signage-murals-art.js — ASTRA · R28 large-format wall art (atlas D).
-// Pure Canvas 2D. Three families, all painted once at boot into the fourth 2048² atlas:
+// signage-murals-art.js — ASTRA · R28/R29 large-format wall art (atlas D + two dir boards in B).
+// Pure Canvas 2D. Painted once at boot:
 //   · drawStationPlaque  — backlit station nameplate in the dark recess above each hall's door
 //   · drawEndFrieze      — long panoramic mural over the star niche at the end of each back street
 //   · drawBackDirectory  — portrait shop directory flanking the niche (per hall)
 //   · drawRingMural      — chart of the ring station flanking the niche (per hall)
+//   · drawStarGateFrieze — R29 · 47 m lintel band above each hall's star gate (per hall, 1700x140)
+//   · drawHubLookoutLintel — R29 · 12 m lintel over each hall's hub-lookout opening (1080x99)
 // All copy is original to 星鲸环 / 环心站; palette + type echo signage-art.js (navy / brass-gold /
 // cream / cyan / coral, serif display + tracked Latin caps). No ink-line pass involved.
 import { F_SANS, F_SERIF, F_LATIN, F_KAI, hexA, rng, fillCircle, strokeCircle, line, sparkle, tracked, txt, grain, softGlow, glyph } from './signage-art.js';
@@ -382,6 +384,130 @@ export function drawRingMural(c, w, h, spec) {
   c.font = '700 8.5px ' + F_LATIN; c.fillStyle = hexA(ac, 0.8); tracked(c, 'RING CENTRAL · CHART No.01 · RA 04h 12m · 2187', lx, 506, 1.9, 'left');
   grain(c, w, h, 77 + spec.hall, 420, 0.045);
 }
+
+// ---------------------------------------------------------------- 5 · star-gate frieze (1700 x 140)
+// R29 · the long lintel band above each hall's star gate: 47 m x 3.9 m on the far wall
+// (r 570.5..617.5, y 2.55..6.45 in ring-interior.js). The band is asymmetric about the gate /
+// clock axis (r 601): 16.5 m on the clock's high-r side and 30.5 m on its low-r side. The viewer
+// in the hall sees left→right = −dir·r, so hall0 (dir +1, gold) has the short wing on the left
+// and hall1 (dir −1, cyan) mirrors it. spec.axis = the gate axis in canvas px (597 / 1103).
+// Painted at 36.2 px/m: title cap ≈ 1.3 m, poem ≈ 0.86 m.
+function wingText(c, x, y, text, px, weight, fam, col, sp, align, maxW) {
+  const p = maxW ? fitTracked(c, text, weight, px, fam, maxW, sp) : px;
+  c.font = weight + ' ' + p + 'px ' + fam; c.fillStyle = col; c.textBaseline = 'alphabetic';
+  return tracked(c, text, x, y, sp, align || 'left');
+}
+function starGateEmblem(c, cx, cy, R, ac, hi, cool) {
+  softGlow(c, cx, cy, R * 1.7, ac, 0.2);
+  // tilted orbit + a far moon
+  c.save(); c.translate(cx, cy); c.rotate(-0.42);
+  c.strokeStyle = hexA(ac, 0.32); c.lineWidth = Math.max(1, R * 0.03); c.beginPath(); c.ellipse(0, 0, R * 1.42, R * 0.42, 0, 0, TAU); c.stroke();
+  fillCircle(c, R * 1.42 * Math.cos(0.8), R * 0.42 * Math.sin(0.8), Math.max(2, R * 0.07), ac);
+  c.restore();
+  // ring + ticks
+  strokeCircle(c, cx, cy, R, ac, Math.max(2, R * 0.045));
+  strokeCircle(c, cx, cy, R * 0.84, hexA(ac, 0.45), Math.max(1, R * 0.02));
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * TAU + 0.13, r0 = R * (i % 2 ? 0.9 : 0.94), r1 = R * 0.985;
+    line(c, cx + Math.cos(a) * r0, cy + Math.sin(a) * r0, cx + Math.cos(a) * r1, cy + Math.sin(a) * r1, hexA(ac, i % 2 ? 0.4 : 0.75), Math.max(1, R * 0.022));
+  }
+  // the gate itself: two pylons + an arch, a star at the crown, a lit threshold and two steps
+  const ax = R * 0.44, yb = cy + R * 0.5, ys = cy - R * 0.06, lw = Math.max(2.4, R * 0.085);
+  c.lineCap = 'butt';
+  line(c, cx - ax, yb, cx - ax, ys, hi, lw); line(c, cx + ax, yb, cx + ax, ys, hi, lw);
+  c.beginPath(); c.arc(cx, ys, ax, Math.PI, TAU); c.strokeStyle = hi; c.lineWidth = lw; c.stroke();
+  line(c, cx - R * 0.62, yb + R * 0.10, cx + R * 0.62, yb + R * 0.10, hexA(hi, 0.82), Math.max(1.4, R * 0.05));
+  line(c, cx - R * 0.74, yb + R * 0.2, cx + R * 0.74, yb + R * 0.2, hexA(ac, 0.55), Math.max(1.2, R * 0.035));
+  softGlow(c, cx, cy + R * 0.18, R * 0.52, cool ? CYAN : GOLD_HI, 0.34);
+  star4(c, cx, ys - ax * 0.26, R * 0.36, '#fff6e2');
+  fillCircle(c, cx, cy + R * 0.2, Math.max(1.6, R * 0.07), hi);
+  sparkle(c, cx - R * 0.72, cy - R * 0.5, R * 0.14, hi); sparkle(c, cx + R * 0.7, cy + R * 0.34, R * 0.11, CREAM);
+}
+export function drawStarGateFrieze(c, w, h, spec) {
+  const cool = !!spec.cool, ac = cool ? CYAN : GOLD, hi = cool ? CYAN : GOLD_HI;
+  const g = c.createLinearGradient(0, 0, w, 0);
+  if (cool) { g.addColorStop(0, '#07141c'); g.addColorStop(0.35, '#0d2933'); g.addColorStop(0.7, '#123741'); g.addColorStop(1, '#081820'); }
+  else { g.addColorStop(0, '#081324'); g.addColorStop(0.35, '#11284a'); g.addColorStop(0.7, '#173154'); g.addColorStop(1, '#0a172c'); }
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  softGlow(c, spec.axis, h / 2, 230, ac, 0.2);
+  softGlow(c, cool ? 1330 : 370, h - 10, 280, cool ? '#2f9aa6' : '#c26a4e', 0.16);
+  softGlow(c, cool ? 250 : 1450, 16, 230, cool ? '#2b7fa8' : '#5a78c8', 0.14);
+  starField(c, w, h, 8200 + spec.hall * 41, 150, [CREAM, hi, '#bcd4ff'], 0.55, 1.2);
+  // double border + brass corner brackets
+  c.strokeStyle = hexA(ac, 0.7); c.lineWidth = 2; c.strokeRect(6, 6, w - 12, h - 12);
+  c.strokeStyle = hexA(ac, 0.24); c.lineWidth = 1; c.strokeRect(12, 12, w - 24, h - 24);
+  for (const [x, y, sx, sy] of [[6, 6, 1, 1], [w - 6, 6, -1, 1], [6, h - 6, 1, -1], [w - 6, h - 6, -1, -1]]) {
+    line(c, x, y, x + 20 * sx, y, hi, 2.6); line(c, x, y, x, y + 12 * sy, hi, 2.6);
+  }
+  // gate emblem on the gate axis (directly under the clock disc)
+  starGateEmblem(c, spec.axis, h / 2, 46, ac, hi, cool);
+  // wings: hall0 = short wing left / long wing right; hall1 mirrored
+  const shortL = spec.hall === 0;
+  const longX0 = shortL ? spec.axis + 74 : 24, longX1 = shortL ? w - 24 : spec.axis - 74;
+  const shortX0 = shortL ? 24 : spec.axis + 64, shortX1 = shortL ? spec.axis - 64 : w - 24;
+  // ---- long wing: title + Latin + rule + poem
+  const ts = 68, tsp = 10;
+  c.font = '900 ' + ts + 'px ' + F_SERIF;
+  const tw = trackedW(c, spec.titleCn, tsp);
+  const xT = longX0 + 2;
+  const tg = c.createLinearGradient(0, 20, 0, 88); tg.addColorStop(0, '#fff6e2'); tg.addColorStop(1, cool ? '#9fe8e0' : '#f0c977');
+  c.save(); c.translate(2.5, 3); c.font = '900 ' + ts + 'px ' + F_SERIF; c.fillStyle = 'rgba(2,6,12,0.55)'; c.textBaseline = 'alphabetic'; tracked(c, spec.titleCn, xT, 80, tsp, 'left'); c.restore();
+  c.font = '900 ' + ts + 'px ' + F_SERIF; c.fillStyle = tg; c.textBaseline = 'alphabetic'; tracked(c, spec.titleCn, xT, 77, tsp, 'left');
+  wingText(c, xT + 3, 101, spec.titleEn, 14, '700', F_LATIN, ac, 5.6, 'left');
+  const xD = xT + tw + 24;
+  line(c, xD, 28, xD, 110, hexA(ac, 0.42), 1.2); diamond(c, xD, 69, 4, ac);
+  const xP = xD + 24, pMax = longX1 - xP - 62;
+  wingText(c, xP, 73, spec.line, 31, '600', F_KAI, CREAM, 3, 'left', pMax);
+  wingText(c, xP + 1, 97, spec.lineEn, 10.5, '700', F_LATIN, hexA(ac, 0.88), 2.4, 'left', pMax);
+  if (cool) { drawConst(c, 'crescent', longX1 - 34, 68, 27, hi, { alpha: 0.5 }); sparkle(c, longX1 - 12, 32, 5, CREAM); }
+  else drawPlanet(c, longX1 - 34, 68, 20, false);
+  // ---- short wing: what lies beyond the gate + a constellation at the outer end
+  const cx0 = shortL ? 104 : shortX1 - 76, tx = shortL ? 170 : shortX0;
+  drawConst(c, cool ? 'cloud' : 'whale', cx0, 70, cool ? 25 : 30, hi, { alpha: 0.62, lw: 1.2 });
+  wingText(c, tx, 40, spec.kicker, 9.5, '700', F_LATIN, ac, 2.4, 'left');
+  wingText(c, tx, 72, spec.beyondCn, 25, '700', F_SERIF, CREAM, 3.6, 'left');
+  line(c, tx, 83, tx + 34, 83, hexA(ac, 0.7), 1.4);
+  wingText(c, tx, 103, spec.beyond, 16.2, '500', F_SANS, hexA(CREAM, 0.86), 0.6, 'left');
+  wingText(c, tx, 121, spec.beyondEn, 8.8, '700', F_LATIN, hexA(ac, 0.8), 2, 'left');
+  grain(c, w, h, 133 + spec.hall * 7, 620, 0.045);
+}
+
+// ---------------------------------------------------------------- 6 · hub-lookout lintel (1080 x 99)
+// R29 · 12 m x 1.1 m over each hall's hub-lookout opening (r 562.58, y 18.9..20.0), replacing the
+// blank warm light band. Painted at 90 px/m: title cap ≈ 0.62 m, so it reads from the hall floor.
+export function drawHubLookoutLintel(c, w, h, spec) {
+  const cool = !!spec.cool, ac = cool ? CYAN : GOLD, hi = cool ? CYAN : GOLD_HI;
+  const g = c.createLinearGradient(0, 0, w, 0);
+  if (cool) { g.addColorStop(0, '#08202a'); g.addColorStop(0.4, '#0f313c'); g.addColorStop(1, '#081a22'); }
+  else { g.addColorStop(0, '#0b1a30'); g.addColorStop(0.4, '#183354'); g.addColorStop(1, '#0a172b'); }
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  softGlow(c, 54, h / 2, 110, ac, 0.24); softGlow(c, w - 90, h / 2, 130, cool ? '#2f9aa6' : '#c26a4e', 0.16);
+  starField(c, w, h, 9100 + spec.hall * 29, 70, [CREAM, hi, '#bcd4ff'], 0.55, 1.1);
+  c.strokeStyle = hexA(ac, 0.75); c.lineWidth = 2; c.strokeRect(5, 5, w - 10, h - 10);
+  c.strokeStyle = hexA(ac, 0.26); c.lineWidth = 1; c.strokeRect(10, 10, w - 20, h - 20);
+  for (const [x, y] of [[5, 5], [w - 5, 5], [5, h - 5], [w - 5, h - 5]]) diamond(c, x, y, 4, hi);
+  // ring roundel
+  ringEmblem(c, 50, h / 2, 35, ac, { orbit: false });
+  // title
+  c.font = '900 64px ' + F_SERIF;
+  const tg = c.createLinearGradient(0, 14, 0, 74); tg.addColorStop(0, '#fff6e2'); tg.addColorStop(1, cool ? '#9fe8e0' : '#f0c977');
+  c.save(); c.translate(2, 2.5); c.font = '900 64px ' + F_SERIF; c.fillStyle = 'rgba(2,6,12,0.55)'; c.textBaseline = 'alphabetic'; tracked(c, spec.titleCn, 102, 64, 8, 'left'); c.restore();
+  c.font = '900 64px ' + F_SERIF; c.fillStyle = tg; c.textBaseline = 'alphabetic'; tracked(c, spec.titleCn, 102, 62, 8, 'left');
+  wingText(c, 105, 84, spec.titleEn, 13, '700', F_LATIN, ac, 5.4, 'left');
+  // divider + what this opening is
+  const xD = 498;
+  line(c, xD, 18, xD, 81, hexA(ac, 0.42), 1.2); diamond(c, xD, 49.5, 3.6, ac);
+  wingText(c, xD + 22, 54, spec.noteCn, 27, '700', F_SERIF, CREAM, 3.2, 'left');
+  wingText(c, xD + 23, 75, spec.noteEn, 10.5, '700', F_LATIN, hexA(ac, 0.88), 2.6, 'left');
+  // right ornament: constellation + station micro mark
+  drawConst(c, 'star', 842, 50, 24, hi, { alpha: 0.62, lw: 1.15 });
+  line(c, 892, 20, 892, 79, hexA(ac, 0.32), 1);
+  wingText(c, 912, 46, '环心站', 27, '700', F_SERIF, CREAM, 4, 'left');
+  wingText(c, 913, 63, 'THE RING STATION', 8.6, '700', F_LATIN, ac, 2.2, 'left');
+  wingText(c, 913, 78, 'ZONE 02 · LEVEL 2', 8.6, '700', F_LATIN, hexA(CREAM, 0.6), 2.2, 'left');
+  sparkle(c, w - 26, 24, 5, hi); sparkle(c, 470, 22, 4, hi);
+  grain(c, w, h, 207 + spec.hall, 300, 0.045);
+}
 // ---------------------------------------------------------------- content data (hall-indexed)
 export const STATION_PLAQUES = [
   { hall: 0, cn: '环带主厅', en: 'THE RING CONCOURSE', letter: 'A', where: 'GRAND HALL', cool: false },
@@ -400,4 +526,18 @@ export const RING_CHARTS = [
     { cn: '环带', en: 'THE RING BAND', note: 'R 600 m' }, { cn: '六辐', en: 'SIX SPOKES' }, { cn: '环心穹顶', en: 'THE HUB DOME' },
     { cn: '对接港 · 货运月台', en: 'THE DOCK — FREIGHT DECK', note: '270°' }, { cn: '双长廊', en: 'THE TWO GALLERIES' }, { cn: '后街 · 你在这里', en: 'BACK STREET — YOU ARE HERE', hot: true },
   ] },
+];
+// R29 · star-gate lintels: axis = gate/clock axis in canvas px (hall0 short wing left → 597;
+// hall1 mirrored → 1103); copy differs per hall (主厅 = departure, 内街 = homecoming).
+export const STAR_GATE_FRIEZES = [
+  { hall: 0, cool: false, axis: 597, titleCn: '环心站 · 星门', titleEn: 'THE STAR GATE', kicker: 'RING CENTRAL · GATE 03',
+    line: '所有星路，都从这里启程。', lineEn: 'EVERY STAR-ROAD BEGINS HERE',
+    beyondCn: '门后 · 后街四铺', beyond: '星图书店 · 环心咖啡 · 钟表铺 · 花房', beyondEn: 'FOUR SHOPS BEYOND THE GATE' },
+  { hall: 1, cool: true, axis: 1103, titleCn: '环心站 · 星门', titleEn: 'THE STAR GATE', kicker: 'RING CENTRAL · FREIGHT GATE',
+    line: '门后是归途，门前是星海。', lineEn: 'BEYOND THE GATE, THE WAY HOME',
+    beyondCn: '门后 · 后街四铺', beyond: '调度室 · 热食摊 · 零件铺 · 织补铺', beyondEn: 'FOUR SHOPS BEYOND THE GATE' },
+];
+export const LOOKOUT_LINTELS = [
+  { hall: 0, cool: false, titleCn: '环心观景台', titleEn: 'THE HUB LOOKOUT', noteCn: '上夹层 · 观景台入口', noteEn: 'UPPER MEZZANINE · ENTRANCE' },
+  { hall: 1, cool: true, titleCn: '环心观景台', titleEn: 'THE HUB LOOKOUT', noteCn: '内街侧 · 观景台入口', noteEn: 'ARCADE SIDE · ENTRANCE' },
 ];

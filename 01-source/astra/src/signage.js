@@ -5,7 +5,7 @@ import { Atlas, Batch, rectQuad, wallQuad } from '../../shared/signage-core.js';
 import { RP, hallAngle, backAngle } from './ring-interior-plan.js';
 import { HALL_SHOPS, ARCADE_SIGNAGE, drawSign, drawPoster, drawPlate } from './signage-art.js';
 import { ROOM_SIGNS, ROOM_PLACEMENTS } from './signage-rooms-art.js';
-import { drawStationPlaque, drawEndFrieze, drawBackDirectory, drawRingMural, STATION_PLAQUES, END_FRIEZES, RING_CHARTS } from './signage-murals-art.js';
+import { drawStationPlaque, drawEndFrieze, drawBackDirectory, drawRingMural, drawStarGateFrieze, drawHubLookoutLintel, STATION_PLAQUES, END_FRIEZES, RING_CHARTS, STAR_GATE_FRIEZES, LOOKOUT_LINTELS } from './signage-murals-art.js';
 
 const ATLAS = 2048;
 
@@ -30,12 +30,16 @@ function paintAtlasA(scale = 1) {
   return A;
 }
 
-// ---- Atlas B: 14 shop-window posters (448x496)
+// ---- Atlas B: 14 shop-window posters (448x496) + R29: the two back-street directory boards
+// (440x480) moved here from D's R28 spot (B's last row had two free 448x496 cells) so that D
+// can give two full-width rows to the new 1700-px star-gate lintels. Same art, same world quads.
 function paintAtlasB(scale = 1) {
   const B = new Atlas(ATLAS, scale, { bg: '#0b1420' });
   for (let k = 0; k < HALL_SHOPS.length; k++) {
     B.add('poster' + k, 448, 496, (g, w, h) => drawPoster(g, w, h, HALL_SHOPS[k], k));
   }
+  const ms = muralSpecs();
+  for (let hi = 0; hi < 2; hi++) B.add('dir' + hi, 440, 480, (g, w, h) => drawBackDirectory(g, w, h, ms.dir[hi]));
   return B;
 }
 
@@ -51,8 +55,9 @@ function paintAtlasC(scale = 1) {
   return C;
 }
 
-// ---- Atlas D (R28): portal station plaques + back-street end-wall triptychs (both halls).
-// Layout (2048², shelf order): plaque0/1 1000x172 · frieze0/1 1700x300 · dir0/1 440x480 · ring0/1 900x536.
+// ---- Atlas D (R28 portal plaques + end-wall triptychs; R29 star-gate + lookout lintels).
+// R29 repack (2048², shelf order): ring0,ring1 900x536 · plaque0,plaque1 1000x172 · gate0,gate1
+// 1700x140 · frieze0,frieze1 1700x300 · lookout0,lookout1 1080x99. dir0/dir1 now live in atlas B.
 const ROOM_ICON = { shopBook: 'book', shopCafe: 'coffee', shopClock: 'clock', shopBloom: 'flower', shopOffice: 'radio', shopNoodle: 'bowl', shopParts: 'gear', shopTailor: 'thread' };
 const ROOM_TAG = { shopBook: 'BOOKS', shopCafe: 'COFFEE', shopClock: 'CLOCKS', shopBloom: 'FLOWERS', shopOffice: 'DISPATCH', shopNoodle: 'NOODLES', shopParts: 'PARTS', shopTailor: 'TAILOR' };
 let MURAL_CACHE = null;
@@ -69,10 +74,13 @@ function muralSpecs() {
 function paintAtlasD(scale = 1) {
   const D = new Atlas(ATLAS, scale, { bg: '#0b1420' });
   const ms = muralSpecs();
-  for (let hi = 0; hi < 2; hi++) D.add('plaque' + hi, 1000, 172, (g, w, h) => drawStationPlaque(g, w, h, STATION_PLAQUES[hi]));
-  for (let hi = 0; hi < 2; hi++) D.add('frieze' + hi, 1700, 300, (g, w, h) => drawEndFrieze(g, w, h, END_FRIEZES[hi]));
-  for (let hi = 0; hi < 2; hi++) D.add('dir' + hi, 440, 480, (g, w, h) => drawBackDirectory(g, w, h, ms.dir[hi]));
   for (let hi = 0; hi < 2; hi++) D.add('ring' + hi, 900, 536, (g, w, h) => drawRingMural(g, w, h, ms.ring[hi]));
+  for (let hi = 0; hi < 2; hi++) D.add('plaque' + hi, 1000, 172, (g, w, h) => drawStationPlaque(g, w, h, STATION_PLAQUES[hi]));
+  // R29: 1700x140 star-gate lintels (one cell per hall; each is drawn as two quads) …
+  for (let hi = 0; hi < 2; hi++) D.add('gate' + hi, 1700, 140, (g, w, h) => drawStarGateFrieze(g, w, h, STAR_GATE_FRIEZES[hi]));
+  for (let hi = 0; hi < 2; hi++) D.add('frieze' + hi, 1700, 300, (g, w, h) => drawEndFrieze(g, w, h, END_FRIEZES[hi]));
+  // … and 1080x99 hub-lookout lintels.
+  for (let hi = 0; hi < 2; hi++) D.add('lookout' + hi, 1080, 99, (g, w, h) => drawHubLookoutLintel(g, w, h, LOOKOUT_LINTELS[hi]));
   return D;
 }
 
@@ -189,26 +197,67 @@ export function buildSignage(gl, opts = {}) {
       const dir = hall.dir || Math.sign(hall.aFar - hall.aDoor) || 1;
       const aEnd = hall.backA1 - dir * 0.0002;
       const aP = aEnd - dir * (0.07 / 600);          // 7 cm toward the street
-      const wall = (uv, r0, r1, yc, h, tint) => {
+      const wall = (batch, uv, r0, r1, yc, h, tint) => {
         const rL = dir > 0 ? r1 : r0, rR = dir > 0 ? r0 : r1;
-        rectQuad(batchD, [P3(aP, rL, yc - h / 2), P3(aP, rR, yc - h / 2), P3(aP, rR, yc + h / 2), P3(aP, rL, yc + h / 2)], uv, tint);
+        rectQuad(batch, [P3(aP, rL, yc - h / 2), P3(aP, rR, yc - h / 2), P3(aP, rR, yc + h / 2), P3(aP, rL, yc + h / 2)], uv, tint);
       };
       // frieze over the niche: 50.6 m x 8.93 m, y −4.45..4.48 (below the brass band at 4.8)
       {
         const r0 = 580.2, r1 = 630.8, w = r1 - r0, h = w * 300 / 1700;
-        wall(D.uv('frieze' + hi), r0, r1, 0.015, h, T_MURAL);
+        wall(batchD, D.uv('frieze' + hi), r0, r1, 0.015, h, T_MURAL);
       }
-      // right flank (smaller r): shop directory 11.1 m x 12.11 m
+      // right flank (smaller r): shop directory 11.1 m x 12.11 m — R29: its cell moved to atlas B
       {
         const r0 = 580.4, r1 = 591.5, w = r1 - r0, h = w * 480 / 440;
-        wall(D.uv('dir' + hi), r0, r1, -11.2, h, T_MURAL);
+        wall(batchB, B.uv('dir' + hi), r0, r1, -11.2, h, T_MURAL);
       }
       // left flank (larger r): ring chart 20.3 m x 12.09 m
       {
         const r0 = 610.5, r1 = 630.8, w = r1 - r0, h = w * 536 / 900;
-        wall(D.uv('ring' + hi), r0, r1, -11.2, h, T_MURAL);
+        wall(batchD, D.uv('ring' + hi), r0, r1, -11.2, h, T_MURAL);
       }
     }
+  }
+
+  // ---- 7. R29 · star-gate lintels (both halls): the 47 m x 3.9 m band over each far-wall gate.
+  // Wall face: the radial plane aF = h.aFar − dir·0.0002 (buildFarWall). The band r 570.5..617.5
+  // sits between the pillars at r 570 / 618, y 2.55..6.45 (above the keystone top 2.5, below the
+  // brass belt 6.5). Overlay 8 cm into the hall. Viewer in the hall: left→right = −dir·r. Each
+  // hall is two coplanar quads split at rG ≈ 599.42 — canvas x 654 (hall0) / 1046 (hall1), a quiet
+  // gap beside the emblem (the one 1700x140 cell is cut by UV, so the seam is continuous).
+  const gatePanes = [], lookoutLintels = [];
+  {
+    const G = { r0: 570.5, r1: 617.5, y0: 2.55, y1: 6.45 };
+    const SPLIT_X = [654, 1046];
+    const P3 = (a, r, y) => [Math.cos(a) * r, y, Math.sin(a) * r];
+    for (let hi = 0; hi < 2; hi++) {
+      const hall = rp.HALLS[hi];
+      const dir = hall.dir || Math.sign(hall.aFar - hall.aDoor) || 1;
+      const aF = hall.aFar - dir * 0.0002, aP = aF - dir * (0.08 / 600);
+      const U = D.uv('gate' + hi);
+      const uAt = (r) => (dir > 0 ? (G.r1 - r) : (r - G.r0)) / (G.r1 - G.r0);
+      const rS = dir > 0 ? G.r1 - (G.r1 - G.r0) * SPLIT_X[hi] / 1700 : G.r0 + (G.r1 - G.r0) * SPLIT_X[hi] / 1700;
+      for (const [ra, rb] of [[G.r0, rS], [rS, G.r1]]) {
+        const rL = dir > 0 ? rb : ra, rR = dir > 0 ? ra : rb;
+        const u0 = uAt(rL), u1 = uAt(rR);
+        const uv = [U[0] + (U[2] - U[0]) * u0, U[1], U[0] + (U[2] - U[0]) * u1, U[3]];
+        const corners = [P3(aP, rL, G.y0), P3(aP, rR, G.y0), P3(aP, rR, G.y1), P3(aP, rL, G.y1)];
+        rectQuad(batchD, corners, uv, T_MURAL);
+        gatePanes.push({ hall: hi, r0: ra, r1: rb, rL, rR, y0: G.y0, y1: G.y1, aP, dir, u0: +u0.toFixed(5), u1: +u1.toFixed(5), corners });
+      }
+    }
+  }
+
+  // ---- 8. R29 · hub-lookout lintels (both halls): 12 m x 1.1 m over the mezzanine lookout mouth.
+  // ring-interior.js paints a blank glow band at r = LOOK.rWall (562.5), y 18.9..20.0, normal +r;
+  // overlay 8 cm into the hall at r 562.58. wallQuad(facing +1): viewer at larger r, u left→right.
+  for (let hi = 0; hi < 2; hi++) {
+    const hall = rp.HALLS[hi];
+    const rO = rp.LOOK.rWall + 0.08, half = 6 / rO, y0 = rp.LOOK.y1 + 1.7, y1 = rp.LOOK.y1 + 2.8;
+    wallQuad(batchD, D.uv('lookout' + hi), T_MURAL, hall.lookA, half, rO, y0, y1, 1);
+    const P = (a, y) => [Math.cos(a) * rO, y, Math.sin(a) * rO];
+    lookoutLintels.push({ hall: hi, a: hall.lookA, halfArc: half, r: rO, y0, y1,
+      corners: [P(hall.lookA + half, y0), P(hall.lookA - half, y0), P(hall.lookA - half, y1), P(hall.lookA + half, y1)] });
   }
 
   const passes = [
@@ -225,7 +274,13 @@ export function buildSignage(gl, opts = {}) {
     buildMs: ms, scale,
     atlases: { A: A.canvas, B: B.canvas, C: C.canvas, D: D.canvas },
     atlasSizes: { A: [A.canvas.width, A.canvas.height], B: [B.canvas.width, B.canvas.height], C: [C.canvas.width, C.canvas.height], D: [D.canvas.width, D.canvas.height] },
-    muralRegions: { plaque: D.region('plaque0'), frieze: D.region('frieze0'), dir: D.region('dir0'), ring: D.region('ring0') },
+    muralRegions: {
+      plaque: D.region('plaque0'), frieze: D.region('frieze0'), ring: D.region('ring0'),
+      gate0: D.region('gate0'), gate1: D.region('gate1'), lookout0: D.region('lookout0'), lookout1: D.region('lookout1'),
+      dir0: B.region('dir0'), dir1: B.region('dir1'),
+    },
+    atlasRegions: { B: B.reg, D: D.reg },
+    gatePanes, lookoutLintels,
   };
 }
 
