@@ -20,7 +20,7 @@ import { ROUTES, routeById } from './routes.js';
 import { LORE } from './lore.js';
 // Round 15 画中世界：露台画架 = 通往 ASTRA 的门
 import { createPortal, RETURN_POSE } from './portal.js';
-// R27/R28 · Canvas 2D 贴图：露台立牌（图集 A）+ 大道灯杆旗 / 步道立牌（图集 B，shared/signage-core.js）
+// R27/R28/R29 · Canvas 2D 贴图：露台立牌（图集 A）+ 大道灯杆旗 / 步道立牌（图集 B）+ 地标占位升级（图集 C，shared/signage-core.js）
 import { buildCieloSignage } from './signage.js';
 
 const canvas = document.getElementById('c');
@@ -274,10 +274,11 @@ scenePx = clampPx(scenePx);
 layout();
 const quadMesh = quad(gl);
 
-// ---------------------------------------------------------------- Canvas 2D signage (R27 · B2 → R28 · 大道)
-// Two 2048² atlases (1024² on touch / low quality) painted at boot: A = terrace boards (5 quads),
-// B = 26 lamp-post banners × 2 faces + 4 promenade boards (56 quads). Uploaded once and drawn as
-// opaque world-space quads in two extra passes before the sky. Disable with ?no=signage.
+// ---------------------------------------------------------------- Canvas 2D signage (R27 · B2 → R28 · 大道 → R29 · 地标)
+// Three 2048² atlases (1024² on touch / low quality) painted at boot: A = terrace boards (5 quads),
+// B = 26 lamp-post banners × 2 faces + 4 promenade boards (56 quads), C = five landmark paintings
+// replacing the old placeholders (5 quads). Uploaded once and drawn as opaque world-space quads in
+// three extra passes before the sky. Disable with ?no=signage.
 let SIGNAGE = null;
 try {
   if (!OFF.has('signage')) {
@@ -1059,9 +1060,9 @@ function drawFrame(now) {
     }
   }
 
-  // ---- 3d. Canvas 2D 贴图（图集 A：露台立牌；图集 B：大道灯杆旗 + 步道立牌）--------------------
+  // ---- 3d. Canvas 2D 贴图（图集 A：露台立牌；图集 B：大道灯杆旗 + 步道立牌；图集 C：地标占位升级）----
   // 独立的不透明 pass：depth test + polygon offset，放在所有实体（含 inst）之后、天空之前。
-  // 两张图集共用同一 uDim，逐 pass 绑纹理各画一次（+2 draw calls）。
+  // 三张图集共用同一 uDim，逐 pass 绑纹理各画一次（+3 draw calls）。
   // 贴图不受光：按昼夜（curLook.night）压一点亮度，避免夜里像灯箱一样抢戏。
   if (SIGNAGE && !OFF.has('signage') && SIGNAGE.passes.length) {
     gl.enable(gl.DEPTH_TEST);

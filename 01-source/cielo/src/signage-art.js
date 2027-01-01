@@ -1617,3 +1617,415 @@ export function drawAveMarket(g, W, H) {
   aveFooter(g, pw, ph, { left: '白城抄本 · 卷一 · 市集', right: '树影下，傍晚' });
   aveClose(g, px, py, pw, ph);
 }
+
+// ================================================================ R29 · LANDMARK ATLAS C
+// Five cells for the placeholder upgrades (opera stage backdrop, opera frieze, station name
+// board, ticket-hall departures board + ring-line map). Deep cobalt / ivory / gold / coral,
+// serif Chinese + small tracked English, almanac voice. Every cell is full-bleed (the atlas
+// background beyond the cells stays transparent).
+export const LM_CELL = {
+  curtain: [1260, 1016],       // 25.2 × 20.4 m @ 50 px/m
+  departures: [760, 660],      // 7.6 × 6.6 m @ 100 px/m (ticket-hall left mural)
+  ringMap: [760, 660],         // 6.0 × 5.21 m @ 126.7 px/m (station-front left bay)
+  stationName: [1960, 112],    // 28.0 × 1.6 m @ 70 px/m
+  operaFrieze: [1940, 60],     // 38.8 × 1.2 m @ 50 px/m
+};
+// curtain is 1260×1016 px stretched over 25.2×20.4 m (nominal 50 px/m; 49.8 vertically, 0.4%
+// — keeps the cloth exactly covering y 3.6..24.0). ringMap is 760×660 px shown on the 6.0 m-wide
+// station-front bay (126.7 px/m). The rest are exact: 100 / 70 / 50 px/m.
+export const LM_PX_PER_M = { curtain: 50, departures: 100, ringMap: 126.7, stationName: 70, operaFrieze: 50 };
+const LM = {
+  ivory: '#fdf6e4', ivoryD: '#f0e2be', gold: '#e8b45f', goldL: '#ffd98a', goldB: '#ffe9b8', goldD: '#b8823a',
+  coral: '#ef8a6c', coralD: '#d0604c', teal: '#5fc2b8', tealD: '#2f8f86',
+};
+
+// a row of small pale Beaux-Arts houses with lit windows (used for the painted white city)
+function lmCity(g, x0, x1, base, hMin, hMax, seed, o = {}) {
+  const rnd = mulberry32(seed);
+  const col = o.col || '#f6eeda', roof = o.roof || '#3a4ab2', dome = o.dome || '#4fae9f', win = o.win || '#ffd27a';
+  let x = x0;
+  while (x < x1 - 12) {
+    const w = 15 + rnd() * 26, h = hMin + rnd() * (hMax - hMin), kind = rnd();
+    g.fillStyle = col; g.fillRect(x, base - h, w, h + 6);
+    g.fillStyle = 'rgba(38,50,118,0.28)'; g.fillRect(x + w - Math.max(3, w * 0.24), base - h, Math.max(3, w * 0.24), h + 6);
+    if (kind < 0.3) {
+      g.fillStyle = roof; g.beginPath(); g.moveTo(x - 2, base - h); g.lineTo(x + w * 0.2, base - h - 9 - rnd() * 9); g.lineTo(x + w * 0.8, base - h - 9 - rnd() * 9); g.lineTo(x + w + 2, base - h); g.closePath(); g.fill();
+    } else if (kind < 0.52) {
+      const r = Math.min(w * 0.44, 12);
+      g.fillStyle = dome; g.beginPath(); g.arc(x + w / 2, base - h, r, Math.PI, 0); g.fill();
+      g.fillStyle = LM.goldL; g.beginPath(); g.arc(x + w / 2, base - h - r - 2, 2.2, 0, TAU); g.fill();
+    } else if (kind < 0.7) {
+      const sh = 12 + rnd() * 20;
+      g.fillStyle = roof; g.beginPath(); g.moveTo(x + w * 0.16, base - h); g.lineTo(x + w * 0.5, base - h - sh); g.lineTo(x + w * 0.84, base - h); g.closePath(); g.fill();
+    }
+    if (o.win !== null) {
+      const cols = Math.max(1, Math.floor(w / 8)), rows = Math.max(1, Math.floor(h / 12));
+      for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+        if (rnd() < 0.4) continue;
+        g.globalAlpha = 0.55 + rnd() * 0.4; g.fillStyle = win;
+        g.fillRect(x + 3 + i * ((w - 6) / cols), base - h + 5 + j * ((h - 8) / rows), 2.8, 4.2);
+      }
+      g.globalAlpha = 1;
+    }
+    x += w + 2 + rnd() * 9;
+  }
+}
+
+// ---- C1 · 歌剧院舞台大幕《鲸过塔尖》第三幕 · 1260×1016 = 25.2 × 20.4 m @ 50 px/m
+// The parted velvet drapes (local x ±3.1..±9.1 at zc = -14.85 → world x 118.85, 5.15 m in front
+// of the cloth) hide everything but the middle band: from view 57 the visible backdrop is
+// local x ≈ ±4.05 (cell x 428..832) × world y 3.6..19.4. Moon, the whale carrying the little
+// white city, the white city + its spire and the title cartouche are all composed inside that
+// window; the outer 3.5 m each side continues the sky, far city and cloud sea for close cameras.
+export function drawCurtain(g, W, H) {
+  // 1 · night sky + horizon glow
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#050a2c'); sky.addColorStop(0.26, '#0e1854'); sky.addColorStop(0.5, '#1e2c84');
+  sky.addColorStop(0.66, '#4a3a94'); sky.addColorStop(0.77, '#a2507a'); sky.addColorStop(0.86, '#e88a66'); sky.addColorStop(1, '#f6c48a');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  const glow = g.createRadialGradient(650, 760, 30, 650, 760, 880);
+  glow.addColorStop(0, 'rgba(255,200,136,0.55)'); glow.addColorStop(0.36, 'rgba(238,136,110,0.24)'); glow.addColorStop(1, 'rgba(238,136,110,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  // 2 · stars
+  const rnd = mulberry32(0x2911);
+  for (let i = 0; i < 380; i++) {
+    const x = 40 + rnd() * (W - 80), y = 34 + rnd() * 600, r = 0.55 + rnd() * 1.9;
+    const a = (0.28 + rnd() * 0.6) * Math.max(0.12, 1 - y / 700);
+    g.fillStyle = 'rgba(255,244,214,' + a.toFixed(2) + ')'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+  for (const [sx, sy, sr, sa] of [[372, 150, 8, 0.95], [558, 104, 5.4, 0.85], [878, 128, 6.6, 0.9], [968, 288, 5, 0.8], [452, 352, 4.2, 0.72], [858, 432, 4.6, 0.72], [300, 318, 4.4, 0.7], [1040, 178, 4.8, 0.75], [648, 158, 4, 0.7], [236, 476, 4.2, 0.6], [1132, 404, 4.6, 0.6], [820, 214, 3.6, 0.8], [498, 256, 3.2, 0.7], [130, 232, 4, 0.6]]) {
+    star4(g, sx, sy, sr, '#fff3cf', sa); g.fillStyle = 'rgba(255,244,210,' + (sa * 0.5).toFixed(2) + ')'; g.beginPath(); g.arc(sx, sy, sr * 0.5, 0, TAU); g.fill();
+  }
+  // 3 · the moon (upper right of the visible window)
+  const mx = 742, my = 335;
+  const mg = g.createRadialGradient(mx, my, 20, mx, my, 130);
+  mg.addColorStop(0, 'rgba(255,228,158,0.55)'); mg.addColorStop(0.35, 'rgba(255,206,140,0.24)'); mg.addColorStop(1, 'rgba(255,206,140,0)');
+  g.fillStyle = mg; g.beginPath(); g.arc(mx, my, 130, 0, TAU); g.fill();
+  g.fillStyle = '#fff4cf'; g.beginPath(); g.arc(mx, my, 34, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(240,206,142,0.55)'; for (const [dx, dy, r] of [[-10, -8, 6.5], [9, 7, 8], [-6, 13, 4.5], [14, -12, 4]]) { g.beginPath(); g.arc(mx + dx, my + dy, r, 0, TAU); g.fill(); }
+  g.strokeStyle = 'rgba(255,240,200,0.45)'; g.lineWidth = 1.6; g.beginPath(); g.arc(mx, my, 40, 0, TAU); g.stroke();
+  // birds near the moon
+  g.strokeStyle = 'rgba(255,236,204,0.72)'; g.lineWidth = 1.8; g.lineCap = 'round';
+  for (const [bx, by, s] of [[808, 386, 1], [824, 398, 0.8], [792, 402, 0.72], [676, 276, 0.8]]) {
+    g.beginPath(); g.moveTo(bx - 6 * s, by); g.quadraticCurveTo(bx - 3 * s, by - 4 * s, bx, by - 0.5 * s); g.quadraticCurveTo(bx + 3 * s, by - 4 * s, bx + 6 * s, by); g.stroke();
+  }
+  // 4 · thin high clouds
+  for (const [cx, cy, w, a] of [[290, 600, 300, 0.18], [980, 620, 340, 0.16], [660, 636, 420, 0.16], [130, 664, 240, 0.18], [1130, 674, 260, 0.18]]) cloud(g, cx, cy, w, '#ffd9b8', a);
+  // 5 · far skyline silhouette
+  skyline(g, 640, 736, 1040, 132, 'rgba(176,192,244,0.36)');
+  // 6 · the cloud sea bank behind the city
+  for (const [cx, cy, w, col, a] of [[190, 716, 300, '#eaa887', 0.82], [560, 724, 360, '#f7c496', 0.86], [1040, 716, 330, '#eaa887', 0.82], [80, 738, 260, '#a07ab0', 0.85], [1180, 738, 260, '#a07ab0', 0.85], [420, 736, 320, '#c98aa4', 0.7], [880, 736, 320, '#c98aa4', 0.7]]) cloud(g, cx, cy, w, col, a);
+  // 7 · the whale gliding left → right over the spire, warm rim against the night
+  const wx = 640, wy = 538, ww = 356, wl = ww / 2;
+  const wg = g.createRadialGradient(wx, wy + 20, 30, wx, wy + 20, 300);
+  wg.addColorStop(0, 'rgba(246,168,132,0.26)'); wg.addColorStop(1, 'rgba(246,168,132,0)');
+  g.fillStyle = wg; g.beginPath(); g.arc(wx, wy + 20, 300, 0, TAU); g.fill();
+  whale(g, wx, wy, ww, { col: '#1b2c86', belly: '#b9d3ee' });
+  g.save(); g.strokeStyle = 'rgba(255,214,164,0.86)'; g.lineWidth = 2.8; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(wx + wl * 0.9, wy - wl * 0.2); g.bezierCurveTo(wx + wl * 0.52, wy - wl * 0.54, wx - wl * 0.02, wy - wl * 0.52, wx - wl * 0.42, wy - wl * 0.34); g.stroke();
+  g.strokeStyle = 'rgba(126,160,236,0.5)'; g.lineWidth = 4; g.beginPath(); g.moveTo(wx - wl * 0.5, wy + wl * 0.12); g.quadraticCurveTo(wx - wl * 0.9, wy + wl * 0.34, wx - wl * 1.02, wy + wl * 0.26); g.stroke();
+  g.restore();
+  // 8 · the little white city riding on the whale's back (鲸驮城)
+  g.fillStyle = '#1b2c86'; g.beginPath(); g.ellipse(666, 464, 82, 21, -0.02, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(255,214,164,0.5)'; g.beginPath(); g.ellipse(662, 447, 60, 4.4, -0.03, 0, TAU); g.fill();
+  const crnd = mulberry32(0x2912);
+  for (let i = 0; i < 9; i++) {
+    const bx = 604 + i * 14 + crnd() * 4, bh = 20 + crnd() * 24, bw = 9 + crnd() * 7;
+    g.fillStyle = i % 3 === 0 ? '#fff3d8' : '#f0e4c8'; g.fillRect(bx, 460 - bh, bw, bh + 8);
+    g.fillStyle = 'rgba(36,48,118,0.32)'; g.fillRect(bx + bw - 2.5, 460 - bh, 2.5, bh + 8);
+    if (i === 4) { g.fillStyle = LM.teal; g.beginPath(); g.arc(bx + bw / 2, 460 - bh, 7, Math.PI, 0); g.fill(); g.fillStyle = LM.goldL; g.beginPath(); g.arc(bx + bw / 2, 460 - bh - 9, 2, 0, TAU); g.fill(); }
+    else if (i % 2) { g.fillStyle = '#3a4ab2'; g.beginPath(); g.moveTo(bx - 1, 460 - bh); g.lineTo(bx + bw / 2, 460 - bh - 8); g.lineTo(bx + bw + 1, 460 - bh); g.closePath(); g.fill(); }
+    g.fillStyle = '#ffd78a'; for (let k = 0; k < 2; k++) g.fillRect(bx + 2.4, 460 - bh + 6 + k * 7, 2.4, 3.6);
+  }
+  g.fillStyle = '#f8f0da'; g.fillRect(648, 408, 12, 34); g.fillStyle = LM.goldL; g.beginPath(); g.arc(654, 404, 4, 0, TAU); g.fill(); g.fillRect(652.6, 390, 2.8, 14);
+  // 9 · the white city below (two pale rows + two strong rows)
+  lmCity(g, 70, 380, 734, 22, 50, 0x11, { col: 'rgba(206,216,248,0.8)', roof: 'rgba(104,120,204,0.72)', dome: 'rgba(112,180,178,0.72)', win: 'rgba(255,222,154,0.7)' });
+  lmCity(g, 900, 1190, 734, 22, 50, 0x12, { col: 'rgba(206,216,248,0.8)', roof: 'rgba(104,120,204,0.72)', dome: 'rgba(112,180,178,0.72)', win: 'rgba(255,222,154,0.7)' });
+  lmCity(g, 310, 452, 738, 22, 46, 0x21, { col: '#e6e2e6', roof: '#4a55b8', dome: '#59b3aa', win: '#ffd27a' });
+  lmCity(g, 828, 980, 738, 22, 46, 0x22, { col: '#e6e2e6', roof: '#4a55b8', dome: '#59b3aa', win: '#ffd27a' });
+  lmCity(g, 452, 606, 740, 28, 62, 0x23, { col: '#f8f0da', roof: '#3f4cb8', dome: '#54b3a8', win: '#ffd88c' });
+  lmCity(g, 668, 828, 740, 28, 62, 0x24, { col: '#f8f0da', roof: '#3f4cb8', dome: '#54b3a8', win: '#ffd88c' });
+  // 10 · cloud puffs in front of the side clusters
+  for (const [cx, cy, w, col, a] of [[330, 730, 240, '#f6be96', 0.86], [950, 730, 250, '#f4b490', 0.86], [120, 744, 260, '#b98aa8', 0.9], [1140, 744, 260, '#b98aa8', 0.9]]) cloud(g, cx, cy, w, col, a);
+  // 11 · the central white tower — teal dome, needle spire, lit windows; its needle passes in front of the whale's belly
+  g.fillStyle = '#f8f0da'; g.fillRect(608, 690, 60, 54);
+  g.fillStyle = 'rgba(36,48,118,0.26)'; g.fillRect(650, 690, 18, 54);
+  g.fillStyle = '#e9dcbe'; g.fillRect(600, 684, 76, 8); g.fillRect(604, 700, 68, 3.6);
+  g.fillStyle = '#f8f0da'; g.fillRect(618, 652, 40, 36);
+  g.fillStyle = '#e9dcbe'; g.fillRect(612, 648, 52, 6);
+  g.fillStyle = LM.teal; g.beginPath(); g.arc(638, 650, 22, Math.PI, 0); g.fill();
+  g.fillStyle = 'rgba(150,230,214,0.75)'; g.beginPath(); g.arc(632, 648, 11, Math.PI, 0); g.fill();
+  g.fillStyle = LM.gold; g.fillRect(636.6, 596, 3, 36); g.beginPath(); g.arc(638.1, 594, 4.6, 0, TAU); g.fill();
+  g.fillStyle = '#ffe6ad'; g.beginPath(); g.arc(638.1, 593.2, 1.9, 0, TAU); g.fill();
+  g.fillStyle = '#ffd27a'; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) g.fillRect(616 + i * 12, 708 + j * 12, 5, 7);
+  g.fillStyle = 'rgba(28,38,98,0.6)'; g.fillRect(630, 722, 16, 22);
+  g.fillStyle = '#ffe6ad'; g.fillRect(634, 728, 8, 16);
+  for (const sx of [596, 672]) { g.fillStyle = '#efe6cc'; g.fillRect(sx, 704, 9, 40); g.fillStyle = '#3f4cb8'; g.beginPath(); g.moveTo(sx - 1, 704); g.lineTo(sx + 4.5, 690); g.lineTo(sx + 10, 704); g.closePath(); g.fill(); g.fillStyle = LM.goldL; g.beginPath(); g.arc(sx + 4.5, 688, 1.8, 0, TAU); g.fill(); }
+  // 12 · title cartouche (full-width band; gold rules + margin captions)
+  const by0 = 716, by1 = 870;
+  const band = g.createLinearGradient(0, by0, 0, by1);
+  band.addColorStop(0, 'rgba(8,12,44,0.94)'); band.addColorStop(0.45, 'rgba(19,30,90,0.95)'); band.addColorStop(1, 'rgba(6,10,36,0.96)');
+  g.fillStyle = band; g.fillRect(0, by0, W, by1 - by0);
+  g.fillStyle = LM.gold; g.fillRect(0, by0, W, 2.6); g.fillStyle = 'rgba(255,236,190,0.9)'; g.fillRect(0, by0, W, 0.9);
+  g.fillStyle = LM.gold; g.fillRect(0, by1 - 2.6, W, 2.6);
+  g.fillStyle = 'rgba(255,224,160,0.32)'; g.fillRect(0, by0 + 6, W, 1); g.fillRect(0, by1 - 7, W, 1);
+  // The band spans the whole 25.2 m cloth for a clean painted rule, but ONLY the centre block is
+  // lettered: from the auditorium the velvet drapes leave just local x ≈ ±4.05 visible, so any
+  // side caption would peek out as a clipped fragment beside the title. The margins stay dark
+  // with the gold rules and a quiet row of tiny stars.
+  for (const sx of [150, 190, 230, 270, 310, 350, 910, 950, 990, 1030, 1070, 1110]) star4(g, sx, by0 + 78, 4.2, 'rgba(255,226,170,0.55)', 0.9);
+  text(g, '白城歌剧院 · 本季歌剧', 630, 752, { px: 25, weight: 600, fam: F_SERIF, color: '#f6dfb0', sp: 4, align: 'center' });
+  text(g, '鲸过塔尖', 633, 832, { px: 82, weight: 700, fam: F_SERIF, color: 'rgba(4,8,30,0.9)', sp: 14, align: 'center' });
+  const tg = g.createLinearGradient(0, 760, 0, 838);
+  tg.addColorStop(0, '#fffbe8'); tg.addColorStop(0.46, '#ffe4a8'); tg.addColorStop(0.72, '#f6c068'); tg.addColorStop(1, '#dfa046');
+  text(g, '鲸过塔尖', 630, 828, { px: 82, weight: 700, fam: F_SERIF, color: tg, sp: 14, align: 'center' });
+  for (const sx of [421, 839]) { diamond(g, sx, 801, 5.6, LM.goldL); diamond(g, sx, 815, 2.6, LM.gold); }
+  text(g, '第三幕 · 塔尖上的城', 686, 855, { px: 21, weight: 600, fam: F_SERIF, color: '#fff2d6', sp: 2, align: 'right' });
+  text(g, '· ACT III', 698, 854, { px: 18, weight: 700, fam: F_LAT, color: '#ffe0a0', sp: 3 });
+  // 13 · foreground below the cartouche
+  const fg = g.createLinearGradient(0, by1, 0, H);
+  fg.addColorStop(0, '#131b56'); fg.addColorStop(0.55, '#0b1240'); fg.addColorStop(1, '#05082a');
+  g.fillStyle = fg; g.fillRect(0, by1, W, H - by1);
+  for (const [cx, cy, w, col, a] of [[120, 966, 200, '#26327e', 0.9], [400, 982, 240, '#1d286e', 0.9], [820, 978, 250, '#1d286e', 0.9], [1110, 962, 220, '#26327e', 0.9], [628, 1008, 340, '#131b54', 0.95]]) cloud(g, cx, cy, w, col, a);
+  g.fillStyle = 'rgba(255,214,164,0.35)'; g.fillRect(0, by1, 300, 1.6); g.fillRect(W - 280, by1, 280, 1.6);
+  // 14 · painterly vignette + gold border
+  const vg = g.createRadialGradient(W / 2, 470, 320, W / 2, 500, 760);
+  vg.addColorStop(0, 'rgba(4,6,26,0)'); vg.addColorStop(1, 'rgba(4,6,26,0.62)');
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  const side = g.createLinearGradient(0, 0, 110, 0);
+  side.addColorStop(0, 'rgba(4,6,26,0.66)'); side.addColorStop(1, 'rgba(4,6,26,0)');
+  g.fillStyle = side; g.fillRect(0, 0, 110, H);
+  const side2 = g.createLinearGradient(W, 0, W - 110, 0);
+  side2.addColorStop(0, 'rgba(4,6,26,0.66)'); side2.addColorStop(1, 'rgba(4,6,26,0)');
+  g.fillStyle = side2; g.fillRect(W - 110, 0, 110, H);
+  g.save(); g.strokeStyle = LM.gold; g.lineWidth = 4; rr(g, 9, 9, W - 18, H - 18, 3); g.stroke();
+  g.strokeStyle = 'rgba(255,226,170,0.6)'; g.lineWidth = 1.3; rr(g, 17, 17, W - 34, H - 34, 2); g.stroke();
+  for (const [cx, cy] of [[10, 10], [W - 10, 10], [10, H - 10], [W - 10, H - 10]]) diamond(g, cx, cy, 7, LM.goldL);
+  g.restore();
+}
+
+// small ring-line emblem: a gold loop with station beads and a coral express bead
+function lmRingMark(g, cx, cy, r) {
+  g.save();
+  g.strokeStyle = LM.gold; g.lineWidth = Math.max(2.6, r * 0.17); g.beginPath(); g.arc(cx, cy, r * 0.92, 0, TAU); g.stroke();
+  g.strokeStyle = 'rgba(255,236,190,0.85)'; g.lineWidth = 1.1; g.beginPath(); g.arc(cx, cy, r * 1.02, 0, TAU); g.stroke();
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + 0.24; g.fillStyle = LM.goldL; g.beginPath(); g.arc(cx + Math.cos(a) * r * 0.92, cy + Math.sin(a) * r * 0.92, r * 0.12, 0, TAU); g.fill(); }
+  g.fillStyle = LM.coral; g.beginPath(); g.arc(cx + Math.cos(-0.86) * r * 0.92, cy + Math.sin(-0.86) * r * 0.92, r * 0.21, 0, TAU); g.fill();
+  g.fillStyle = LM.gold; g.beginPath(); g.arc(cx, cy, r * 0.3, 0, TAU); g.fill();
+  g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(cx - r * 0.08, cy - r * 0.08, r * 0.1, 0, TAU); g.fill();
+  g.restore();
+}
+
+// navy enamel plaque ground + gold frame (shared by the three flat landmark boards)
+function lmNavy(g, W, H, seed) {
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0a1342'); bg.addColorStop(0.45, '#142a78'); bg.addColorStop(1, '#081136');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const sh = g.createLinearGradient(0, 0, 0, H * 0.5);
+  sh.addColorStop(0, 'rgba(120,150,255,0.18)'); sh.addColorStop(1, 'rgba(120,150,255,0)');
+  g.fillStyle = sh; g.fillRect(0, 0, W, H * 0.5);
+  const rnd = mulberry32(seed);
+  const n = Math.round((W * H) / 4200);
+  for (let i = 0; i < n; i++) {
+    const x = rnd() * W, y = rnd() * H;
+    g.fillStyle = 'rgba(255,236,190,' + (0.04 + rnd() * 0.13).toFixed(2) + ')';
+    g.beginPath(); g.arc(x, y, 0.5 + rnd() * 1.4, 0, TAU); g.fill();
+  }
+  g.save();
+  g.strokeStyle = LM.gold; g.lineWidth = 4.5; rr(g, 6, 6, W - 12, H - 12, 5); g.stroke();
+  g.strokeStyle = 'rgba(255,226,170,0.5)'; g.lineWidth = 1.2; rr(g, 13, 13, W - 26, H - 26, 2.5); g.stroke();
+  for (const [cx, cy] of [[14, 14], [W - 14, 14], [14, H - 14], [W - 14, H - 14]]) diamond(g, cx, cy, 4.2, LM.goldL);
+  g.restore();
+}
+
+// ---- C3 · 车站正门站名板 · 1960×112 = 28.0 × 1.6 m @ 70 px/m (lacquer cobalt + gold/ivory)
+export function drawStationName(g, W, H) {
+  const bg = g.createLinearGradient(0, 0, W, 0);
+  bg.addColorStop(0, '#081238'); bg.addColorStop(0.5, '#152c80'); bg.addColorStop(1, '#081238');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const vbg = g.createLinearGradient(0, 0, 0, H);
+  vbg.addColorStop(0, 'rgba(130,160,255,0.22)'); vbg.addColorStop(0.45, 'rgba(130,160,255,0)'); vbg.addColorStop(1, 'rgba(0,0,20,0.38)');
+  g.fillStyle = vbg; g.fillRect(0, 0, W, H);
+  const rnd = mulberry32(0x31a1);
+  for (let i = 0; i < 240; i++) {
+    const x = 20 + rnd() * (W - 40), y = 14 + rnd() * (H - 28);
+    g.fillStyle = 'rgba(255,236,190,' + (0.06 + rnd() * 0.26).toFixed(2) + ')';
+    g.beginPath(); g.arc(x, y, 0.6 + rnd() * 1.4, 0, TAU); g.fill();
+  }
+  g.save();
+  g.strokeStyle = LM.gold; g.lineWidth = 5; rr(g, 5.5, 5.5, W - 11, H - 11, 3); g.stroke();
+  g.strokeStyle = 'rgba(255,226,170,0.55)'; g.lineWidth = 1.4; rr(g, 13, 13, W - 26, H - 26, 2); g.stroke();
+  for (const [cx, cy] of [[14, 14], [W - 14, 14], [14, H - 14], [W - 14, H - 14]]) diamond(g, cx, cy, 4.6, LM.goldL);
+  g.restore();
+  // centre title
+  text(g, '白城中央车站', 983, 77, { px: 68, weight: 700, fam: F_SERIF, color: 'rgba(4,8,30,0.85)', sp: 12, align: 'center' });
+  const tg = g.createLinearGradient(0, 14, 0, 78);
+  tg.addColorStop(0, '#fffbe9'); tg.addColorStop(0.5, '#ffedc4'); tg.addColorStop(1, '#f2c377');
+  text(g, '白城中央车站', 980, 74, { px: 68, weight: 700, fam: F_SERIF, color: tg, sp: 12, align: 'center' });
+  text(g, 'CIELO CENTRAL', 980, 97, { px: 19, weight: 600, fam: F_LAT, color: '#ffe2a8', sp: 10, align: 'center' });
+  // left block: ring line
+  lmRingMark(g, 132, 56, 24);
+  text(g, '白城环线', 172, 52, { px: 30, weight: 600, fam: F_SERIF, color: '#ffe8b8', sp: 5 });
+  text(g, 'THE RING LINE', 174, 74, { px: 13, weight: 600, fam: F_SANS, color: LM.gold, sp: 4 });
+  rule(g, 358, 700, 56, 'rgba(232,180,95,0.7)', 1.3);
+  for (let i = 0; i < 6; i++) diamond(g, 384 + i * 50, 56, i === 2 ? 5 : 3.2, i === 2 ? LM.goldL : LM.gold);
+  // right block: the loop takes 26 minutes
+  text(g, '一圈 · 二十六分钟', 1790, 52, { px: 27, weight: 600, fam: F_SERIF, color: '#ffe8b8', sp: 3, align: 'right' });
+  text(g, 'TWENTY-SIX MINUTES AROUND THE CITY', 1788, 74, { px: 13, weight: 600, fam: F_SANS, color: LM.gold, sp: 3, align: 'right' });
+  rule(g, 1240, 1412, 56, 'rgba(232,180,95,0.7)', 1.3);
+  for (let i = 0; i < 4; i++) diamond(g, 1266 + i * 44, 56, i === 1 ? 5 : 3.2, i === 1 ? LM.goldL : LM.gold);
+}
+
+// ---- C6 · 歌剧院柱廊檐壁铭文 · 1940×60 = 38.8 × 1.2 m @ 50 px/m (gold type on deep cobalt)
+export function drawOperaFrieze(g, W, H) {
+  const bg = g.createLinearGradient(0, 0, W, 0);
+  bg.addColorStop(0, '#07102e'); bg.addColorStop(0.28, '#0e1c5a'); bg.addColorStop(0.5, '#1b3090'); bg.addColorStop(0.72, '#0e1c5a'); bg.addColorStop(1, '#07102e');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const gl = g.createRadialGradient(W / 2, 31, 20, W / 2, 31, 560);
+  gl.addColorStop(0, 'rgba(255,206,130,0.24)'); gl.addColorStop(1, 'rgba(255,206,130,0)');
+  g.fillStyle = gl; g.fillRect(0, 0, W, H);
+  const rnd = mulberry32(0x51f2);
+  for (let i = 0; i < 210; i++) { const x = rnd() * W, y = 6 + rnd() * 48; g.fillStyle = 'rgba(255,236,190,' + (0.05 + rnd() * 0.22).toFixed(2) + ')'; g.beginPath(); g.arc(x, y, 0.5 + rnd() * 1.1, 0, TAU); g.fill(); }
+  g.fillStyle = LM.gold; g.fillRect(0, 0, W, 3); g.fillRect(0, H - 3, W, 3);
+  g.fillStyle = 'rgba(255,236,190,0.85)'; g.fillRect(0, 0.6, W, 0.9); g.fillRect(0, H - 3, W, 0.9);
+  // left block
+  sunEmblem(g, 62, 30, 13.5, { rays: 12 });
+  text(g, '白城歌剧院', 88, 26.5, { px: 23, weight: 600, fam: F_SERIF, color: '#ffeac2', sp: 4 });
+  text(g, 'THE OPERA HOUSE', 90, 45.5, { px: 12, weight: 600, fam: F_SANS, color: LM.gold, sp: 3.8 });
+  // right block
+  text(g, '本季歌剧', 1856, 26.5, { px: 23, weight: 600, fam: F_SERIF, color: '#ffeac2', sp: 4, align: 'right' });
+  text(g, 'OPERA SEASON · ACT III', 1854, 45.5, { px: 12, weight: 600, fam: F_SANS, color: LM.gold, sp: 3.4, align: 'right' });
+  // diamond fillers
+  for (const [x0, x1] of [[300, 690], [1250, 1620]]) {
+    rule(g, x0, x1, 30, 'rgba(232,180,95,0.7)', 1.3);
+    for (let i = 0; i < 7; i++) diamond(g, x0 + 34 + i * ((x1 - x0 - 68) / 6), 30, i === 3 ? 5 : 3, i === 3 ? LM.goldL : LM.gold);
+  }
+  // main title
+  text(g, '歌剧院 ·《鲸过塔尖》', 973, 44, { px: 44, weight: 700, fam: F_SERIF, color: 'rgba(3,6,24,0.92)', sp: 5, align: 'center' });
+  const tg = g.createLinearGradient(0, 5, 0, 48);
+  tg.addColorStop(0, '#fffbe9'); tg.addColorStop(0.45, '#ffe6ad'); tg.addColorStop(1, '#e9b055');
+  text(g, '歌剧院 ·《鲸过塔尖》', 970, 43, { px: 44, weight: 700, fam: F_SERIF, color: tg, sp: 5, align: 'center' });
+}
+
+// ---- C4a · 售票厅壁画 · 发车时刻 DEPARTURES · 760×660 = 7.6 × 6.6 m @ 100 px/m
+export function drawDepartures(g, W, H) {
+  lmNavy(g, W, H, 0x4a11);
+  const hg = g.createLinearGradient(0, 14, 0, 108);
+  hg.addColorStop(0, 'rgba(40,64,170,0.55)'); hg.addColorStop(1, 'rgba(15,26,80,0.2)');
+  g.fillStyle = hg; g.fillRect(18, 16, W - 36, 90);
+  sunEmblem(g, 62, 60, 20, { rays: 12 });
+  text(g, '发车时刻', 101, 72, { px: 54, weight: 700, fam: F_SERIF, color: 'rgba(4,8,28,0.9)', sp: 8 });
+  const tg = g.createLinearGradient(0, 24, 0, 76);
+  tg.addColorStop(0, '#fffbe9'); tg.addColorStop(0.5, '#ffedc4'); tg.addColorStop(1, '#f2c377');
+  text(g, '发车时刻', 98, 70, { px: 54, weight: 700, fam: F_SERIF, color: tg, sp: 8 });
+  text(g, 'DEPARTURES', 102, 96, { px: 16, weight: 600, fam: F_SANS, color: LM.gold, sp: 7 });
+  text(g, '白城中央车站', 722, 56, { px: 25, weight: 600, fam: F_SERIF, color: '#ffe8b8', sp: 3, align: 'right' });
+  text(g, 'CIELO CENTRAL · TICKET HALL', 720, 78, { px: 11, weight: 600, fam: F_SANS, color: LM.gold, sp: 2.6, align: 'right' });
+  text(g, '环线 · THE RING LINE', 720, 97, { px: 12, weight: 600, fam: F_SANS, color: 'rgba(253,246,228,0.84)', sp: 2, align: 'right' });
+  g.fillStyle = LM.gold; g.fillRect(30, 112, W - 60, 2.6); g.fillStyle = 'rgba(255,238,196,0.8)'; g.fillRect(30, 112, W - 60, 0.8);
+  // column labels
+  text(g, '时刻 · TIME', 54, 143, { px: 19, weight: 600, fam: F_SANS, color: '#ffd98a', sp: 2.4 });
+  text(g, '目的地 · DESTINATION', 212, 143, { px: 19, weight: 600, fam: F_SANS, color: '#ffd98a', sp: 2.4 });
+  text(g, '站台 · PLAT.', 708, 143, { px: 19, weight: 600, fam: F_SANS, color: '#ffd98a', sp: 2.4, align: 'right' });
+  g.fillStyle = 'rgba(232,180,95,0.75)'; g.fillRect(40, 152, W - 80, 1.6);
+  const ROWS = [
+    ['06:40', '露台', 1], ['07:06', '中央广场', 2], ['07:32', '玻璃宫', 3], ['07:58', '大教堂', 4], ['08:24', '歌剧院', 5],
+    ['08:50', '云上茶席', 6], ['09:16', '王宫', 1], ['09:42', '黄昏市集', 2], ['10:08', '云井塔', 3],
+  ];
+  for (let i = 0; i < ROWS.length; i++) {
+    const y0 = 158 + i * 46, by = y0 + 39;
+    if (i % 2 === 0) { g.fillStyle = 'rgba(120,150,255,0.07)'; g.fillRect(34, y0, W - 68, 46); }
+    text(g, ROWS[i][0], 54, by, { px: 38, weight: 700, fam: F_LAT, color: '#ffe2a4', sp: 0.6 });
+    text(g, ROWS[i][1], 212, by, { px: 40, weight: 600, fam: F_SERIF, color: '#fff8e8', sp: 2 });
+    diamond(g, 596, y0 + 23, 3, 'rgba(255,217,138,0.7)');
+    g.fillStyle = LM.gold; g.beginPath(); g.arc(676, y0 + 23, 17, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(255,238,196,0.9)'; g.lineWidth = 1.4; g.beginPath(); g.arc(676, y0 + 23, 17, 0, TAU); g.stroke();
+    text(g, String(ROWS[i][2]), 676, y0 + 31, { px: 23, weight: 700, fam: F_LAT, color: '#0c1748', align: 'center' });
+    if (i < ROWS.length - 1) { g.strokeStyle = 'rgba(232,180,95,0.34)'; g.lineWidth = 1; g.beginPath(); g.moveTo(42, y0 + 45.5); g.lineTo(W - 42, y0 + 45.5); g.stroke(); }
+  }
+  g.fillStyle = LM.gold; g.fillRect(30, 580, W - 60, 2.4); g.fillStyle = 'rgba(255,238,196,0.75)'; g.fillRect(30, 580, W - 60, 0.8);
+  text(g, '白城环线 · 每二十六分钟一班', 50, 606, { px: 21, weight: 600, fam: F_SERIF, color: '#fff4dc', sp: 2 });
+  text(g, 'THE ALMANAC OF CIELO · VOL. I', 52, 628, { px: 11.5, weight: 600, fam: F_SANS, color: LM.gold, sp: 2.8 });
+  text(g, '一圈 · 26′', 710, 620, { px: 30, weight: 700, fam: F_SERIF, color: '#ffe2a4', sp: 2, align: 'right' });
+}
+
+// ---- C4b · 环线全图 · 760×660 px → 6.0 × 5.21 m @ 126.7 px/m on the station-front left bay
+// (R29 decision: the ticket-hall right frame is buried behind STAIRS[1], so the finished ring map
+// moves to the plain wall bay between the west pilasters at the station entrance, view 45.)
+export function drawRingMap(g, W, H) {
+  lmNavy(g, W, H, 0x4b27);
+  const hg = g.createLinearGradient(0, 14, 0, 108);
+  hg.addColorStop(0, 'rgba(40,64,170,0.55)'); hg.addColorStop(1, 'rgba(15,26,80,0.2)');
+  g.fillStyle = hg; g.fillRect(18, 16, W - 36, 90);
+  lmRingMark(g, 62, 60, 22);
+  text(g, '环线全图', 101, 72, { px: 54, weight: 700, fam: F_SERIF, color: 'rgba(4,8,28,0.9)', sp: 8 });
+  const tg = g.createLinearGradient(0, 24, 0, 76);
+  tg.addColorStop(0, '#fffbe9'); tg.addColorStop(0.5, '#ffedc4'); tg.addColorStop(1, '#f2c377');
+  text(g, '环线全图', 98, 70, { px: 54, weight: 700, fam: F_SERIF, color: tg, sp: 8 });
+  text(g, 'THE RING LINE', 102, 96, { px: 14, weight: 600, fam: F_SANS, color: LM.gold, sp: 4.5 });
+  text(g, '一圈，二十六分钟', 722, 58, { px: 26, weight: 600, fam: F_SERIF, color: '#ffe8b8', sp: 3, align: 'right' });
+  text(g, '白城抄本 · 卷一', 720, 82, { px: 17, weight: 600, fam: F_SERIF, color: 'rgba(253,246,228,0.86)', sp: 2, align: 'right' });
+  g.fillStyle = LM.gold; g.fillRect(30, 112, W - 60, 2.6); g.fillStyle = 'rgba(255,238,196,0.8)'; g.fillRect(30, 112, W - 60, 0.8);
+  // ---- the loop: 26 minute ticks, double gold track, eight station beads
+  const cx = 258, cy = 362, R = 128;
+  for (let i = 0; i < 26; i++) {
+    const a = (i / 26) * TAU - Math.PI / 2, r0 = R + 9, r1 = R + (i % 2 ? 13 : 16);
+    g.strokeStyle = i % 2 ? 'rgba(255,217,138,0.42)' : 'rgba(255,217,138,0.82)'; g.lineWidth = i % 2 ? 1.2 : 2;
+    g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.stroke();
+  }
+  g.strokeStyle = 'rgba(6,10,34,0.9)'; g.lineWidth = 15; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+  g.strokeStyle = '#d9a44e'; g.lineWidth = 9; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+  g.strokeStyle = 'rgba(255,230,176,0.9)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R + 3.2, 0, TAU); g.stroke();
+  g.strokeStyle = 'rgba(60,22,20,0.45)'; g.lineWidth = 1.4; g.beginPath(); g.arc(cx, cy, R - 4, 0, TAU); g.stroke();
+  g.save(); g.strokeStyle = 'rgba(95,194,184,0.85)'; g.lineWidth = 1.8; g.setLineDash([5, 5]); g.beginPath(); g.arc(cx, cy, R - 15, 0, TAU); g.stroke(); g.restore();
+  const STN = [['露台', -90, 0], ['玻璃宫', -45, 0], ['歌剧院', 0, 0], ['黄昏市集', 45, 0], ['高架车站', 90, 1], ['云井塔', 135, 0], ['大教堂', 180, 0], ['王宫', 225, 0]];
+  for (const [name, deg, here] of STN) {
+    const a = (deg * Math.PI) / 180, px = cx + Math.cos(a) * R, py = cy + Math.sin(a) * R;
+    if (here) { g.fillStyle = 'rgba(239,138,108,0.24)'; g.beginPath(); g.arc(px, py, 19, 0, TAU); g.fill(); }
+    g.fillStyle = '#fdf6e4'; g.beginPath(); g.arc(px, py, here ? 10.5 : 8, 0, TAU); g.fill();
+    g.fillStyle = here ? LM.coral : LM.gold; g.beginPath(); g.arc(px, py, here ? 7 : 5, 0, TAU); g.fill();
+    g.fillStyle = '#fff6e0'; g.beginPath(); g.arc(px - 1.6, py - 1.8, here ? 2.4 : 1.6, 0, TAU); g.fill();
+    let lx, ly, al = 'left';
+    if (deg === -90) { lx = px; ly = py - 28; al = 'center'; }
+    else if (deg === 90) { lx = px; ly = py + 40; al = 'center'; }
+    else if (deg === 0) { lx = px + 18; ly = py + 7; }
+    else if (deg === 180) { lx = px - 18; ly = py + 7; al = 'right'; }
+    else if (deg === -45) { lx = px + 16; ly = py + 6; }
+    else if (deg === 45) { lx = px + 16; ly = py + 15; }
+    else if (deg === 135) { lx = px - 16; ly = py + 15; al = 'right'; }
+    else { lx = px - 16; ly = py + 6; al = 'right'; }
+    text(g, name, lx, ly, { px: 21, weight: 700, fam: F_SERIF, color: here ? '#ffd2b8' : '#fff4da', sp: 1.6, align: al });
+  }
+  // centre: the plaza fountain at the heart of the loop
+  star4(g, 258, 322, 8.5, LM.goldL, 0.95);
+  text(g, '中央广场', 258, 352, { px: 18, weight: 600, fam: F_SERIF, color: '#ffd98a', sp: 4, align: 'center' });
+  text(g, '26′', 258, 396, { px: 50, weight: 700, fam: F_LAT, color: '#fff3d4', sp: 1, align: 'center' });
+  text(g, '一圈 · 1,263 m', 258, 415, { px: 14, weight: 600, fam: F_SANS, color: 'rgba(253,246,228,0.86)', sp: 1.8, align: 'center' });
+  // ---- right column: almanac notes + the 26-minute clock
+  text(g, '环线小记', 506, 152, { px: 21, weight: 700, fam: F_SERIF, color: '#ffe2a4', sp: 3 });
+  text(g, 'NOTES', 610, 152, { px: 11, weight: 600, fam: F_SANS, color: LM.gold, sp: 3 });
+  g.fillStyle = 'rgba(232,180,95,0.65)'; g.fillRect(506, 160, 216, 1.4);
+  const NOTES = [['一圈 1,263 米', 20, '#fff8e8'], ['环上八站 · 每 26 分钟', 15.5, '#f6ead2'], ['首班 06:40 · 末班 00:26', 14, '#f6ead2'], ['银桥把旧城抱在里面', 15.5, '#f6ead2']];
+  let ny = 190;
+  for (const [s, px, col] of NOTES) {
+    diamond(g, 512, ny - 6, 4, LM.gold); text(g, s, 526, ny, { px, weight: 600, fam: F_SERIF, color: col, sp: 1.2 });
+    ny += px >= 20 ? 34 : 27;
+  }
+  g.save(); g.translate(618, 470);
+  g.fillStyle = 'rgba(6,10,34,0.6)'; g.beginPath(); g.arc(0, 2, 42, 0, TAU); g.fill();
+  g.fillStyle = '#fdf6e4'; g.beginPath(); g.arc(0, 0, 38, 0, TAU); g.fill();
+  g.strokeStyle = LM.gold; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 38, 0, TAU); g.stroke();
+  g.strokeStyle = 'rgba(26,38,90,0.9)'; g.lineWidth = 1.6;
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; g.beginPath(); g.moveTo(Math.cos(a) * 30, Math.sin(a) * 30); g.lineTo(Math.cos(a) * (i % 3 === 0 ? 23 : 26), Math.sin(a) * (i % 3 === 0 ? 23 : 26)); g.stroke(); }
+  const hand = (deg, len, lw, col) => { const a = ((deg - 90) * Math.PI) / 180; g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * len, Math.sin(a) * len); g.stroke(); };
+  hand((26 / 60) * 360, 24, 4.6, '#1a2a78'); hand(0.7 * 30, 16, 3.2, LM.coralD);
+  g.fillStyle = LM.gold; g.beginPath(); g.arc(0, 0, 3.4, 0, TAU); g.fill();
+  g.restore();
+  text(g, '一圈 · 二十六分钟', 618, 536, { px: 14, weight: 600, fam: F_SERIF, color: 'rgba(253,246,228,0.86)', sp: 2.4, align: 'center' });
+  // footer
+  g.fillStyle = LM.gold; g.fillRect(30, 566, W - 60, 2.4); g.fillStyle = 'rgba(255,238,196,0.75)'; g.fillRect(30, 566, W - 60, 0.8);
+  text(g, '白城抄本 · 卷一 · 银轨', 50, 596, { px: 19, weight: 600, fam: F_SERIF, color: '#fff4dc', sp: 2 });
+  text(g, 'THE RING LINE · CIELO', 52, 618, { px: 11, weight: 600, fam: F_SANS, color: LM.gold, sp: 2.8 });
+  text(g, '白城中央车站 · 正门', 710, 596, { px: 15, weight: 600, fam: F_SERIF, color: 'rgba(253,246,228,0.86)', sp: 1.6, align: 'right' });
+  text(g, 'CIELO CENTRAL', 710, 618, { px: 11, weight: 600, fam: F_SANS, color: LM.gold, sp: 2.8, align: 'right' });
+}

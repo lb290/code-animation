@@ -2,7 +2,7 @@
 // 只缓存天空鲸城这一页（单文件 HTML + 图标 + manifest），装到主屏幕后断网也能打开。
 // 换版本时把 VERSION 加一：activate 会清掉旧缓存。
 // 每次发布记得改版本号：新 SW 会清掉旧缓存（v11.1 = 平板试用反馈修复版）
-const VERSION = 'cielo-v28.0-2027-01-01';   // R28：大道长街贴图（灯杆旗 + 步道立牌）
+const VERSION = 'cielo-v29.0-2027-01-01';   // R29：占位升级（新图集 C：歌剧大幕 / 檐壁铭文 / 车站站名板 / 发车表 + 环线图）
 const CORE = [
   './CIELO.html',
   './cielo.webmanifest',
