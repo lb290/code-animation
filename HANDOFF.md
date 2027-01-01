@@ -37,7 +37,8 @@
 - 关键发现（驱动两处返工）：C4 右幅被楼梯芯墙埋 → 改址正门左 bay；A5 光带共面不可见 → 实贴素墙；`?noui=1` 不隐藏 HUD（两世界都是加 show；截图用 eval 隐藏 `#hud`）。
 
 ### 最终验收（重建后串行，日志 `04-output/_r29/final/`）
-ASTRA：`signage-check` **34/34** · `checkall` **17/17** · `audio-check` **41/41**（3164.9 KB 在 2.9–3.3 MB 预算内）· `pwa-check` **65/65** · `mobile-check` **20/20** · `room-lum-check` **4/4**（24 0.459 / 25 0.527 / 26 0.474 / 27 0.549）。CIELO：`checkall` **31/31** · `signage-check` **121/121** · `pwa-check` **51/51** · `mobile-check` PASS。（见 `04-output/_r29/final/`）
+ASTRA：`signage-check` **34/34** · `checkall` **17/17** · `audio-check` **41/41**（3164.9 KB 在 2.9–3.3 MB 预算内）· `pwa-check` **65/65** · `mobile-check` **20/20** · `room-lum-check` **4/4**（24 0.459 / 25 0.527 / 26 0.474 / 27 0.549）。CIELO：`checkall` **31/31** · `signage-check` **121/121** · `pwa-check` **51/51** · `mobile-check` PASS（必须 `--port=8134`：默认 8123/CDP 9333 会撞上 room-lum 超时残留的旧 Chrome；`room-lum-check` 首轮也因 34 个并行 Chrome 起不来 view 26/27，空闲后重跑 4/4）。（日志见 `04-output/_r29/final/`，含 `run.log` 汇总）
+- **已发布（2027-01-01 10:55 核对）**：`git push` 后 `origin/main` = `f3e2219`（+ 本次 HANDOFF 补记）；线上 <https://lb290.github.io/code-animation/04-output/ASTRA.html> **Content-Length 3,240,825 B**、<https://lb290.github.io/code-animation/04-output/CIELO.html> **3,732,047 B** = 本地成品。提交：`18ea13c`（ASTRA）· `9b63e50`（CIELO）· `2faed7c`（docs）· `f3e2219`（STATUS 事实块）。
 
 ## 第二十九轮 30 秒上手
 ~~~powershell
