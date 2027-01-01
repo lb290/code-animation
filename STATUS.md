@@ -6,11 +6,11 @@
 > **2027-01-01 上午 · 第二十九轮（已交付）**：占位升级——**ASTRA** 3,164.9 KB（图集 D 重排 + 星门墙门楣长卷 ×2 厅 = 4 quads + 环心观景口门楣 ×2 厅 = 2 quads；R28 的 dir 两格迁入 B 末行 → **4 图集 / 4 passes / 150 quads / 300 tris**）· **CIELO** 3,644.6 KB（新增图集 C：歌剧舞台大幕 25.2×20.4 m + 檐壁铭文 38.8×1.2 m + 车站站名板 28×1.6 m + 发车时刻 7.6×6.6 m + 环线全图 6.0×5.21 m = 5 quads → **3 图集 / 3 passes / 66 quads / 132 tris**）。体检：ASTRA signage 34/34 · checkall 17/17 · audio 41/41 · pwa 65/65 · mobile 20/20 · room-lum 4/4；CIELO checkall 31/31 · signage 121/121 · pwa 51/51 · mobile PASS。PWA v29。详见 §2 与 `HANDOFF.md` 顶部。
 
 <!-- AUTO:START -->
-> 自动生成 · 2027-01-01 10:54 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
+> 自动生成 · 2027-01-01 10:55 · 运行 `node tools/status.mjs --write` 刷新。下面每一行都是从仓库里读出来的，不靠人记。
 
 | 项 | 值 |
 |---|---|
-| 分支 / HEAD（生成时） | `main` @ `2faed7c` · docs: R29 占位升级记录（STATUS/HANDOFF/README/日记/规划回填） |
+| 分支 / HEAD（生成时） | `main` @ `e576f5b` · docs: R29 发布核对（Pages 线上 Content-Length = 本地成品） |
 | 工作树 | 干净 |
 | 成品 · 天空鲸城 | `04-output/CIELO.html` · 3644.6 KB |
 | 成品 · 天空之城 · 灯祭 | `04-output/CELESTIA.html` · 145.0 KB |
